@@ -18,7 +18,7 @@
         }
         .box {
             width: 100%;
-            max-width: 430px;
+            max-width: 440px;
             background: #1c2132;
             border: 3px solid #3c4666;
             border-radius: 18px;
@@ -56,7 +56,7 @@
             border: 2px solid #343d5c;
             border-radius: 14px;
             padding: 16px 12px;
-            margin-bottom: 12px;
+            margin-bottom: 14px;
         }
         .target-tag {
             display: inline-block;
@@ -97,16 +97,23 @@
         }
         .silhouette-wrap.pop { transform: scale(1.08); }
         .status-txt { min-height: 44px; font-weight: 900; font-size: 0.96rem; color: #ffd000; line-height: 1.35; }
-        .cards { width: 100%; display: grid; grid-template-columns: 1fr; gap: 9px; }
+        .cards {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
         .card-btn {
             width: 100%;
-            padding: 14px 12px;
+            min-height: 58px;
+            padding: 12px 10px;
             border-radius: 12px;
             border: 2px solid #5a6899;
             background: #2b334d;
             color: #fff;
-            font-size: 1.05rem;
+            font-size: 1rem;
             font-weight: 900;
+            line-height: 1.25;
             cursor: pointer;
             box-shadow: 0 4px 0 #141826;
         }
@@ -140,14 +147,14 @@
 <div class="box">
     <div class="screen active" id="startScreen">
         <h1>背影變身戰</h1>
-        <p>開局直接比定你一個目標角色！<br>一共 6 回合，每回合限時揀中屬於佢嘅配料，避開廢料同隔離隊友，最後睇變唔變到真身。</p>
+        <p>開局直接比定你一個目標角色！<br>一共 6 回合（每回合 12 秒），4 選 1 揀中屬於佢嘅配料，小心共用料陷阱同廢料。</p>
         <button class="main-btn" id="btnStart" type="button">開始 6 回合變身</button>
     </div>
 
     <div class="screen" id="playScreen">
         <div class="top-bar">
             <span id="roundLabel">第 1 / 6 回合</span>
-            <span id="timerLabel">8.0s</span>
+            <span id="timerLabel">12.0s</span>
             <span id="scoreLabel">0 分</span>
         </div>
         <div class="step-dots" id="stepDots"></div>
@@ -178,6 +185,7 @@
 
 <script>
 const TOTAL_ROUNDS = 6;
+const ROUND_SECONDS = 12.0;
 
 const CHARACTERS = [
     {
@@ -239,7 +247,7 @@ let roundIdx = 0;
 let score = 0;
 let picked = [];
 let timerId = null;
-let timeLeft = 8.0;
+let timeLeft = ROUND_SECONDS;
 let locked = false;
 
 function switchScreen(id) {
@@ -249,6 +257,16 @@ function switchScreen(id) {
 
 function shuffle(arr) {
     return [...arr].sort(() => Math.random() - 0.5);
+}
+
+function pickRandom(arr, exclude = []) {
+    const pool = arr.filter(x => !exclude.includes(x));
+    const source = pool.length ? pool : arr;
+    return source[Math.floor(Math.random() * source.length)];
+}
+
+function isSharedIngredient(ing) {
+    return CHARACTERS.filter(c => c.ingredients.includes(ing)).length >= 2;
 }
 
 function buildDots() {
@@ -291,18 +309,27 @@ function setupRound() {
     document.getElementById('roundLabel').textContent = `第 ${roundIdx + 1} / ${TOTAL_ROUNDS} 回合`;
     document.getElementById('statusTxt').textContent = `第 ${roundIdx + 1} 回合：揀中「${targetChar.name}」嘅配料！`;
 
-    // 每回合保證有 1 張目標角色配料（盡量唔重複已揀過嘅）
-    const remainingTargetIngs = targetChar.ingredients.filter(i => !picked.includes(i));
-    const goodChoice = remainingTargetIngs.length
-        ? remainingTargetIngs[Math.floor(Math.random() * remainingTargetIngs.length)]
-        : targetChar.ingredients[Math.floor(Math.random() * targetChar.ingredients.length)];
+    // 1. 目標角色配料
+    const goodChoice = pickRandom(targetChar.ingredients, picked);
 
-    // 其餘 2 張由「唔屬於目標角色嘅其他配料」同「冇幫助廢料池」抽出
+    // 2. 共用料陷阱（優先揀同時屬目標角色嘅共用料，否則揀其他共用料）
+    const targetShared = targetChar.ingredients.filter(i => i !== goodChoice && isSharedIngredient(i));
+    const anyShared = ALL_REAL_INGREDIENTS.filter(i => i !== goodChoice && isSharedIngredient(i));
+    const sharedChoice = pickRandom(targetShared.length ? targetShared : anyShared, [goodChoice]);
+
+    // 3. 隔離隊友料（唔屬於目標角色）
     const nonTargetReal = ALL_REAL_INGREDIENTS.filter(i => !targetChar.ingredients.includes(i));
-    const distractor1 = nonTargetReal[Math.floor(Math.random() * nonTargetReal.length)];
-    const distractor2 = USELESS_POOL[Math.floor(Math.random() * USELESS_POOL.length)];
+    const otherChoice = pickRandom(nonTargetReal, [goodChoice, sharedChoice]);
 
-    const choices = shuffle([goodChoice, distractor1, distractor2]);
+    // 4. 冇幫助廢料
+    const uselessChoice = pickRandom(USELESS_POOL, picked);
+
+    const uniqueChoices = [...new Set([goodChoice, sharedChoice, otherChoice, uselessChoice])];
+    while (uniqueChoices.length < 4) {
+        const filler = pickRandom([...ALL_REAL_INGREDIENTS, ...USELESS_POOL], uniqueChoices);
+        uniqueChoices.push(filler);
+    }
+    const choices = shuffle(uniqueChoices.slice(0, 4));
 
     const wrap = document.getElementById('cardsWrap');
     wrap.innerHTML = '';
@@ -315,95 +342,10 @@ function setupRound() {
         wrap.appendChild(btn);
     });
 
-    timeLeft = 8.0;
+    timeLeft = ROUND_SECONDS;
     clearInterval(timerId);
-    document.getElementById('timerLabel').textContent = '8.0s';
+    document.getElementById('timerLabel').textContent = `${ROUND_SECONDS.toFixed(1)}s`;
     timerId = setInterval(() => {
         timeLeft = Math.max(0, timeLeft - 0.1);
         document.getElementById('timerLabel').textContent = `${timeLeft.toFixed(1)}s`;
-        if (timeLeft <= 0) {
-            clearInterval(timerId);
-            pickIngredient(choices[Math.floor(Math.random() * choices.length)]);
-        }
-    }, 100);
-}
-
-function pickIngredient(item) {
-    if (locked) return;
-    locked = true;
-    clearInterval(timerId);
-    document.querySelectorAll('.card-btn').forEach(b => b.disabled = true);
-
-    picked.push(item);
-    renderTray();
-
-    const isUseless = USELESS_POOL.includes(item);
-    const isTargetIng = targetChar.ingredients.includes(item);
-
-    const silWrap = document.getElementById('silWrap');
-    silWrap.classList.remove('pop');
-    void silWrap.offsetWidth;
-    silWrap.classList.add('pop');
-
-    if (INGREDIENT_PROPS[item]) {
-        document.getElementById('propLayer').innerHTML += INGREDIENT_PROPS[item];
-    }
-    if (isTargetIng) {
-        score += 120 + Math.round(timeLeft * 10);
-        document.getElementById('headShape').setAttribute('fill', targetChar.color);
-        document.getElementById('bodyShape').setAttribute('fill', targetChar.color);
-    } else if (!isUseless) {
-        document.getElementById('bodyShape').setAttribute('fill', '#475569');
-    }
-    document.getElementById('scoreLabel').textContent = `${score} 分`;
-
-    roundIdx++;
-    if (roundIdx < TOTAL_ROUNDS) {
-        document.getElementById('statusTxt').textContent = isTargetIng
-            ? `落咗「${item}」，似樣！繼續下一回合…`
-            : `落咗「${item}」，好似有啲偏離喎…`;
-        setTimeout(setupRound, 650);
-    } else {
-        evaluateGame();
-    }
-}
-
-function evaluateGame() {
-    const rankings = CHARACTERS.map(c => {
-        const hits = picked.filter(p => c.ingredients.includes(p)).length;
-        return { char: c, hits };
-    }).sort((a, b) => b.hits - a.hits);
-
-    const best = rankings[0];
-    const targetHits = picked.filter(p => targetChar.ingredients.includes(p)).length;
-    const uselessCount = picked.filter(p => USELESS_POOL.includes(p)).length;
-
-    document.getElementById('headShape').setAttribute('fill', best.char.color);
-    document.getElementById('bodyShape').setAttribute('fill', best.char.color);
-
-    let verdict = "";
-    if (uselessCount === TOTAL_ROUNDS) {
-        verdict = `全中冇幫助料！變身失敗（${score} 分）`;
-    } else if (best.char.name === targetChar.name && targetHits >= 4) {
-        score += 300;
-        verdict = `完美變身【${targetChar.name}】！（${score} 分）— ${targetChar.quote}`;
-    } else if (best.char.name === targetChar.name) {
-        score += 150;
-        verdict = `勉強變出【${targetChar.name}】（${score} 分）— ${targetChar.quote}`;
-    } else {
-        verdict = `變歪咗做【${best.char.name}】，目標係【${targetChar.name}】（${score} 分）— ${best.char.quote}`;
-    }
-
-    document.getElementById('endHeadline').textContent = verdict;
-    document.getElementById('rankList').innerHTML = rankings
-        .map((r, i) => `${i + 1}. <strong>${r.char.name}</strong>：中 ${r.hits} / ${TOTAL_ROUNDS} 料${r.char.name === targetChar.name ? '（目標）' : ''}`)
-        .join('<br>');
-
-    setTimeout(() => switchScreen('endScreen'), 1100);
-}
-
-document.getElementById('btnStart').onclick = startGame;
-document.getElementById('btnRestart').onclick = startGame;
-</script>
-</body>
-</html>
+        if (time
