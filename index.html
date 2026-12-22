@@ -28,7 +28,7 @@
         .screen { display: none; flex-direction: column; align-items: center; text-align: center; }
         .screen.active { display: flex; }
         h1 { color: #ffd000; font-size: 1.65rem; margin-bottom: 10px; }
-        p { color: #c7d0eb; line-height: 1.6; margin-bottom: 18px; font-size: 0.94rem; }
+        p { color: #c7d0eb; line-height: 1.6; margin-bottom: 14px; font-size: 0.94rem; }
         .top-bar {
             width: 100%;
             display: flex;
@@ -130,16 +130,62 @@
             cursor: pointer;
             box-shadow: 0 5px 0 #b59200;
         }
-        .rank-list {
+        .result-card {
             width: 100%;
             background: #111521;
-            border: 2px solid #343d5c;
-            border-radius: 12px;
-            padding: 12px;
-            margin-bottom: 16px;
+            border: 2px solid #495782;
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 12px;
             text-align: left;
-            font-size: 0.92rem;
+        }
+        .result-who {
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: #ffd000;
+            margin-bottom: 4px;
+        }
+        .result-sub {
+            font-size: 0.88rem;
+            color: #c7d0eb;
+            margin-bottom: 8px;
+        }
+        .section-title {
+            font-size: 0.86rem;
+            font-weight: 900;
+            color: #93c5fd;
+            margin: 10px 0 6px;
+        }
+        .mat-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .mat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1c2235;
+            border: 1px solid #333e60;
+            border-radius: 9px;
+            padding: 7px 10px;
+            font-size: 0.88rem;
+            font-weight: 800;
+        }
+        .mat-tag {
+            font-size: 0.74rem;
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-weight: 900;
+        }
+        .tag-good { background: rgba(74, 222, 128, 0.2); color: #4ade80; border: 1px solid #4ade80; }
+        .tag-shared { background: rgba(250, 204, 21, 0.2); color: #facc15; border: 1px solid #facc15; }
+        .tag-other { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid #38bdf8; }
+        .tag-trash { background: rgba(248, 113, 113, 0.2); color: #f87171; border: 1px solid #f87171; }
+        .rank-list {
+            font-size: 0.88rem;
             line-height: 1.7;
+            color: #dbe4ff;
         }
         .err-box {
             display: none;
@@ -158,7 +204,7 @@
 <div class="box">
     <div class="screen active" id="startScreen">
         <h1>背影變身戰</h1>
-        <p>開局直接比定你一個目標角色！<br>一共 6 回合（每回合 12 秒），4 選 1 揀中屬於佢嘅配料，小心共用料陷阱同廢料。</p>
+        <p>開局直接比定你一個目標角色！<br>一共 6 回合（每回合 12 秒），4 選 1 揀中屬於佢嘅配料，完場會睇到變咗邊個同你揀過嘅材料。</p>
         <button class="main-btn" id="btnStart" type="button">開始 6 回合變身</button>
     </div>
 
@@ -188,8 +234,16 @@
 
     <div class="screen" id="endScreen">
         <h1>最終變身結算</h1>
-        <p id="endHeadline">結果：-</p>
-        <div class="rank-list" id="rankList"></div>
+        <div class="result-card">
+            <div class="result-who" id="resultWho">最終變出：-</div>
+            <div class="result-sub" id="resultSub">-</div>
+
+            <div class="section-title">你揀咗嘅 6 樣材料</div>
+            <div class="mat-list" id="pickedSummaryList"></div>
+
+            <div class="section-title">5 位成員吻合度排行</div>
+            <div class="rank-list" id="rankList"></div>
+        </div>
         <button class="main-btn" id="btnRestart" type="button">再挑戰下一個角色</button>
     </div>
 
@@ -248,6 +302,18 @@ function pickRandom(arr, exclude = []) {
 
 function isSharedIngredient(ing) {
     return CHARACTERS.filter(c => c.ingredients.includes(ing)).length >= 2;
+}
+
+function classifyMaterial(item) {
+    if (USELESS_POOL.includes(item)) return { label: "冇幫助廢料", cls: "tag-trash" };
+    const owners = CHARACTERS.filter(c => c.ingredients.includes(item)).map(c => c.name);
+    if (targetChar.ingredients.includes(item) && owners.length >= 2) {
+        return { label: `目標＋共用(${owners.join("/")})`, cls: "tag-shared" };
+    }
+    if (targetChar.ingredients.includes(item)) {
+        return { label: "目標配料", cls: "tag-good" };
+    }
+    return { label: `其他(${owners.join("/") || "未知"})`, cls: "tag-other" };
 }
 
 function addSvgProp(item) {
@@ -400,29 +466,41 @@ function evaluateGame() {
     const targetHits = picked.filter(p => targetChar.ingredients.includes(p)).length;
     const uselessCount = picked.filter(p => USELESS_POOL.includes(p)).length;
 
-    document.getElementById('headShape').setAttribute('fill', best.char.color);
-    document.getElementById('bodyShape').setAttribute('fill', best.char.color);
+    let finalName = best.char.name;
+    let finalQuote = best.char.quote;
 
-    let verdict = "";
     if (uselessCount === TOTAL_ROUNDS) {
-        verdict = `全中冇幫助料！變身失敗（${score} 分）`;
+        finalName = "廢料四不像";
+        finalQuote = "「成班都真心有撚病。」";
     } else if (best.char.name === targetChar.name && targetHits >= 4) {
         score += 300;
-        verdict = `完美變身【${targetChar.name}】！（${score} 分）— ${targetChar.quote}`;
     } else if (best.char.name === targetChar.name) {
         score += 150;
-        verdict = `勉強變出【${targetChar.name}】（${score} 分）— ${targetChar.quote}`;
-    } else {
-        verdict = `變歪咗做【${best.char.name}】，目標係【${targetChar.name}】（${score} 分）— ${best.char.quote}`;
     }
 
+    document.getElementById('headShape').setAttribute('fill', uselessCount === TOTAL_ROUNDS ? '#64748b' : best.char.color);
+    document.getElementById('bodyShape').setAttribute('fill', uselessCount === TOTAL_ROUNDS ? '#64748b' : best.char.color);
     document.getElementById('scoreLabel').textContent = `${score} 分`;
-    document.getElementById('endHeadline').textContent = verdict;
+
+    const matchText = uselessCount === TOTAL_ROUNDS
+        ? `變身失敗（目標係【${targetChar.name}】）`
+        : best.char.name === targetChar.name
+            ? `成功變出目標【${targetChar.name}】！`
+            : `變歪咗做【${best.char.name}】（目標係【${targetChar.name}】）`;
+
+    document.getElementById('resultWho').textContent = `最終變出：${finalName}`;
+    document.getElementById('resultSub').textContent = `${matchText}｜總分：${score} 分｜${finalQuote}`;
+
+    document.getElementById('pickedSummaryList').innerHTML = picked.map((item, i) => {
+        const tag = classifyMaterial(item);
+        return `<div class="mat-row"><span>第 ${i + 1} 回合：${item}</span><span class="mat-tag ${tag.cls}">${tag.label}</span></div>`;
+    }).join('');
+
     document.getElementById('rankList').innerHTML = rankings
         .map((r, i) => `${i + 1}. <strong>${r.char.name}</strong>：中 ${r.hits} / ${TOTAL_ROUNDS} 料${r.char.name === targetChar.name ? '（目標）' : ''}`)
         .join('<br>');
 
-    setTimeout(() => switchScreen('endScreen'), 1100);
+    setTimeout(() => switchScreen('endScreen'), 900);
 }
 
 document.getElementById('btnStart').onclick = startGame;
