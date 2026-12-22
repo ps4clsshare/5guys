@@ -3,494 +3,284 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>袋糖彭飯石戰隊：30秒GIGIGIGI！</title>
+    <title>背影變身戰：袋糖飯石鎮</title>
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            user-select: none;
-            -webkit-tap-highlight-color: transparent;
-        }
-
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
         body {
-            background-color: #14161f;
-            color: #ffffff;
-            font-family: 'PingFang TC', 'Microsoft JhengHei', 'Helvetica Neue', sans-serif;
+            background: #12141c;
+            color: #fff;
+            font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
             display: flex;
             align-items: center;
             justify-content: center;
             min-height: 100vh;
-            padding: 12px;
+            padding: 14px;
         }
-
-        .game-wrapper {
+        .box {
             width: 100%;
             max-width: 420px;
-            background: #1f2333;
-            border: 3px solid #3a415c;
-            border-radius: 16px;
+            background: #1d2233;
+            border: 3px solid #3c4666;
+            border-radius: 18px;
             padding: 18px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            box-shadow: 0 12px 32px rgba(0,0,0,0.55);
         }
-
-        /* 獨立畫面切換 */
-        .screen {
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-        }
-
-        .screen.active {
-            display: flex;
-        }
-
-        /* 開始畫面 */
-        .title-main {
-            font-size: 1.8rem;
-            font-weight: 900;
-            color: #ffcc00;
-            margin-bottom: 10px;
-            letter-spacing: 1px;
-        }
-
-        .desc-box {
-            background: #12141d;
-            border: 2px solid #2e344b;
-            border-radius: 12px;
-            padding: 16px;
-            font-size: 0.95rem;
-            color: #d0d7f0;
-            line-height: 1.6;
-            margin-bottom: 20px;
-            width: 100%;
-        }
-
-        .big-btn {
-            width: 100%;
-            padding: 16px;
-            font-size: 1.15rem;
-            font-weight: 900;
-            color: #14161f;
-            background: #ffcc00;
-            border: none;
-            border-radius: 12px;
-            cursor: pointer;
-            box-shadow: 0 5px 0 #b38f00;
-        }
-
-        .big-btn:active {
-            transform: translateY(3px);
-            box-shadow: 0 2px 0 #b38f00;
-        }
-
-        /* 遊戲主畫面 */
-        .hud {
+        .screen { display: none; flex-direction: column; align-items: center; text-align: center; }
+        .screen.active { display: flex; }
+        .top-bar {
             width: 100%;
             display: flex;
             justify-content: space-between;
-            align-items: center;
+            font-weight: 900;
+            color: #ffd000;
             margin-bottom: 12px;
-            background: #12141d;
-            padding: 10px 14px;
-            border-radius: 10px;
-            border: 2px solid #2e344b;
+            font-size: 1.05rem;
         }
-
-        .hud-box { text-align: center; }
-        .hud-label { font-size: 0.75rem; color: #9aa3c2; }
-        .hud-value { font-size: 1.4rem; font-weight: 900; color: #ffcc00; }
-        .hud-value.danger { color: #ff3b30; animation: pulse 0.5s infinite alternate; }
-
-        .event-timer-wrap {
-            width: 100%;
-            height: 10px;
-            background: #12141d;
-            border-radius: 5px;
-            overflow: hidden;
-            margin-bottom: 14px;
-            border: 1px solid #333;
-        }
-
-        .event-timer-bar {
-            height: 100%;
-            width: 100%;
-            background: linear-gradient(90deg, #34c759, #ffcc00, #ff3b30);
-        }
-
         .stage {
             width: 100%;
-            background: #282d42;
-            border: 2px solid #48527a;
-            border-radius: 12px;
+            background: #121520;
+            border: 2px solid #343d5c;
+            border-radius: 14px;
             padding: 18px 14px;
-            min-height: 170px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            margin-bottom: 12px;
+            margin-bottom: 14px;
         }
-
-        .badge {
+        .target-tag {
             display: inline-block;
+            background: #ff3b30;
+            color: #fff;
+            font-weight: 900;
+            font-size: 0.9rem;
             padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            font-weight: 900;
+            border-radius: 999px;
             margin-bottom: 10px;
-            color: #fff;
         }
-
-        .event-quote {
-            font-size: 1.3rem;
-            font-weight: 900;
-            line-height: 1.4;
-            margin-bottom: 8px;
-            color: #fff;
-        }
-
-        .event-hint {
-            font-size: 0.85rem;
-            color: #b8c2e0;
-        }
-
-        .roast-toast {
-            width: 100%;
-            min-height: 38px;
-            margin-bottom: 12px;
-            padding: 6px 10px;
-            border-radius: 8px;
-            font-size: 0.88rem;
-            font-weight: bold;
+        .clue { font-size: 1.05rem; font-weight: 800; margin-bottom: 14px; color: #eef2ff; }
+        .silhouette-wrap {
+            width: 140px;
+            height: 150px;
+            margin: 0 auto 10px;
             display: flex;
             align-items: center;
             justify-content: center;
-            background: rgba(0,0,0,0.3);
-            color: #ccc;
+            transition: transform 0.25s ease, filter 0.25s ease;
         }
-
-        .roast-toast.hit {
-            background: rgba(52, 199, 89, 0.2);
-            color: #5ef584;
-            border: 1px solid #34c759;
-        }
-
-        .roast-toast.miss {
-            background: rgba(255, 59, 48, 0.25);
-            color: #ff7b72;
-            border: 1px solid #ff3b30;
-        }
-
-        .choices-grid {
+        .silhouette-wrap.reveal { transform: scale(1.06); }
+        .reveal-text { min-height: 44px; font-weight: 900; font-size: 0.98rem; color: #ffd000; }
+        .cards { width: 100%; display: grid; grid-template-columns: 1fr; gap: 10px; }
+        .card-btn {
             width: 100%;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
-
-        .choice-btn {
-            background: #333a56;
+            padding: 15px 14px;
+            border-radius: 12px;
+            border: 2px solid #5a6899;
+            background: #2b334d;
             color: #fff;
-            border: 2px solid #525d8a;
-            border-radius: 10px;
-            padding: 14px 8px;
-            font-size: 0.98rem;
+            font-size: 1.08rem;
             font-weight: 900;
             cursor: pointer;
-            box-shadow: 0 4px 0 #181c2b;
+            box-shadow: 0 4px 0 #141826;
         }
-
-        .choice-btn:active {
-            transform: translateY(3px);
-            box-shadow: 0 1px 0 #181c2b;
-        }
-
-        /* 結算畫面 */
-        .result-card {
-            background: #252a3d;
-            border: 2px dashed #5d6999;
-            border-radius: 12px;
-            padding: 16px;
+        .card-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #141826; }
+        .card-btn.ok { background: #1f7a43; border-color: #4ce085; }
+        .card-btn.bad { background: #8f2424; border-color: #ff7b7b; }
+        .main-btn {
             width: 100%;
-            margin-bottom: 18px;
-        }
-
-        .result-rank {
-            font-size: 1.2rem;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            background: #ffd000;
+            color: #12141c;
+            font-size: 1.12rem;
             font-weight: 900;
-            color: #ff3b30;
-            margin-bottom: 8px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #b59200;
         }
-
-        .result-comment {
-            font-size: 1rem;
-            font-weight: bold;
-            color: #fff;
-            margin-top: 10px;
-        }
-
-        .shake { animation: shakeAnim 0.3s ease-in-out; }
-        @keyframes shakeAnim {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-8px); }
-            50% { transform: translateX(8px); }
-            75% { transform: translateX(-5px); }
-        }
-        @keyframes pulse {
-            from { transform: scale(1); }
-            to { transform: scale(1.1); }
-        }
+        h1 { color: #ffd000; font-size: 1.65rem; margin-bottom: 10px; }
+        p { color: #c7d0eb; line-height: 1.6; margin-bottom: 18px; font-size: 0.95rem; }
     </style>
 </head>
 <body>
-
-<div class="game-wrapper" id="gameBox">
-    <!-- 畫面 1：開始畫面 -->
-    <div class="screen active" id="screenStart">
-        <div class="title-main">袋糖飯石戰隊</div>
-        <div class="desc-box">
-            ⚡ <strong>30秒限時反應戰</strong> ⚡<br><br>
-            15位隊友隨時失控！<br>
-            睇準對白即刻撳出正確應對，<br>
-            慢一秒或者撳錯都會扣時間兼被隊友串爆！
-        </div>
-        <button class="big-btn" id="btnStart" type="button">🚨 戰隊變身！即刻開始</button>
+<div class="box">
+    <div class="screen active" id="startScreen">
+        <h1>背影變身戰</h1>
+        <p>6 回合限時揀卡！<br>用啱嘅料先會變出目標角色，揀錯會變歪兼被串爆。</p>
+        <button class="main-btn" id="btnStart" type="button">開始出卡</button>
     </div>
 
-    <!-- 畫面 2：遊玩畫面 -->
-    <div class="screen" id="screenPlay">
-        <div class="hud">
-            <div class="hud-box">
-                <div class="hud-label">剩餘時間</div>
-                <div class="hud-value" id="timeDisplay">30.0s</div>
-            </div>
-            <div class="hud-box">
-                <div class="hud-label">連擊 COMBO</div>
-                <div class="hud-value" id="comboDisplay">0</div>
-            </div>
-            <div class="hud-box">
-                <div class="hud-label">戰隊積分</div>
-                <div class="hud-value" id="scoreDisplay">0</div>
-            </div>
-        </div>
-
-        <div class="event-timer-wrap">
-            <div class="event-timer-bar" id="eventBar"></div>
+    <div class="screen" id="playScreen">
+        <div class="top-bar">
+            <span id="roundLabel">第 1 / 6 題</span>
+            <span id="timerLabel">8.0s</span>
+            <span id="scoreLabel">0 分</span>
         </div>
 
         <div class="stage">
-            <div class="badge" id="charBadge" style="background:#4A90E2;">準備出動</div>
-            <div class="event-quote" id="eventQuote">「成班都真心有撚病。」</div>
-            <div class="event-hint" id="eventHint">睇清楚邊個搞事，即刻撳啱制！</div>
+            <div class="target-tag" id="targetTag">目標：食糖</div>
+            <div class="clue" id="clueText">要令背影醒返，應該掟邊張？</div>
+            <div class="silhouette-wrap" id="silWrap">
+                <svg viewBox="0 0 120 130" width="120" height="130">
+                    <circle id="headShape" cx="60" cy="34" r="20" fill="#090b10"/>
+                    <path id="bodyShape" d="M24 122 C26 82, 38 64, 60 64 C82 64, 94 82, 96 122 Z" fill="#090b10"/>
+                    <g id="propLayer"></g>
+                </svg>
+            </div>
+            <div class="reveal-text" id="revealText">揀一張卡出嚟先知變乜</div>
         </div>
 
-        <div class="roast-toast" id="roastToast">戰隊出動！睇準金句即刻撳！</div>
-
-        <div class="choices-grid" id="choicesGrid"></div>
+        <div class="cards" id="cardsWrap"></div>
     </div>
 
-    <!-- 畫面 3：結算畫面 -->
-    <div class="screen" id="screenEnd">
-        <div class="title-main">袋糖飯石鎮・戰報</div>
-        <div class="result-card">
-            <div class="result-rank" id="finalTitle">狀態：疲於奔命</div>
-            <div style="font-size:1.1rem; margin: 8px 0;">最終得分：<strong id="finalScore" style="color:#ffcc00; font-size:1.6rem;">0</strong> 分</div>
-            <div style="font-size:0.9rem; color:#9aa3c2;">最高連擊：<span id="finalMaxCombo">0</span> Combo</div>
-            <div class="result-comment" id="finalComment">「成班都真心有撚病。」</div>
-        </div>
-        <button class="big-btn" id="btnRestart" type="button">🔄 再戰 30 秒</button>
+    <div class="screen" id="endScreen">
+        <h1>變身結算</h1>
+        <p id="endSummary">得分：0 分</p>
+        <button class="main-btn" id="btnRestart" type="button">再玩一局</button>
     </div>
 </div>
 
 <script>
-const EVENTS = [
-    { who: "聯龍", color: "#F39C12", quote: "「又話我飲左廿支啤酒?？」", hint: "酒神又發作，點處理？", correct: "🍺 搶走酒樽", wrong: ["🍻 陪佢再飲", "📝 寫行街紙", "⚽ 睇世界盃"], failRoast: "聯龍：飲多兩支都仲行得直線！" },
-    { who: "藍色!!!", color: "#4A90E2", quote: "「藍色!!!!!!!!!!!!!!!!!!!!!!!!!」", hint: "全頻藍色精神污染！", correct: "🕶️ 戴黑超護眼", wrong: ["🔴 轉做紅色", "🍗 塞件KFC", "🏃 跑步打拳"], failRoast: "藍色!!!：你對眼已經變咗藍色！" },
-    { who: "KFC", color: "#E74C3C", quote: "「KFC癲忠!!」", hint: "肯德基狂熱爆發！", correct: "🍗 派狂惹香燒雞", wrong: ["🍔 買麥當勞", "🍺 灌廿支啤酒", "🚫 BAN佢帳號"], failRoast: "KFC：冇雞食仲癲過頭先！" },
-    { who: "X佬", color: "#7F8C8D", quote: "「千~祈~唔~好~呀！」", hint: "X佬瘋狂勸阻中！", correct: "🛑 即刻煞掣", wrong: ["⏩ 照衝過去", "💃 搵AV女優", "📦 瘋狂執野"], failRoast: "X佬：都叫咗千祈唔好㗎啦！" },
-    { who: "小肥文", color: "#FF7675", quote: "「131420T?????」", hint: "神秘密碼出現！", correct: "🔢 撳計算機破解", wrong: ["🪪 交出行街紙", "⚽ 企門口睇波", "🍗 買KFC"], failRoast: "小肥文：計極都計唔到 131420T！" },
-    { who: "珠海", color: "#D4AC0D", quote: "「表姐!!!!!」", hint: "北上突發大叫！", correct: "👋 大聲叫表姐", wrong: ["🚫 當睇唔到", "🥊 打雙盃", "🍺 飲廿支啤酒"], failRoast: "珠海：表姐已經行遠咗啦！" },
-    { who: "AV女優", color: "#9B59B6", quote: "「AV女優做你女朋友制唔制呀???」", hint: "終極靈魂拷問！", correct: "🙋‍♂️ 秒答：制！", wrong: ["🙈 扮正人君子", "🛑 千祈唔好", "📦 返屋企執野"], failRoast: "全隊：扮咩正經啫，成班都真心有撚病！" },
-    { who: "肥閪", color: "#8E44AD", quote: "「我屌爆肥閪」", hint: "戰意爆棚，火力全開！", correct: "💥 開大絕幫拖", wrong: ["💤 訓覺醒小小", "⚽ 企門口睇波", "🍗 買蛋撻"], failRoast: "肥閪：火力唔夠，比人反殺啦！" },
-    { who: "飯子", color: "#2ECC71", quote: "「去文迪丫」", hint: "飯子發出集合號令！", correct: "📍 即刻出發文迪", wrong: ["🏠 留喺珠海", "🚫 BAN咗飯子", "🍺 飲啤酒"], failRoast: "飯子：等極你都唔嚟文迪！" },
-    { who: "石仔", color: "#607D8B", quote: "「又BAN!!」", hint: "石仔舉起管理員大鎚！", correct: "🛡️ 開護盾擋BAN", wrong: ["🗣️ 繼續挑機", "🪪 遞行街紙", "🥊 跑步打拳"], failRoast: "石仔：恭喜你，你已被永久 BAN 出群組！" },
-    { who: "食糖", color: "#FD79A8", quote: "「醒小小啦~~」", hint: "全隊開始斷片發呆！", correct: "👋 一巴掌拍醒", wrong: ["🛏️ 陪佢一齊訓", "🔢 計131420T", "🍗 食KFC"], failRoast: "食糖：成班仲未瞓醒，疲於奔命！" },
-    { who: "彭鎮", color: "#E67E22", quote: "「執野好癲呀~~~」", hint: "房間雜物山泥傾瀉！", correct: "📦 幫手極速執野", wrong: ["🗑️ 全部掉晒", "⚽ 睇世界盃", "🍺 開啤酒"], failRoast: "彭鎮：執到天光都未執完呀！" },
-    { who: "爛袋", color: "#D35400", quote: "「跑步打拳打雙盃!!!」", hint: "地獄體能訓練開始！", correct: "🥊 著拳套跟操", wrong: ["🛋️ 攤喺度唔郁", "🍗 食KFC", "🛑 叫千祈唔好"], failRoast: "爛袋：體能咁差點打雙盃呀！" },
-    { who: "芯怡", color: "#3498DB", quote: "「企起門口睇世界盃!」", hint: "門口位置完全塞住！", correct: "📺 搬張凳一齊睇", wrong: ["🚪 強行推開門", "📦 執野", "📍 去文迪"], failRoast: "芯怡：阻住我睇世界盃入波呀！" },
-    { who: "關口", color: "#C0392B", quote: "「冇帶行街紙!!!!!」", hint: "海關警鈴大作！", correct: "🏃 掉頭極速跑路", wrong: ["🪪 遞張KFC單據", "🍺 請海關飲酒", "🙋‍♂️ 話制呀"], failRoast: "關口：冇帶行街紙，即刻原路遣返！" }
+const ROUNDS = [
+    {
+        target: "食糖",
+        clue: "要令背影成功變身做「食糖」，應該揀邊張？",
+        options: [
+            { label: "行街紙", correct: true, color: "#ff79a8", prop: '<rect x="38" y="76" width="44" height="24" rx="4" fill="#fff"/>', msg: "中！變身【食糖】：「醒小小啦~~」" },
+            { label: "世界盃", correct: false, color: "#3498db", prop: '<circle cx="60" cy="86" r="14" fill="#fff"/>', msg: "歪咗變【芯怡】：「企起門口睇世界盃!」" },
+            { label: "聯龍", correct: false, color: "#f39c12", prop: '<rect x="52" y="72" width="16" height="32" rx="3" fill="#ffe066"/>', msg: "歪咗變【聯龍】：「又話我飲左廿支啤酒??」" }
+        ]
+    },
+    {
+        target: "關口",
+        clue: "海關響警號，邊張先變到「關口」？",
+        options: [
+            { label: "冇帶行街紙", correct: true, color: "#e74c3c", prop: '<polygon points="60,12 72,32 48,32" fill="#ffd000"/>', msg: "中！變身【關口】：「冇帶行街紙!!!!!」" },
+            { label: "KFC 蛋撻", correct: false, color: "#e67e22", prop: '<circle cx="60" cy="88" r="14" fill="#f6d365"/>', msg: "歪咗變【KFC】：「KFC癲忠!!」" },
+            { label: "131420T", correct: false, color: "#ff7675", prop: '<rect x="36" y="78" width="48" height="20" fill="#fff"/>', msg: "歪咗變【小肥文】：「131420T?????」" }
+        ]
+    },
+    {
+        target: "藍色!!!",
+        clue: "全頻精神污染，邊張先出到「藍色!!!」？",
+        options: [
+            { label: "藍色濾鏡", correct: true, color: "#2b8cff", prop: '<rect x="34" y="26" width="52" height="14" rx="5" fill="#99d6ff"/>', msg: "中！變身【藍色!!!】：「藍色!!!!!!!!!!!!!!!!!!!!!!!!!」" },
+            { label: "文迪路牌", correct: false, color: "#2ecc71", prop: '<rect x="30" y="76" width="60" height="20" fill="#fff"/>', msg: "歪咗變【飯子】：「去文迪丫」" },
+            { label: "BAN 鎚", correct: false, color: "#7f8c8d", prop: '<rect x="82" y="54" width="16" height="44" fill="#bdc3c7"/>', msg: "歪咗變【石仔】：「又BAN!!」" }
+        ]
+    },
+    {
+        target: "爛袋",
+        clue: "地獄操練開始，邊張先變到「爛袋」？",
+        options: [
+            { label: "跑步打拳", correct: true, color: "#d35400", prop: '<circle cx="28" cy="84" r="12" fill="#ff5252"/><circle cx="92" cy="84" r="12" fill="#ff5252"/>', msg: "中！變身【爛袋】：「跑步打拳打雙盃!!!」" },
+            { label: "表姐", correct: false, color: "#d4ac0d", prop: '<path d="M40 24 L80 24 L72 12 L48 12 Z" fill="#fff3b0"/>', msg: "歪咗變【珠海】：「表姐!!!!!」" },
+            { label: "執野", correct: false, color: "#e67e22", prop: '<rect x="42" y="74" width="36" height="28" fill="#d9a066"/>', msg: "歪咗變【彭鎮】：「執野好癲呀~~~」" }
+        ]
+    },
+    {
+        target: "X佬",
+        clue: "要緊急煞掣，邊張先變到「X佬」？",
+        options: [
+            { label: "千祈唔好", correct: true, color: "#95a5a6", prop: '<circle cx="60" cy="34" r="24" fill="none" stroke="#ff3b30" stroke-width="5"/>', msg: "中！變身【X佬】：「千~祈~唔~好~呀！」" },
+            { label: "AV 女優", correct: false, color: "#9b59b6", prop: '<rect x="38" y="24" width="44" height="16" fill="#ffd6ff"/>', msg: "歪咗變【AV女優】：「制唔制呀???」" },
+            { label: "屌爆", correct: false, color: "#8e44ad", prop: '<polygon points="60,64 88,108 32,108" fill="#c084fc"/>', msg: "歪咗變【肥閪】：「我屌爆肥閪」" }
+        ]
+    },
+    {
+        target: "聯龍",
+        clue: "最後一關，邊張先變到酒神「聯龍」？",
+        options: [
+            { label: "廿支啤酒", correct: true, color: "#f39c12", prop: '<rect x="52" y="72" width="16" height="32" rx="3" fill="#ffe066"/>', msg: "中！變身【聯龍】：「又話我飲左廿支啤酒??」" },
+            { label: "世界盃", correct: false, color: "#3498db", prop: '<circle cx="60" cy="86" r="14" fill="#fff"/>', msg: "歪咗變【芯怡】：「企起門口睇世界盃!」" },
+            { label: "冇帶行街紙", correct: false, color: "#e74c3c", prop: '<polygon points="60,12 72,32 48,32" fill="#ffd000"/>', msg: "歪咗變【關口】：「冇帶行街紙!!!!!」" }
+        ]
+    }
 ];
 
-let totalTime = 30.0;
-let score = 0;
-let combo = 0;
-let maxCombo = 0;
-let isPlaying = false;
-let currentEvent = null;
-let lastEventIdx = -1;
-let questionDuration = 3.2;
-let questionTimeLeft = 3.2;
-let gameLoopId = null;
-let lastTimestamp = 0;
+let idx = 0, score = 0, timeLeft = 8.0, timerId = null, locked = false;
 
-function showScreen(id) {
-    document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+function switchScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById(id).classList.add('active');
 }
 
 function startGame() {
-    totalTime = 30.0;
+    idx = 0;
     score = 0;
-    combo = 0;
-    maxCombo = 0;
-    isPlaying = true;
-    lastEventIdx = -1;
-
-    updateHUD();
-    const roastToast = document.getElementById('roastToast');
-    roastToast.className = "roast-toast";
-    roastToast.innerText = "戰隊出動！睇準金句即刻撳！";
-
-    showScreen('screenPlay');
-    nextQuestion();
-    lastTimestamp = performance.now();
-    if (gameLoopId) cancelAnimationFrame(gameLoopId);
-    gameLoopId = requestAnimationFrame(gameLoop);
+    switchScreen('playScreen');
+    loadRound();
 }
 
-function nextQuestion() {
-    let idx;
-    do {
-        idx = Math.floor(Math.random() * EVENTS.length);
-    } while (idx === lastEventIdx);
-    lastEventIdx = idx;
+function loadRound() {
+    locked = false;
+    const r = ROUNDS[idx];
+    document.getElementById('roundLabel').textContent = `第 ${idx + 1} / ${ROUNDS.length} 題`;
+    document.getElementById('scoreLabel').textContent = `${score} 分`;
+    document.getElementById('targetTag').textContent = `目標：${r.target}`;
+    document.getElementById('clueText').textContent = r.clue;
+    document.getElementById('revealText').textContent = '揀一張卡出嚟先知變乜';
+    document.getElementById('headShape').setAttribute('fill', '#090b10');
+    document.getElementById('bodyShape').setAttribute('fill', '#090b10');
+    document.getElementById('propLayer').innerHTML = '';
+    document.getElementById('silWrap').classList.remove('reveal');
 
-    currentEvent = EVENTS[idx];
-    questionDuration = Math.max(1.8, 3.2 - combo * 0.08);
-    questionTimeLeft = questionDuration;
-
-    const charBadge = document.getElementById('charBadge');
-    charBadge.innerText = `【${currentEvent.who}】突發！`;
-    charBadge.style.background = currentEvent.color;
-    document.getElementById('eventQuote').innerText = currentEvent.quote;
-    document.getElementById('eventHint').innerText = currentEvent.hint;
-
-    const options = [
-        { text: currentEvent.correct, isCorrect: true },
-        ...currentEvent.wrong.map(w => ({ text: w, isCorrect: false }))
-    ].sort(() => Math.random() - 0.5);
-
-    const choicesGrid = document.getElementById('choicesGrid');
-    choicesGrid.innerHTML = "";
-    options.forEach(opt => {
+    const wrap = document.getElementById('cardsWrap');
+    wrap.innerHTML = '';
+    r.options.forEach((opt, i) => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'choice-btn';
-        btn.innerText = opt.text;
-        btn.onclick = () => handleAnswer(opt.isCorrect);
-        choicesGrid.appendChild(btn);
+        btn.className = 'card-btn';
+        btn.textContent = opt.label;
+        btn.onclick = () => pickOption(i, btn);
+        wrap.appendChild(btn);
     });
+
+    timeLeft = 8.0;
+    clearInterval(timerId);
+    document.getElementById('timerLabel').textContent = '8.0s';
+    timerId = setInterval(() => {
+        timeLeft = Math.max(0, timeLeft - 0.1);
+        document.getElementById('timerLabel').textContent = `${timeLeft.toFixed(1)}s`;
+        if (timeLeft <= 0) {
+            clearInterval(timerId);
+            pickOption(-1, null);
+        }
+    }, 100);
 }
 
-function handleAnswer(isCorrect) {
-    if (!isPlaying) return;
-    const roastToast = document.getElementById('roastToast');
+function pickOption(optIdx, btn) {
+    if (locked) return;
+    locked = true;
+    clearInterval(timerId);
 
-    if (isCorrect) {
-        combo++;
-        if (combo > maxCombo) maxCombo = combo;
-        const gained = 100 + combo * 20;
-        score += gained;
-        roastToast.className = "roast-toast hit";
-        roastToast.innerText = `✅ 完美應對！+${gained} 分 (${combo} Combo)`;
+    const r = ROUNDS[idx];
+    const buttons = [...document.querySelectorAll('.card-btn')];
+    buttons.forEach(b => b.disabled = true);
+
+    if (optIdx === -1) {
+        document.getElementById('revealText').textContent = `超時！正確係「${r.options.find(o => o.correct).label}」`;
     } else {
-        combo = 0;
-        totalTime = Math.max(0, totalTime - 2.0);
-        triggerShake();
-        roastToast.className = "roast-toast miss";
-        roastToast.innerText = `❌ 撳錯！(-2秒) ${currentEvent.failRoast}`;
+        const chosen = r.options[optIdx];
+        document.getElementById('headShape').setAttribute('fill', chosen.color);
+        document.getElementById('bodyShape').setAttribute('fill', chosen.color);
+        document.getElementById('propLayer').innerHTML = chosen.prop;
+        document.getElementById('silWrap').classList.add('reveal');
+        document.getElementById('revealText').textContent = chosen.msg;
+
+        if (chosen.correct) {
+            score += 200 + Math.round(timeLeft * 25);
+            btn.classList.add('ok');
+        } else {
+            btn.classList.add('bad');
+        }
+        document.getElementById('scoreLabel').textContent = `${score} 分`;
     }
 
-    updateHUD();
-    if (totalTime <= 0) {
-        endGame();
-    } else {
-        nextQuestion();
-    }
-}
-
-function triggerShake() {
-    const gameBox = document.getElementById('gameBox');
-    gameBox.classList.remove('shake');
-    void gameBox.offsetWidth;
-    gameBox.classList.add('shake');
-}
-
-function updateHUD() {
-    const timeDisplay = document.getElementById('timeDisplay');
-    timeDisplay.innerText = `${totalTime.toFixed(1)}s`;
-    timeDisplay.classList.toggle('danger', totalTime <= 7.0);
-    document.getElementById('comboDisplay').innerText = combo;
-    document.getElementById('scoreDisplay').innerText = score;
-}
-
-function gameLoop(timestamp) {
-    if (!isPlaying) return;
-
-    const dt = (timestamp - lastTimestamp) / 1000;
-    lastTimestamp = timestamp;
-
-    totalTime -= dt;
-    questionTimeLeft -= dt;
-
-    if (totalTime <= 0) {
-        totalTime = 0;
-        updateHUD();
-        endGame();
-        return;
-    }
-
-    if (questionTimeLeft <= 0) {
-        combo = 0;
-        totalTime = Math.max(0, totalTime - 1.5);
-        triggerShake();
-        const roastToast = document.getElementById('roastToast');
-        roastToast.className = "roast-toast miss";
-        roastToast.innerText = `⏰ 太慢啦！(-1.5秒) ${currentEvent.failRoast}`;
-        nextQuestion();
-    }
-
-    const pct = Math.max(0, (questionTimeLeft / questionDuration) * 100);
-    document.getElementById('eventBar').style.width = `${pct}%`;
-    updateHUD();
-
-    gameLoopId = requestAnimationFrame(gameLoop);
-}
-
-function endGame() {
-    isPlaying = false;
-    cancelAnimationFrame(gameLoopId);
-
-    document.getElementById('finalScore').innerText = score;
-    document.getElementById('finalMaxCombo').innerText = maxCombo;
-
-    const titleEl = document.getElementById('finalTitle');
-    const commentEl = document.getElementById('finalComment');
-
-    if (score >= 3000) {
-        titleEl.innerText = "評價：戰隊總司令（但一樣冇帶行街紙）";
-        commentEl.innerText = "「手速快到咁，成班都真心有撚病。」";
-    } else if (score >= 1500) {
-        titleEl.innerText = "評價：疲於奔命";
-        commentEl.innerText = "「成班都真心有撚病。」";
-    } else {
-        titleEl.innerText = "評價：已被石仔永久 BAN 出群組";
-        commentEl.innerText = "「醒小小啦~~ 成班都真心有撚病。」";
-    }
-
-    showScreen('screenEnd');
+    setTimeout(() => {
+        idx++;
+        if (idx < ROUNDS.length) loadRound();
+        else {
+            document.getElementById('endSummary').textContent = `最終得分：${score} 分（${score >= 1000 ? '背影讀心神手' : '成班都真心有撚病'}）`;
+            switchScreen('endScreen');
+        }
+    }, 1500);
 }
 
 document.getElementById('btnStart').onclick = startGame;
