@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>無名打王傳：備戰配招大決戰</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body {
+            background: #10121a;
+            color: #f3f6ff;
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 14px;
+        }
+        .wrap {
+            width: 100%;
+            max-width: 520px;
+            background: #191e2e;
+            border: 2px solid #354063;
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.55);
+        }
+        .screen { display: none; }
+        .screen.active { display: block; }
+        h1 { color: #ffd000; font-size: 1.45rem; text-align: center; margin-bottom: 6px; }
+        .sub { text-align: center; color: #aeb9db; font-size: 0.86rem; margin-bottom: 12px; line-height: 1.45; }
+        .stat-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            background: #111522;
+            border: 1px solid #2e3857;
+            border-radius: 12px;
+            padding: 10px 8px;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+        .stat-item span { display: block; font-size: 0.72rem; color: #94a3b8; }
+        .stat-item strong { font-size: 0.98rem; color: #ffd000; }
+        .sec-title {
+            font-size: 0.88rem;
+            font-weight: 900;
+            color: #7dd3fc;
+            margin: 10px 0 6px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+        .item-card {
+            background: #22293e;
+            border: 2px solid #39456b;
+            border-radius: 10px;
+            padding: 9px 10px;
+            text-align: left;
+            color: #fff;
+            cursor: pointer;
+            transition: border-color 0.15s, background 0.15s;
+        }
+        .item-card.selected {
+            border-color: #ffd000;
+            background: #2e354f;
+        }
+        .item-card.disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+        .item-top { display: flex; justify-content: space-between; font-weight: 900; font-size: 0.9rem; margin-bottom: 3px; }
+        .price { color: #4ade80; font-size: 0.84rem; }
+        .item-desc { font-size: 0.76rem; color: #cbd5e1; line-height: 1.35; }
+        .main-btn {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 12px;
+            background: #ffd000;
+            color: #10121a;
+            font-size: 1.05rem;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #b59200;
+            margin-top: 6px;
+        }
+        .main-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .boss-box {
+            background: #111522;
+            border: 2px solid #572536;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        .bar-head { display: flex; justify-content: space-between; font-weight: 900; font-size: 0.92rem; margin-bottom: 5px; }
+        .hp-track { width: 100%; height: 14px; background: #262c40; border-radius: 999px; overflow: hidden; margin-bottom: 8px; }
+        .hp-fill { height: 100%; background: #ef4444; transition: width 0.25s ease; }
+        .hp-fill.player { background: #22c55e; }
+        .telegraph {
+            background: rgba(250, 204, 21, 0.14);
+            border: 1px solid #facc15;
+            color: #fde047;
+            border-radius: 8px;
+            padding: 7px 10px;
+            font-size: 0.84rem;
+            font-weight: 800;
+            line-height: 1.4;
+        }
+        .player-box {
+            background: #111522;
+            border: 1px solid #334166;
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+        }
+        .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+        .tag {
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: #28324d;
+            color: #93c5fd;
+            border: 1px solid #475885;
+        }
+        .tag.debuff { background: rgba(248, 113, 113, 0.18); color: #fca5a5; border-color: #f87171; }
+        .log-box {
+            height: 190px;
+            overflow-y: auto;
+            background: #0d101a;
+            border: 1px solid #2b3552;
+            border-radius: 10px;
+            padding: 10px;
+            font-size: 0.83rem;
+            line-height: 1.5;
+            margin-bottom: 10px;
+        }
+        .log-line { margin-bottom: 6px; padding-bottom: 5px; border-bottom: 1px dashed #222a42; }
+        .log-turn { color: #ffd000; font-weight: 900; }
+        .log-boss { color: #fca5a5; }
+        .log-good { color: #86efac; }
+        .skill-btns { display: grid; grid-template-columns: 1fr; gap: 8px; }
+        .skill-btn {
+            width: 100%;
+            background: #262f47;
+            border: 2px solid #4f6091;
+            border-radius: 10px;
+            padding: 10px 12px;
+            color: #fff;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .skill-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+        .skill-btn strong { font-size: 0.95rem; color: #ffd000; }
+        .skill-btn span { font-size: 0.78rem; color: #cbd5e1; }
+        .end-card {
+            background: #111522;
+            border: 2px solid #475682;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 12px;
+            line-height: 1.65;
+            font-size: 0.9rem;
+        }
+        .end-title { font-size: 1.25rem; font-weight: 900; color: #ffd000; margin-bottom: 6px; }
+        .err-box {
+            display: none;
+            margin-top: 8px;
+            padding: 8px;
+            background: #5c1818;
+            color: #ffd6d6;
+            border-radius: 8px;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <!-- 備戰商店 -->
+    <div class="screen active" id="shopScreen">
+        <h1>無名打王傳：備戰商店</h1>
+        <p class="sub">角色：<strong>無名</strong>（初始 100 血／$380）<br>揀最多 <strong>2 件裝備</strong> ＋ <strong>3 招技能</strong>，剩餘現金會帶入戰鬥應付「抄牌(罰錢)」！</p>
+
+        <div class="stat-bar">
+            <div class="stat-item"><span>剩餘現金</span><strong id="shopMoney">$380</strong></div>
+            <div class="stat-item"><span>額外攻擊</span><strong id="shopAtk">+0</strong></div>
+            <div class="stat-item"><span>額外防禦</span><strong id="shopDef">+0</strong></div>
+            <div class="stat-item"><span>已選配置</span><strong id="shopCount">0裝 / 0招</strong></div>
+        </div>
+
+        <div class="sec-title"><span>裝備清單（被動／上限 2 件）</span><span id="equipHint">0 / 2</span></div>
+        <div class="grid" id="equipGrid"></div>
+
+        <div class="sec-title"><span>招式清單（主動／上限 3 招）</span><span id="skillHint">0 / 3</span></div>
+        <div class="grid" id="skillGrid"></div>
+
+        <button class="main-btn" id="btnEnterBattle" type="button" disabled>最少配 1 招先落場打王</button>
+    </div>
+
+    <!-- 回合戰鬥 -->
+    <div class="screen" id="battleScreen">
+        <div class="boss-box">
+            <div class="bar-head">
+                <span style="color:#f87171;">👹 街頭惡霸 BOSS</span>
+                <span id="bossHpText">180 / 180</span>
+            </div>
+            <div class="hp-track"><div class="hp-fill" id="bossHpBar" style="width:100%;"></div></div>
+            <div class="telegraph" id="telegraphBox">第 1 回合｜BOSS 動向：準備出招…</div>
+        </div>
+
+        <div class="player-box">
+            <div class="bar-head">
+                <span style="color:#4ade80;">🧍 無名（攻+<span id="batAtk">0</span> 防+<span id="batDef">0</span>）</span>
+                <span id="playerHpText">100 / 100｜現金 $0</span>
+            </div>
+            <div class="hp-track"><div class="hp-fill player" id="playerHpBar" style="width:100%;"></div></div>
+            <div class="tags" id="statusTags"></div>
+        </div>
+
+        <div class="log-box" id="logBox"></div>
+        <div class="skill-btns" id="battleSkills"></div>
+    </div>
+
+    <!-- 結算畫面 -->
+    <div class="screen" id="endScreen">
+        <h1>戰鬥結算</h1>
+        <div class="end-card">
+            <div class="end-title" id="endTitle">-</div>
+            <div id="endSummary">-</div>
+        </div>
+        <button class="main-btn" id="btnBackShop" type="button">返去商店重配裝備再打</button>
+    </div>
+
+    <div class="err-box" id="errBox"></div>
+</div>
+
+<script>
+window.onerror = function (m, u, l) {
+    var box = document.getElementById("errBox");
+    if (box) {
+        box.style.display = "block";
+        box.textContent = "ERROR: " + m + " @" + l;
+    }
+};
+
+const START_HP = 100;
+const START_MONEY = 380;
+const BOSS_MAX_HP = 180;
+
+const EQUIPS = [
+    { id: "hairwax", name: "紫色髮泥", price: 90, atk: 0, def: 10, desc: "+10防｜抵禦「播鬼片」驚嚇，命中唔跌" },
+    { id: "paper", name: "行街紙", price: 50, atk: 0, def: 5, desc: "+5防｜「抄牌(罰錢)」罰款減半" },
+    { id: "pants", name: "運動貿地褲", price: 50, atk: 0, def: 5, desc: "+5防｜提升閃避「好快手喎」機率" },
+    { id: "hat", name: "撈仔帽", price: 130, atk: 0, def: 15, desc: "+15防｜硬食「鐵球大壓殺」額外減傷" },
+    { id: "pillow", name: "枕頭", price: 60, atk: 5, def: 0, desc: "+5攻｜緩衝「魔貫光殺炮」衝擊" },
+    { id: "lighter", name: "火機", price: 110, atk: 10, def: 0, desc: "+10攻｜配「燒腳毛」追加灼燒傷害" }
+];
+
+const SKILLS = [
+    { id: "tower", name: "推塔", price: 70, power: 10, heal: 0, selfDmg: 5, cd: 0, desc: "10攻，自扣5血｜無視BOSS防禦" },
+    { id: "sugar", name: "食糖", price: 75, power: 0, heal: 10, selfDmg: 0, cd: 1, desc: "回10血｜冷卻1回合" },
+    { id: "scold", name: "去小肥文怒屌", price: 100, power: 15, heal: 0, selfDmg: 0, cd: 1, desc: "15攻｜高爆發，冷卻1回合" },
+    { id: "hin", name: "講HIN話", price: 65, power: 10, heal: 0, selfDmg: 0, cd: 0, desc: "10攻｜必中，無視播鬼片干擾" },
+    { id: "burn", name: "燒腳毛", price: 105, power: 15, heal: 0, selfDmg: 0, cd: 1, desc: "15攻｜有「火機」額外+8灼燒傷" },
+    { id: "ban", name: "又BAN", price: 30, power: 5, heal: 0, selfDmg: 0, cd: 0, desc: "5攻｜高機率打斷蓄力/解除禁療" },
+    { id: "mandy", name: "去文迪丫~~", price: 40, power: 5, heal: 0, selfDmg: 0, cd: 0, desc: "5攻｜令BOSS下回合容易打歪" },
+    { id: "beer", name: "飲廿支藍妹", price: 120, power: 0, heal: 20, selfDmg: 0, cd: 2, desc: "回20血｜大回血，下回合微醉" }
+];
+
+const BOSS_MOVES = [
+    { id: "ironball", name: "鐵球大壓殺", hint: "BOSS 雙手舉起巨型鐵球，下回合要重壓落嚟！" },
+    { id: "fast", name: "好快手喎", hint: "BOSS 眼神閃爍、手腳不停郁，準備連環快攻！" },
+    { id: "norefund", name: "怒不退款", hint: "BOSS 拍檯黑面，下回合會封鎖你嘅回血！" },
+    { id: "ticket", name: "抄牌(罰錢)", hint: "BOSS 拎出簿仔同筆，準備抄牌罰錢！" },
+    { id: "ghost", name: "播鬼片", hint: "BOSS 較暗燈光播起恐怖鬼片，準備嚇窒你！" },
+    { id: "beam", name: "魔貫光殺炮", hint: "BOSS 兩隻手指擺上額頭瘋狂聚氣（必殺預告）！" }
+];
+
+let selectedEquips = [];
+let selectedSkills = [];
+
+let state = {};
+
+function switchScreen(id) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+}
+
+function getSpent() {
+    const eCost = selectedEquips.reduce((s, id) => s + EQUIPS.find(x => x.id === id).price, 0);
+    const sCost = selectedSkills.reduce((s, id) => s + SKILLS.find(x => x.id === id).price, 0);
+    return eCost + sCost;
+}
+
+function renderShop() {
+    const moneyLeft = START_MONEY - getSpent();
+    const bonusAtk = selectedEquips.reduce((s, id) => s + EQUIPS.find(x => x.id === id).atk, 0);
+    const bonusDef = selectedEquips.reduce((s, id) => s + EQUIPS.find(x => x.id === id).def, 0);
+
+    document.getElementById("shopMoney").textContent = "$" + moneyLeft;
+    document.getElementById("shopAtk").textContent = "+" + bonusAtk;
+    document.getElementById("shopDef").textContent = "+" + bonusDef;
+    document.getElementById("shopCount").textContent = `${selectedEquips.length}裝 / ${selectedSkills.length}招`;
+    document.getElementById("equipHint").textContent = `${selectedEquips.length} / 2`; document.getElementById("skillHint").textContent = `${selectedSkills.length} / 3`;
+
+    const eGrid = document.getElementById("equipGrid");
+    eGrid.innerHTML = "";
+    EQUIPS.forEach(eq => {
+        const isSel = selectedEquips.includes(eq.id);
+        const cantBuy = !isSel && (selectedEquips.length >= 2 || moneyLeft < eq.price);
+        const div = document.createElement("button");
+        div.type = "button";
+        div.className = "item-card" + (isSel ? " selected" : "") + (cantBuy ? " disabled" : "");
+        div.innerHTML = `<div class="item-top"><span>${eq.name}</span><span class="price">$${eq.price}</span></div><div class="item-desc">${eq.desc}</div>`;
+        div.onclick = () => {
+            if (isSel) {
+                selectedEquips = selectedEquips.filter(x => x !== eq.id);
+            } else if (!cantBuy) {
+                selectedEquips.push(eq.id);
+            }
+            renderShop();
+        };
+        eGrid.appendChild(div);
+    });
+
+    const sGrid = document.getElementById("skillGrid");
+    sGrid.innerHTML = "";
+    SKILLS.forEach(sk => {
+        const isSel = selectedSkills.includes(sk.id);
+        const cantBuy = !isSel && (selectedSkills.length >= 3 || moneyLeft < sk.price);
+        const div = document.createElement("button");
+        div.type = "button";
+        div.className = "item-card" + (isSel ? " selected" : "") + (cantBuy ? " disabled" : "");
+        div.innerHTML = `<div class="item-top"><span>${sk.name}</span><span class="price">$${sk.price}</span></div><div class="item-desc">${sk.desc}</div>`; div.onclick = () => { if (isSel) { selectedSkills = selectedSkills.filter(x => x !== sk.id); } else if (!cantBuy) { selectedSkills.push(sk.id); } renderShop(); }; sGrid.appendChild(div); });  const btn = document.getElementById("btnEnterBattle"); btn.disabled = selectedSkills.length === 0; btn.textContent = selectedSkills.length === 0 ? "最少配 1 招先落場打王" : `落場打王！（剩餘現金 $${moneyLeft}）`; }  function pickNextBossMove(turn) { if (turn === 1) return BOSS_MOVES.find(m => m.id === "ticket"); if (turn \% 4 === 0) return BOSS_MOVES.find(m => m.id === "beam"); const pool = BOSS_MOVES.filter(m => m.id !== "beam"); return pool[Math.floor(Math.random() * pool.length)]; }  function hasEquip(id) { return state.equips.includes(id); }  function addLog(html) { const box = document.getElementById("logBox"); const row = document.createElement("div"); row.className = "log-line"; row.innerHTML = html; box.appendChild(row); box.scrollTop = box.scrollHeight; }  function startBattle() { const moneyLeft = START_MONEY - getSpent(); const atk = selectedEquips.reduce((s, id) => s + EQUIPS.find(x => x.id === id).atk, 0); const def = selectedEquips.reduce((s, id) => s + EQUIPS.find(x => x.id === id).def, 0);  state = { turn: 1, hp: START_HP, maxHp: START_HP, money: moneyLeft, atk, def, equips: [...selectedEquips], skills: selectedSkills.map(id => ({ ...SKILLS.find(x => x.id === id), curCd: 0 })), bossHp: BOSS_MAX_HP, bossMaxHp: BOSS_MAX_HP, nextMove: pickNextBossMove(1), noHealTurns: 0, ghostTurns: 0, drunkTurns: 0, bossConfused: false };  document.getElementById("logBox").innerHTML = ""; addLog(`<span class="log-turn">【開戰】</span>無名帶住 $${state.money} 現金、攻+${state.atk}、防+${state.def} 挑機街頭惡霸 BOSS！`); switchScreen("battleScreen"); renderBattle(); }  function renderBattle() { const bossPct = Math.max(0, (state.bossHp / state.bossMaxHp) * 100); const playerPct = Math.max(0, (state.hp / state.maxHp) * 100);  document.getElementById("bossHpText").textContent = `${Math.max(0, state.bossHp)} / ${state.bossMaxHp}`; document.getElementById("bossHpBar").style.width = bossPct + "\%";  document.getElementById("batAtk").textContent = state.atk; document.getElementById("batDef").textContent = state.def; document.getElementById("playerHpText").textContent = `${Math.max(0, state.hp)} / ${state.maxHp}｜現金 $${state.money}`; document.getElementById("playerHpBar").style.width = playerPct + "\%";  const rageText = state.turn >= 9 ? "（🔥狂暴加攻中）" : ""; document.getElementById("telegraphBox").textContent = `第 ${state.turn} 回合${rageText}｜預告：${state.nextMove.hint}`;
+
+    const tags = document.getElementById("statusTags");
+    tags.innerHTML = "";
+    state.equips.forEach(id => {
+        const eq = EQUIPS.find(x => x.id === id);
+        tags.innerHTML += `<span class="tag">裝：${eq.name}</span>`;
+    });
+    if (state.noHealTurns > 0) tags.innerHTML += `<span class="tag debuff">怒不退款：禁回血(${state.noHealTurns})</span>`;
+    if (state.ghostTurns > 0) tags.innerHTML += `<span class="tag debuff">鬼片驚嚇：命中下降(${state.ghostTurns})</span>`;
+    if (state.drunkTurns > 0) tags.innerHTML += `<span class="tag debuff">藍妹微醉：命中微降</span>`;
+
+    const wrap = document.getElementById("battleSkills");
+    wrap.innerHTML = "";
+    state.skills.forEach((sk, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "skill-btn";
+        btn.disabled = sk.curCd > 0;
+        const cdLabel = sk.curCd > 0 ? `冷卻中 (${sk.curCd}回合)` : "可出招"; btn.innerHTML = `<div><strong>${sk.name}</strong><br><span>${sk.desc}</span></div><span>${cdLabel}</span>`;
+        btn.onclick = () => playTurn(idx);
+        wrap.appendChild(btn);
+    });
+}
+
+function playTurn(skillIdx) {
+    const sk = state.skills[skillIdx];
+    if (!sk || sk.curCd > 0) return;
+
+    let logParts = [`<span class="log-turn">【第 ${state.turn} 回合】</span>`];  // 1. 計算玩家命中率 let hitChance = 1.0; if (state.ghostTurns > 0 && !hasEquip("hairwax") && sk.id !== "hin") hitChance -= 0.35; if (state.drunkTurns > 0) hitChance -= 0.15;  // 2. 玩家出招 if (sk.selfDmg > 0) { state.hp -= sk.selfDmg; logParts.push(`無名使出「${sk.name}」自損 ${sk.selfDmg} 血！`); } else { logParts.push(`無名使出「${sk.name}」！`);
+    }
+
+    let interruptedBoss = false;
+
+    if (sk.heal > 0) {
+        if (state.noHealTurns > 0) {
+            logParts.push(`<span class="log-boss">但中咗「怒不退款」，今回合回血無效！</span>`);
+        } else {
+            const before = state.hp;
+            state.hp = Math.min(state.maxHp, state.hp + sk.heal);
+            logParts.push(`<span class="log-good">回復了 ${state.hp - before} 點血量！</span>`);
+        }
+        if (sk.id === "beer") {
+            state.drunkTurns = 1;
+            logParts.push(`飲完廿支藍妹有啲頭暈（下回合微醉）。`);
+        }
+    }
+
+    if (sk.power > 0) {
+        if (Math.random() <= hitChance) {
+            let dmg = sk.power + state.atk;
+            if (sk.id === "burn" && hasEquip("lighter")) {
+                dmg += 8;
+                logParts.push(`<span class="log-good">「火機」點著腳毛追加 8 點灼燒！</span>`);
+            }
+            state.bossHp -= dmg;
+            logParts.push(`<span class="log-good">對 BOSS 造成 ${dmg} 點傷害！</span>`);
+
+            if (sk.id === "ban") {
+                if (state.nextMove.id === "beam" && Math.random() < 0.75) {
+                    interruptedBoss = true;
+                    logParts.push(`<span class="log-good">「又BAN」成功打斷 BOSS 嘅魔貫光殺炮蓄力！</span>`);
+                }
+                if (state.noHealTurns > 0) {
+                    state.noHealTurns = 0;
+                    logParts.push(`<span class="log-good">順便 BAN 走咗「怒不退款」禁療！</span>`);
+                }
+            }
+            if (sk.id === "mandy") {
+                state.bossConfused = true;
+                logParts.push(`<span class="log-good">BOSS 聽到「去文迪丫~~」即刻分心！</span>`);
+            }
+        } else {
+            logParts.push(`<span class="log-boss">手震打歪咗，完全冇打中 BOSS！</span>
