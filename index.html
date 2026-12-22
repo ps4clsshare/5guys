@@ -102,4 +102,420 @@
             cursor: pointer;
             box-shadow: 0 4px 0 #141826;
         }
-        .card-btn:active { transform: translateY(3px); box-shadow:
+        .card-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #141826; }
+        .main-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            background: #ffd000;
+            color: #11131b;
+            font-size: 1.12rem;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #b59200;
+        }
+        .result-card {
+            width: 100%;
+            background: #111521;
+            border: 2px solid #495782;
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 12px;
+            text-align: left;
+        }
+        .result-who { font-size: 1.2rem; font-weight: 900; color: #ffd000; margin-bottom: 4px; }
+        .result-sub { font-size: 0.88rem; color: #c7d0eb; margin-bottom: 8px; line-height: 1.5; }
+        .section-title { font-size: 0.86rem; font-weight: 900; color: #93c5fd; margin: 10px 0 6px; }
+        .mat-list { display: flex; flex-direction: column; gap: 6px; }
+        .mat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1c2235;
+            border: 1px solid #333e60;
+            border-radius: 9px;
+            padding: 7px 10px;
+            font-size: 0.88rem;
+            font-weight: 800;
+        }
+        .mat-tag { font-size: 0.74rem; padding: 2px 7px; border-radius: 999px; font-weight: 900; }
+        .tag-good { background: rgba(74, 222, 128, 0.2); color: #4ade80; border: 1px solid #4ade80; }
+        .tag-shared { background: rgba(250, 204, 21, 0.2); color: #facc15; border: 1px solid #facc15; }
+        .tag-other { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid #38bdf8; }
+        .tag-trash { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; border: 1px solid #94a3b8; }
+        .rank-list { font-size: 0.88rem; line-height: 1.7; color: #dbe4ff; }
+        .err-box {
+            display: none;
+            margin-top: 10px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: #5c1818;
+            color: #ffd6d6;
+            font-size: 0.82rem;
+            text-align: left;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+<div class="box">
+    <div class="screen active" id="startScreen">
+        <h1>背影變身戰</h1>
+        <p>6 回合（每回合 12 秒）4 選 1！<br>冇提示盲落料，廢料冇分加；要純度夠高兼拉開差距先算真身。</p>
+        <button class="main-btn" id="btnStart" type="button">開始 6 回合變身</button>
+    </div>
+
+    <div class="screen" id="playScreen">
+        <div class="top-bar">
+            <span id="roundLabel">第 1 / 6 回合</span>
+            <span id="timerLabel">12.0s</span>
+            <span id="scoreLabel">0 分</span>
+        </div>
+        <div class="step-dots" id="stepDots"></div>
+
+        <div class="stage">
+            <div class="target-tag" id="targetTag">目標：岱</div>
+            <div class="picked-tray" id="pickedTray"></div>
+            <div class="silhouette-wrap" id="silWrap">
+                <svg viewBox="0 0 120 130" width="120" height="130">
+                    <circle id="headShape" cx="60" cy="34" r="20" fill="#090b10"/>
+                    <path id="bodyShape" d="M24 122 C26 82, 38 64, 60 64 C82 64, 94 82, 96 122 Z" fill="#090b10"/>
+                    <g id="propLayer"></g>
+                </svg>
+            </div>
+            <div class="status-txt" id="statusTxt">盲落料中…第 1 回合</div>
+        </div>
+
+        <div class="cards" id="cardsWrap"></div>
+    </div>
+
+    <div class="screen" id="endScreen">
+        <h1>最終變身結算</h1>
+        <div class="result-card">
+            <div class="result-who" id="resultWho">最終變出：-</div>
+            <div class="result-sub" id="resultSub">-</div>
+            <div class="section-title">你揀咗嘅 6 樣材料</div>
+            <div class="mat-list" id="pickedSummaryList"></div>
+            <div class="section-title">5 位成員加分排行</div>
+            <div class="rank-list" id="rankList"></div>
+        </div>
+        <button class="main-btn" id="btnRestart" type="button">再挑戰下一個角色</button>
+    </div>
+
+    <div class="err-box" id="errBox"></div>
+</div>
+
+<script>
+window.onerror = function (m, u, l) {
+    var box = document.getElementById("errBox");
+    if (box) {
+        box.style.display = "block";
+        box.textContent = "ERROR: " + m + " @" + l;
+    }
+};
+
+const TOTAL_ROUNDS = 6;
+const ROUND_SECONDS = 12.0;
+const LEAD_GAP_THRESHOLD = 1.2;
+const PURITY_THRESHOLD = 0.45;
+const ROUND_MODES = ["all_real", "dual_shared", "trap_zero", "all_real", "dual_shared", "trap_zero"];
+
+const CHARS = [
+    { name: "岱", color: "#e67e22", quote: "「跑步打拳打雙盃!!!」", ing: ["跑步", "KFC", "肥矮", "死~神", "13413T?", "文迪", "PS5"] },
+    { name: "食糖", color: "#ff79a8", quote: "「醒小小啦!!!!!」", ing: ["世界盃", "Onduty", "肥", "文迪", "PS5"] },
+    { name: "彭鎮", color: "#2ecc71", quote: "「HEAHEAHEAAAA」", ing: ["世界盃", "Keeta", "肥Hin", "小肥文走肥文"] },
+    { name: "飯子", color: "#3498db", quote: "「我中立」", ing: ["KFC", "Keeta", "肥Hin", "死~神", "中立", "13413T?", "小肥文"] },
+    { name: "石", color: "#9b59b6", quote: "「我屌你啦~~~」", ing: ["Onduty", "跑步", "肥矮", "中立", "又Ban", "小肥文全走", "PS5"] }
+];
+
+const TRASH = [
+    "肥媽", "打比你丫", "絕對零度", "BFB", "呀新", "好Rich",
+    "傳說對決", "紫色髮泥", "聠龍", "RDR", "影Lunch相", "熱咋喎", "GTA6100%"
+];
+
+const ALL_REAL = [...new Set(CHARS.flatMap(c => c.ing))];
+const ALL_POOL = [...ALL_REAL, ...TRASH];
+
+let targetChar = null;
+let decoyChar = null;
+let roundModes = [];
+let roundIdx = 0;
+let score = 0;
+let picked = [];
+let seenOptions = [];
+let timerId = null;
+let nextStepTimer = null;
+let timeLeft = ROUND_SECONDS;
+let locked = false;
+
+function switchScreen(id) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+}
+
+function shuffle(arr) {
+    return [...arr].sort(() => Math.random() - 0.5);
+}
+
+function ownerCount(item) {
+    return CHARS.filter(c => c.ing.includes(item)).length;
+}
+
+function bonusByCount(count) {
+    if (count <= 1) return 1.35;
+    if (count === 2) return 1.00;
+    if (count === 3) return 0.45;
+    return 0.20;
+}
+
+function pickRandom(arr, exclude = []) {
+    const unused = arr.filter(x => !exclude.includes(x) && !seenOptions.includes(x));
+    if (unused.length) return unused[Math.floor(Math.random() * unused.length)];
+    const fallback = arr.filter(x => !exclude.includes(x));
+    if (fallback.length) return fallback[Math.floor(Math.random() * fallback.length)];
+    return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function classifyMaterial(item) {
+    if (TRASH.includes(item)) return { label: "廢料 0分", cls: "tag-trash" };
+    const owners = CHARS.filter(c => c.ing.includes(item)).map(c => c.name);
+    const count = owners.length;
+    if (targetChar.ing.includes(item) && count >= 3) {
+        return { label: count + "人共通 (" + owners.join("/") + ")", cls: "tag-shared" };
+    }
+    if (targetChar.ing.includes(item) && count === 2) {
+        return { label: "2人共通 (" + owners.join("/") + ")", cls: "tag-shared" };
+    }
+    if (targetChar.ing.includes(item)) return { label: "已中", cls: "tag-good" };
+    return { label: "其他 (" + (owners.join("/") || "未知") + ")", cls: "tag-other" };
+}
+
+function addSvgProp(item) {
+    const layer = document.getElementById("propLayer");
+    const el = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    const palette = ["#ffd000", "#ff3b30", "#38bdf8", "#4ade80", "#f472b6", "#c084fc"];
+    const sum = [...item].reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+    const coords = [[24, 86], [96, 86], [24, 42], [96, 42], [60, 14], [60, 108]][layer.children.length % 6];
+    el.setAttribute("cx", coords[0]);
+    el.setAttribute("cy", coords[1]);
+    el.setAttribute("r", "9");
+    el.setAttribute("fill", palette[sum % palette.length]);
+    layer.appendChild(el);
+}
+
+function renderTray() {
+    const dots = document.getElementById("stepDots");
+    dots.innerHTML = "";
+    for (let i = 0; i < TOTAL_ROUNDS; i++) {
+        const d = document.createElement("div");
+        d.className = "dot" + (i < picked.length ? " done" : "");
+        dots.appendChild(d);
+    }
+    const tray = document.getElementById("pickedTray");
+    tray.innerHTML = picked.length
+        ? picked.map(x => `<span class="chip">${x}</span>`).join("")
+        : '<span class="chip">未落料</span>';
+}
+
+function startGame() {
+    clearInterval(timerId);
+    clearTimeout(nextStepTimer);
+    targetChar = CHARS[Math.floor(Math.random() * CHARS.length)];
+    const others = CHARS.filter(c => c.name !== targetChar.name);
+    decoyChar = others[Math.floor(Math.random() * others.length)];
+    roundModes = shuffle(ROUND_MODES);
+    roundIdx = 0;
+    score = 0;
+    picked = [];
+    seenOptions = [];
+
+    document.getElementById("targetTag").textContent = "目標：" + targetChar.name;
+    document.getElementById("scoreLabel").textContent = "0 分";
+    document.getElementById("headShape").setAttribute("fill", "#090b10");
+    document.getElementById("bodyShape").setAttribute("fill", "#090b10");
+    document.getElementById("propLayer").innerHTML = "";
+
+    renderTray();
+    switchScreen("playScreen");
+    setupRound();
+}
+
+function setupRound() {
+    locked = false;
+    const mode = roundModes[roundIdx] || "all_real";
+    document.getElementById("roundLabel").textContent = `第 ${roundIdx + 1} / ${TOTAL_ROUNDS} 回合`;
+    document.getElementById("statusTxt").textContent = `盲落料中…第 ${roundIdx + 1} 回合`;
+
+    const nonTargetReal = ALL_REAL.filter(x => !targetChar.ing.includes(x));
+    const sharedPool = ALL_REAL.filter(x => ownerCount(x) >= 2);
+    const chosenSet = [];
+
+    if (mode === "trap_zero") {
+        chosenSet.push(pickRandom(decoyChar.ing, chosenSet));
+        chosenSet.push(pickRandom(nonTargetReal, chosenSet));
+        chosenSet.push(pickRandom(nonTargetReal, chosenSet));
+        chosenSet.push(pickRandom(Math.random() < 0.5 ? TRASH : ALL_REAL, chosenSet));
+    } else if (mode === "dual_shared") {
+        chosenSet.push(pickRandom(sharedPool, chosenSet));
+        chosenSet.push(pickRandom(sharedPool, chosenSet));
+        chosenSet.push(pickRandom(decoyChar.ing, chosenSet));
+        chosenSet.push(pickRandom(Math.random() < 0.65 ? nonTargetReal : targetChar.ing, chosenSet));
+    } else {
+        if (Math.random() < 0.5) chosenSet.push(pickRandom(targetChar.ing, chosenSet));
+        chosenSet.push(pickRandom(decoyChar.ing, chosenSet));
+        chosenSet.push(pickRandom(nonTargetReal, chosenSet));
+        chosenSet.push(pickRandom(ALL_REAL, chosenSet));
+    }
+
+    const uniqueChoices = [...new Set(chosenSet)];
+    while (uniqueChoices.length < 4) {
+        uniqueChoices.push(pickRandom(ALL_POOL, uniqueChoices));
+    }
+    const choices = shuffle(uniqueChoices).slice(0, 4);
+    choices.forEach(x => { if (!seenOptions.includes(x)) seenOptions.push(x); });
+
+    const wrap = document.getElementById("cardsWrap");
+    wrap.innerHTML = "";
+    choices.forEach(item => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "card-btn";
+        btn.textContent = item;
+        btn.onclick = () => pickIngredient(item);
+        wrap.appendChild(btn);
+    });
+
+    timeLeft = ROUND_SECONDS;
+    clearInterval(timerId);
+    document.getElementById("timerLabel").textContent = ROUND_SECONDS.toFixed(1) + "s";
+    timerId = setInterval(() => {
+        timeLeft = Math.max(0, timeLeft - 0.1);
+        document.getElementById("timerLabel").textContent = timeLeft.toFixed(1) + "s";
+        if (timeLeft <= 0) {
+            clearInterval(timerId);
+            pickIngredient(choices[0]);
+        }
+    }, 100);
+}
+
+function pickIngredient(item) {
+    if (locked) return;
+    locked = true;
+    clearInterval(timerId);
+    document.querySelectorAll(".card-btn").forEach(b => b.disabled = true);
+
+    picked.push(item);
+    renderTray();
+
+    const silWrap = document.getElementById("silWrap");
+    silWrap.classList.remove("pop");
+    void silWrap.offsetWidth;
+    silWrap.classList.add("pop");
+    addSvgProp(item);
+
+    const isTrash = TRASH.includes(item);
+    const isTarget = targetChar.ing.includes(item);
+    const count = ownerCount(item);
+
+    let delta = 0;
+    if (isTrash) {
+        delta = 0;
+        document.getElementById("bodyShape").setAttribute("fill", "#334155");
+    } else if (isTarget && count === 1) {
+        delta = 90;
+        document.getElementById("headShape").setAttribute("fill", targetChar.color);
+        document.getElementById("bodyShape").setAttribute("fill", targetChar.color);
+    } else if (isTarget && count === 2) {
+        delta = 60;
+        document.getElementById("bodyShape").setAttribute("fill", "#64748b");
+    } else if (isTarget && count >= 3) {
+        delta = 25;
+        document.getElementById("bodyShape").setAttribute("fill", "#475569");
+    } else {
+        delta = -25;
+        document.getElementById("bodyShape").setAttribute("fill", "#475569");
+    }
+
+    score += delta;
+    document.getElementById("scoreLabel").textContent = score + " 分";
+
+    roundIdx++;
+    if (roundIdx < TOTAL_ROUNDS) {
+        document.getElementById("statusTxt").textContent = `已落「${item}」，結算前唔開估…`;
+        nextStepTimer = setTimeout(setupRound, 550);
+    } else {
+        evaluateGame();
+    }
+}
+
+function evaluateGame() {
+    let totalBonusAll = 0;
+    const rankings = CHARS.map(c => {
+        let rawHits = 0;
+        let bonus = 0;
+        picked.forEach(p => {
+            if (c.ing.includes(p)) {
+                rawHits++;
+                bonus += bonusByCount(ownerCount(p));
+            }
+        });
+        totalBonusAll += bonus;
+        return { char: c, rawHits, bonus };
+    }).sort((a, b) => (b.bonus - a.bonus) || (b.rawHits - a.rawHits));
+
+    const best = rankings[0];
+    const second = rankings[1] || { bonus: 0 };
+    const leadGap = best.bonus - second.bonus;
+    const targetEntry = rankings.find(r => r.char.name === targetChar.name) || { bonus: 0 };
+    const purity = totalBonusAll > 0 ? targetEntry.bonus / totalBonusAll : 0;
+    const trashCount = picked.filter(p => TRASH.includes(p)).length;
+
+    let finalName = best.char.name;
+    let finalQuote = best.char.quote;
+    let verdictNote = "";
+
+    if (trashCount === TOTAL_ROUNDS) {
+        finalName = "廢料四不像";
+        finalQuote = "「成班都真心有撚病。」";
+        score -= 120;
+        verdictNote = "全中廢料冇加分 -120 分";
+    } else if (best.char.name === targetChar.name && leadGap >= LEAD_GAP_THRESHOLD && purity >= PURITY_THRESHOLD) {
+        score += 200;
+        verdictNote = "純度達標＋領先差距夠，真身變身 +200 分";
+    } else if (best.char.name === targetChar.name) {
+        finalName = targetChar.name + "（撞車變歪）";
+        score -= 80;
+        verdictNote = `純度或領先差距唔夠（差距 ${leadGap.toFixed(2)}／純度 ${Math.round(purity * 100)}%）-80 分`;
+    } else {
+        score -= 150;
+        verdictNote = `變歪懲罰 -150 分（目標係【${targetChar.name}】）`;
+    }
+
+    const fillColor = trashCount === TOTAL_ROUNDS ? "#64748b" : best.char.color;
+    document.getElementById("headShape").setAttribute("fill", fillColor);
+    document.getElementById("bodyShape").setAttribute("fill", fillColor);
+    document.getElementById("scoreLabel").textContent = score + " 分";
+
+    document.getElementById("resultWho").textContent = "最終變出：" + finalName;
+    document.getElementById("resultSub").textContent =
+        `${verdictNote}｜總分：${score} 分｜純度 ${Math.round(purity * 100)}%｜${finalQuote}`;
+
+    document.getElementById("pickedSummaryList").innerHTML = picked.map((item, idx) => {
+        const tag = classifyMaterial(item);
+        return `<div class="mat-row"><span>第 ${idx + 1} 回合：${item}</span><span class="mat-tag ${tag.cls}">${tag.label}</span></div>`;
+    }).join("");
+
+    document.getElementById("rankList").innerHTML = rankings.map((r, idx) =>
+        `${idx + 1}. <strong>${r.char.name}</strong>：加分 ${r.bonus.toFixed(2)}（中 ${r.rawHits} 料）${r.char.name === targetChar.name ? "（目標）" : ""}`
+    ).join("<br>");
+
+    document.getElementById("statusTxt").textContent = "揭曉！";
+    nextStepTimer = setTimeout(() => switchScreen("endScreen"), 700);
+}
+
+document.getElementById("btnStart").onclick = startGame;
+document.getElementById("btnRestart").onclick = startGame;
+</script>
+</body>
+</html>
