@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>背影變身戰：袋糖飯石鎮</title>
+    <title>背影疊料變身戰：袋糖飯石鎮</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
         body {
-            background: #12141c;
+            background: #11131b;
             color: #fff;
             font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
             display: flex;
@@ -18,31 +18,45 @@
         }
         .box {
             width: 100%;
-            max-width: 420px;
-            background: #1d2233;
+            max-width: 430px;
+            background: #1c2132;
             border: 3px solid #3c4666;
             border-radius: 18px;
             padding: 18px;
-            box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+            box-shadow: 0 12px 32px rgba(0,0,0,0.6);
         }
         .screen { display: none; flex-direction: column; align-items: center; text-align: center; }
         .screen.active { display: flex; }
+        h1 { color: #ffd000; font-size: 1.65rem; margin-bottom: 10px; }
+        p { color: #c7d0eb; line-height: 1.6; margin-bottom: 18px; font-size: 0.94rem; }
         .top-bar {
             width: 100%;
             display: flex;
             justify-content: space-between;
             font-weight: 900;
             color: #ffd000;
-            margin-bottom: 12px;
-            font-size: 1.05rem;
+            margin-bottom: 10px;
+            font-size: 0.98rem;
         }
+        .step-dots {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .dot {
+            width: 28px;
+            height: 8px;
+            border-radius: 999px;
+            background: #333c59;
+        }
+        .dot.done { background: #ffd000; }
         .stage {
             width: 100%;
-            background: #121520;
+            background: #111521;
             border: 2px solid #343d5c;
             border-radius: 14px;
-            padding: 18px 14px;
-            margin-bottom: 14px;
+            padding: 16px 12px;
+            margin-bottom: 12px;
         }
         .target-tag {
             display: inline-block;
@@ -52,70 +66,89 @@
             font-size: 0.9rem;
             padding: 4px 12px;
             border-radius: 999px;
-            margin-bottom: 10px;
+            margin-bottom: 6px;
         }
-        .clue { font-size: 1.05rem; font-weight: 800; margin-bottom: 14px; color: #eef2ff; }
+        .hint-txt { font-size: 0.85rem; color: #9aa6c9; margin-bottom: 10px; }
+        .picked-tray {
+            min-height: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+            margin-bottom: 8px;
+        }
+        .chip {
+            font-size: 0.78rem;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: #2b3554;
+            border: 1px solid #59699c;
+            color: #fff;
+        }
         .silhouette-wrap {
-            width: 140px;
-            height: 150px;
-            margin: 0 auto 10px;
+            width: 130px;
+            height: 136px;
+            margin: 0 auto 6px;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: transform 0.25s ease, filter 0.25s ease;
+            transition: transform 0.2s ease;
         }
-        .silhouette-wrap.reveal { transform: scale(1.06); }
-        .reveal-text { min-height: 44px; font-weight: 900; font-size: 0.98rem; color: #ffd000; }
-        .cards { width: 100%; display: grid; grid-template-columns: 1fr; gap: 10px; }
+        .silhouette-wrap.pop { transform: scale(1.08); }
+        .status-txt { min-height: 44px; font-weight: 900; font-size: 0.96rem; color: #ffd000; line-height: 1.35; }
+        .cards { width: 100%; display: grid; grid-template-columns: 1fr; gap: 9px; }
         .card-btn {
             width: 100%;
-            padding: 15px 14px;
+            padding: 14px 12px;
             border-radius: 12px;
             border: 2px solid #5a6899;
             background: #2b334d;
             color: #fff;
-            font-size: 1.08rem;
+            font-size: 1.05rem;
             font-weight: 900;
             cursor: pointer;
             box-shadow: 0 4px 0 #141826;
         }
         .card-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #141826; }
-        .card-btn.ok { background: #1f7a43; border-color: #4ce085; }
-        .card-btn.bad { background: #8f2424; border-color: #ff7b7b; }
         .main-btn {
             width: 100%;
             padding: 15px;
             border: none;
             border-radius: 12px;
             background: #ffd000;
-            color: #12141c;
+            color: #11131b;
             font-size: 1.12rem;
             font-weight: 900;
             cursor: pointer;
             box-shadow: 0 5px 0 #b59200;
         }
-        h1 { color: #ffd000; font-size: 1.65rem; margin-bottom: 10px; }
-        p { color: #c7d0eb; line-height: 1.6; margin-bottom: 18px; font-size: 0.95rem; }
     </style>
 </head>
 <body>
 <div class="box">
     <div class="screen active" id="startScreen">
-        <h1>背影變身戰</h1>
-        <p>6 回合限時揀卡！<br>用啱嘅料先會變出目標角色，揀錯會變歪兼被串爆。</p>
-        <button class="main-btn" id="btnStart" type="button">開始出卡</button>
+        <h1>背影疊料變身戰</h1>
+        <p>每局 5 位角色，每關疊 3 張配料！<br>好多料都係共用／撞車，仲有冇幫助廢料混入去，揀完先知變咗邊個。</p>
+        <button class="main-btn" id="btnStart" type="button">開始疊料變身</button>
     </div>
 
     <div class="screen" id="playScreen">
         <div class="top-bar">
-            <span id="roundLabel">第 1 / 6 題</span>
+            <span id="roundLabel">第 1 / 5 關</span>
             <span id="timerLabel">8.0s</span>
             <span id="scoreLabel">0 分</span>
         </div>
+        <div class="step-dots">
+            <div class="dot" id="dot0"></div>
+            <div class="dot" id="dot1"></div>
+            <div class="dot" id="dot2"></div>
+        </div>
 
         <div class="stage">
-            <div class="target-tag" id="targetTag">目標：食糖</div>
-            <div class="clue" id="clueText">要令背影醒返，應該掟邊張？</div>
+            <div class="target-tag" id="targetTag">目標：岱</div>
+            <div class="hint-txt" id="hintTxt">提示：沒有</div>
+            <div class="picked-tray" id="pickedTray"></div>
             <div class="silhouette-wrap" id="silWrap">
                 <svg viewBox="0 0 120 130" width="120" height="130">
                     <circle id="headShape" cx="60" cy="34" r="20" fill="#090b10"/>
@@ -123,78 +156,81 @@
                     <g id="propLayer"></g>
                 </svg>
             </div>
-            <div class="reveal-text" id="revealText">揀一張卡出嚟先知變乜</div>
+            <div class="status-txt" id="statusTxt">第 1 步：揀一張料餵比背影</div>
         </div>
 
         <div class="cards" id="cardsWrap"></div>
     </div>
 
     <div class="screen" id="endScreen">
-        <h1>變身結算</h1>
+        <h1>變身總結算</h1>
         <p id="endSummary">得分：0 分</p>
         <button class="main-btn" id="btnRestart" type="button">再玩一局</button>
     </div>
 </div>
 
 <script>
-const ROUNDS = [
+const CHARACTERS = [
     {
-        target: "食糖",
-        clue: "要令背影成功變身做「食糖」，應該揀邊張？",
-        options: [
-            { label: "行街紙", correct: true, color: "#ff79a8", prop: '<rect x="38" y="76" width="44" height="24" rx="4" fill="#fff"/>', msg: "中！變身【食糖】：「醒小小啦~~」" },
-            { label: "世界盃", correct: false, color: "#3498db", prop: '<circle cx="60" cy="86" r="14" fill="#fff"/>', msg: "歪咗變【芯怡】：「企起門口睇世界盃!」" },
-            { label: "聯龍", correct: false, color: "#f39c12", prop: '<rect x="52" y="72" width="16" height="32" rx="3" fill="#ffe066"/>', msg: "歪咗變【聯龍】：「又話我飲左廿支啤酒??」" }
-        ]
+        name: "岱",
+        hint: "提示：沒有",
+        color: "#e67e22",
+        quote: "「跑步打拳打雙盃!!!」",
+        ingredients: ["跑步", "KFC", "肥矮", "死~神", "13413T?"]
     },
     {
-        target: "關口",
-        clue: "海關響警號，邊張先變到「關口」？",
-        options: [
-            { label: "冇帶行街紙", correct: true, color: "#e74c3c", prop: '<polygon points="60,12 72,32 48,32" fill="#ffd000"/>', msg: "中！變身【關口】：「冇帶行街紙!!!!!」" },
-            { label: "KFC 蛋撻", correct: false, color: "#e67e22", prop: '<circle cx="60" cy="88" r="14" fill="#f6d365"/>', msg: "歪咗變【KFC】：「KFC癲忠!!」" },
-            { label: "131420T", correct: false, color: "#ff7675", prop: '<rect x="36" y="78" width="48" height="20" fill="#fff"/>', msg: "歪咗變【小肥文】：「131420T?????」" }
-        ]
+        name: "食糖",
+        hint: "提示：沒有",
+        color: "#ff79a8",
+        quote: "「醒小小啦!!!!!」",
+        ingredients: ["行街紙", "世界盃", "Onduty", "肥", "XX"]
     },
     {
-        target: "藍色!!!",
-        clue: "全頻精神污染，邊張先出到「藍色!!!」？",
-        options: [
-            { label: "藍色濾鏡", correct: true, color: "#2b8cff", prop: '<rect x="34" y="26" width="52" height="14" rx="5" fill="#99d6ff"/>', msg: "中！變身【藍色!!!】：「藍色!!!!!!!!!!!!!!!!!!!!!!!!!」" },
-            { label: "文迪路牌", correct: false, color: "#2ecc71", prop: '<rect x="30" y="76" width="60" height="20" fill="#fff"/>', msg: "歪咗變【飯子】：「去文迪丫」" },
-            { label: "BAN 鎚", correct: false, color: "#7f8c8d", prop: '<rect x="82" y="54" width="16" height="44" fill="#bdc3c7"/>', msg: "歪咗變【石仔】：「又BAN!!」" }
-        ]
+        name: "彭鎮",
+        hint: "提示：沒有",
+        color: "#2ecc71",
+        quote: "「HEAHEAHEAAAA」",
+        ingredients: ["世界盃", "Keeta", "GTA 100&+", "肥Hin", "XX"]
     },
     {
-        target: "爛袋",
-        clue: "地獄操練開始，邊張先變到「爛袋」？",
-        options: [
-            { label: "跑步打拳", correct: true, color: "#d35400", prop: '<circle cx="28" cy="84" r="12" fill="#ff5252"/><circle cx="92" cy="84" r="12" fill="#ff5252"/>', msg: "中！變身【爛袋】：「跑步打拳打雙盃!!!」" },
-            { label: "表姐", correct: false, color: "#d4ac0d", prop: '<path d="M40 24 L80 24 L72 12 L48 12 Z" fill="#fff3b0"/>', msg: "歪咗變【珠海】：「表姐!!!!!」" },
-            { label: "執野", correct: false, color: "#e67e22", prop: '<rect x="42" y="74" width="36" height="28" fill="#d9a066"/>', msg: "歪咗變【彭鎮】：「執野好癲呀~~~」" }
-        ]
+        name: "飯子",
+        hint: "提示：沒有",
+        color: "#3498db",
+        quote: "「我中立」",
+        ingredients: ["KFC", "Keeta", "肥Hin", "死~神", "中立", "13413T?"]
     },
     {
-        target: "X佬",
-        clue: "要緊急煞掣，邊張先變到「X佬」？",
-        options: [
-            { label: "千祈唔好", correct: true, color: "#95a5a6", prop: '<circle cx="60" cy="34" r="24" fill="none" stroke="#ff3b30" stroke-width="5"/>', msg: "中！變身【X佬】：「千~祈~唔~好~呀！」" },
-            { label: "AV 女優", correct: false, color: "#9b59b6", prop: '<rect x="38" y="24" width="44" height="16" fill="#ffd6ff"/>', msg: "歪咗變【AV女優】：「制唔制呀???」" },
-            { label: "屌爆", correct: false, color: "#8e44ad", prop: '<polygon points="60,64 88,108 32,108" fill="#c084fc"/>', msg: "歪咗變【肥閪】：「我屌爆肥閪」" }
-        ]
-    },
-    {
-        target: "聯龍",
-        clue: "最後一關，邊張先變到酒神「聯龍」？",
-        options: [
-            { label: "廿支啤酒", correct: true, color: "#f39c12", prop: '<rect x="52" y="72" width="16" height="32" rx="3" fill="#ffe066"/>', msg: "中！變身【聯龍】：「又話我飲左廿支啤酒??」" },
-            { label: "世界盃", correct: false, color: "#3498db", prop: '<circle cx="60" cy="86" r="14" fill="#fff"/>', msg: "歪咗變【芯怡】：「企起門口睇世界盃!」" },
-            { label: "冇帶行街紙", correct: false, color: "#e74c3c", prop: '<polygon points="60,12 72,32 48,32" fill="#ffd000"/>', msg: "歪咗變【關口】：「冇帶行街紙!!!!!」" }
-        ]
+        name: "石",
+        hint: "提示：沒有",
+        color: "#9b59b6",
+        quote: "「我屌你啦~~~」",
+        ingredients: ["Onduty", "跑步", "肥矮", "中立", "又Ban"]
     }
 ];
 
-let idx = 0, score = 0, timeLeft = 8.0, timerId = null, locked = false;
+const USELESS_POOL = ["復仇者聯盟4", "紫色髮泥", "東方棕泉", "聠龍", "RDR", "影Lunch相"];
+
+const INGREDIENT_PROPS = {
+    "跑步": '<circle cx="28" cy="88" r="9" fill="#ffd000"/>',
+    "KFC": '<rect x="82" y="72" width="18" height="22" rx="3" fill="#ff3b30"/>',
+    "肥矮": '<ellipse cx="60" cy="96" rx="40" ry="22" fill="#f39c12" opacity="0.55"/>',
+    "死~神": '<polygon points="60,6 72,24 48,24" fill="#e2e8f0"/>',
+    "13413T?": '<rect x="36" y="78" width="48" height="16" rx="3" fill="#fff"/>',
+    "行街紙": '<rect x="42" y="74" width="36" height="24" rx="2" fill="#f8fafc"/>',
+    "世界盃": '<circle cx="60" cy="88" r="13" fill="#fff"/>',
+    "Onduty": '<rect x="20" y="76" width="16" height="16" rx="3" fill="#38bdf8"/>',
+    "肥": '<ellipse cx="60" cy="92" rx="36" ry="24" fill="#fb7185" opacity="0.45"/>',
+    "XX": '<line x1="44" y1="22" x2="76" y2="46" stroke="#ff3b30" stroke-width="5"/><line x1="76" y1="22" x2="44" y2="46" stroke="#ff3b30" stroke-width="5"/>',
+    "Keeta": '<rect x="84" y="74" width="16" height="20" rx="4" fill="#facc15"/>',
+    "GTA 100&+": '<circle cx="92" cy="30" r="12" fill="#22c55e"/>',
+    "肥Hin": '<ellipse cx="60" cy="90" rx="38" ry="26" fill="#4ade80" opacity="0.45"/>',
+    "中立": '<line x1="34" y1="64" x2="86" y2="64" stroke="#e2e8f0" stroke-width="5"/>',
+    "又Ban": '<rect x="20" y="56" width="16" height="36" fill="#ef4444"/>'
+};
+
+const ALL_REAL_INGREDIENTS = [...new Set(CHARACTERS.flatMap(c => c.ingredients))];
+
+let roundIdx = 0, stepIdx = 0, score = 0, picked = [], timerId = null, timeLeft = 8.0, locked = false;
 
 function switchScreen(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -202,33 +238,63 @@ function switchScreen(id) {
 }
 
 function startGame() {
-    idx = 0;
+    roundIdx = 0;
     score = 0;
     switchScreen('playScreen');
-    loadRound();
+    startRound();
 }
 
-function loadRound() {
-    locked = false;
-    const r = ROUNDS[idx];
-    document.getElementById('roundLabel').textContent = `第 ${idx + 1} / ${ROUNDS.length} 題`;
+function startRound() {
+    stepIdx = 0;
+    picked = [];
+    const target = CHARACTERS[roundIdx];
+    document.getElementById('roundLabel').textContent = `第 ${roundIdx + 1} / ${CHARACTERS.length} 關`;
     document.getElementById('scoreLabel').textContent = `${score} 分`;
-    document.getElementById('targetTag').textContent = `目標：${r.target}`;
-    document.getElementById('clueText').textContent = r.clue;
-    document.getElementById('revealText').textContent = '揀一張卡出嚟先知變乜';
+    document.getElementById('targetTag').textContent = `目標：${target.name}`;
+    document.getElementById('hintTxt').textContent = target.hint;
     document.getElementById('headShape').setAttribute('fill', '#090b10');
     document.getElementById('bodyShape').setAttribute('fill', '#090b10');
     document.getElementById('propLayer').innerHTML = '';
-    document.getElementById('silWrap').classList.remove('reveal');
+    renderTray();
+    setupStep();
+}
+
+function renderTray() {
+    const tray = document.getElementById('pickedTray');
+    tray.innerHTML = picked.length
+        ? picked.map(item => `<span class="chip">${item}</span>`).join('')
+        : '<span class="chip">未落料</span>';
+    [0, 1, 2].forEach(i => {
+        document.getElementById(`dot${i}`).classList.toggle('done', i < picked.length);
+    });
+}
+
+function shuffle(arr) {
+    return [...arr].sort(() => Math.random() - 0.5);
+}
+
+function setupStep() {
+    locked = false;
+    const target = CHARACTERS[roundIdx];
+    const remainingTargetIngs = target.ingredients.filter(i => !picked.includes(i));
+    const goodChoice = remainingTargetIngs[Math.floor(Math.random() * remainingTargetIngs.length)]
+        || ALL_REAL_INGREDIENTS[Math.floor(Math.random() * ALL_REAL_INGREDIENTS.length)];
+
+    const otherReal = ALL_REAL_INGREDIENTS.filter(i => i !== goodChoice && !picked.includes(i));
+    const uselessChoice = USELESS_POOL[Math.floor(Math.random() * USELESS_POOL.length)];
+    const sharedOrOther = otherReal[Math.floor(Math.random() * otherReal.length)] || USELESS_POOL[0];
+
+    const choices = shuffle([goodChoice, sharedOrOther, uselessChoice]).slice(0, 3);
+    document.getElementById('statusTxt').textContent = `第 ${stepIdx + 1} / 3 步：揀一張料餵比背影`;
 
     const wrap = document.getElementById('cardsWrap');
     wrap.innerHTML = '';
-    r.options.forEach((opt, i) => {
+    choices.forEach(item => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'card-btn';
-        btn.textContent = opt.label;
-        btn.onclick = () => pickOption(i, btn);
+        btn.textContent = item;
+        btn.onclick = () => pickIngredient(item);
         wrap.appendChild(btn);
     });
 
@@ -240,47 +306,92 @@ function loadRound() {
         document.getElementById('timerLabel').textContent = `${timeLeft.toFixed(1)}s`;
         if (timeLeft <= 0) {
             clearInterval(timerId);
-            pickOption(-1, null);
+            pickIngredient(choices[Math.floor(Math.random() * choices.length)]);
         }
     }, 100);
 }
 
-function pickOption(optIdx, btn) {
+function pickIngredient(item) {
     if (locked) return;
     locked = true;
     clearInterval(timerId);
+    document.querySelectorAll('.card-btn').forEach(b => b.disabled = true);
 
-    const r = ROUNDS[idx];
-    const buttons = [...document.querySelectorAll('.card-btn')];
-    buttons.forEach(b => b.disabled = true);
+    picked.push(item);
+    renderTray();
 
-    if (optIdx === -1) {
-        document.getElementById('revealText').textContent = `超時！正確係「${r.options.find(o => o.correct).label}」`;
-    } else {
-        const chosen = r.options[optIdx];
-        document.getElementById('headShape').setAttribute('fill', chosen.color);
-        document.getElementById('bodyShape').setAttribute('fill', chosen.color);
-        document.getElementById('propLayer').innerHTML = chosen.prop;
-        document.getElementById('silWrap').classList.add('reveal');
-        document.getElementById('revealText').textContent = chosen.msg;
+    const target = CHARACTERS[roundIdx];
+    const isUseless = USELESS_POOL.includes(item);
+    const isTargetIng = target.ingredients.includes(item);
 
-        if (chosen.correct) {
-            score += 200 + Math.round(timeLeft * 25);
-            btn.classList.add('ok');
-        } else {
-            btn.classList.add('bad');
-        }
-        document.getElementById('scoreLabel').textContent = `${score} 分`;
+    const silWrap = document.getElementById('silWrap');
+    silWrap.classList.remove('pop');
+    void silWrap.offsetWidth;
+    silWrap.classList.add('pop');
+
+    if (INGREDIENT_PROPS[item]) {
+        document.getElementById('propLayer').innerHTML += INGREDIENT_PROPS[item];
+    }
+    if (isTargetIng) {
+        document.getElementById('headShape').setAttribute('fill', target.color);
+        document.getElementById('bodyShape').setAttribute('fill', target.color);
+    } else if (!isUseless) {
+        document.getElementById('bodyShape').setAttribute('fill', '#475569');
     }
 
+    stepIdx++;
+    if (stepIdx < 3) {
+        document.getElementById('statusTxt').textContent = isUseless
+            ? `落咗「${item}」（冇幫助廢料！）`
+            : `落咗「${item}」，仲差 ${3 - stepIdx} 步揭曉…`;
+        setTimeout(setupStep, 750);
+    } else {
+        evaluateRound();
+    }
+}
+
+function evaluateRound() {
+    const target = CHARACTERS[roundIdx];
+    let bestChar = CHARACTERS[0];
+    let bestHits = -1;
+
+    CHARACTERS.forEach(c => {
+        const hits = picked.filter(p => c.ingredients.includes(p)).length;
+        if (hits > bestHits) {
+            bestHits = hits;
+            bestChar = c;
+        }
+    });
+
+    const targetHits = picked.filter(p => target.ingredients.includes(p)).length;
+    const uselessCount = picked.filter(p => USELESS_POOL.includes(p)).length;
+
+    document.getElementById('headShape').setAttribute('fill', bestChar.color);
+    document.getElementById('bodyShape').setAttribute('fill', bestChar.color);
+
+    let msg = "";
+    if (uselessCount === 3) {
+        msg = `全中冇幫助料！變身失敗：「成班都真心有撚病。」`;
+    } else if (bestChar.name === target.name && targetHits >= 2) {
+        const pts = targetHits * 120;
+        score += pts;
+        msg = `中！變身【${target.name}】(+${pts}分)：${target.quote}`;
+    } else {
+        score += 40;
+        msg = `變歪咗做【${bestChar.name}】(+40分)：${bestChar.quote}`;
+    }
+
+    document.getElementById('scoreLabel').textContent = `${score} 分`;
+    document.getElementById('statusTxt').textContent = msg;
+
     setTimeout(() => {
-        idx++;
-        if (idx < ROUNDS.length) loadRound();
+        roundIdx++;
+        if (roundIdx < CHARACTERS.length) startRound();
         else {
-            document.getElementById('endSummary').textContent = `最終得分：${score} 分（${score >= 1000 ? '背影讀心神手' : '成班都真心有撚病'}）`;
+            document.getElementById('endSummary').textContent = `最終得分：${score} 分（${score >= 1200 ? '疊料變身大師' : '成班都真心有撚病'}）`;
             switchScreen('endScreen');
         }
-    }, 1500);
+    }, 2000);
 }
 
 document.getElementById('btnStart').onclick = startGame;
