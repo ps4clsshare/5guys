@@ -304,7 +304,8 @@ function renderShop() {
     document.getElementById("shopAtk").textContent = "+" + bonusAtk;
     document.getElementById("shopDef").textContent = "+" + bonusDef;
     document.getElementById("shopCount").textContent = `${selectedEquips.length}裝 / ${selectedSkills.length}招`;
-    document.getElementById("equipHint").textContent = `${selectedEquips.length} / 2`; document.getElementById("skillHint").textContent = `${selectedSkills.length} / 3`;
+    document.getElementById("equipHint").textContent = `${selectedEquips.length} / 2`;
+    document.getElementById("skillHint").textContent = `${selectedSkills.length} / 3`;
 
     const eGrid = document.getElementById("equipGrid");
     eGrid.innerHTML = "";
@@ -334,7 +335,88 @@ function renderShop() {
         const div = document.createElement("button");
         div.type = "button";
         div.className = "item-card" + (isSel ? " selected" : "") + (cantBuy ? " disabled" : "");
-        div.innerHTML = `<div class="item-top"><span>${sk.name}</span><span class="price">$${sk.price}</span></div><div class="item-desc">${sk.desc}</div>`; div.onclick = () => { if (isSel) { selectedSkills = selectedSkills.filter(x => x !== sk.id); } else if (!cantBuy) { selectedSkills.push(sk.id); } renderShop(); }; sGrid.appendChild(div); });  const btn = document.getElementById("btnEnterBattle"); btn.disabled = selectedSkills.length === 0; btn.textContent = selectedSkills.length === 0 ? "最少配 1 招先落場打王" : `落場打王！（剩餘現金 $${moneyLeft}）`; }  function pickNextBossMove(turn) { if (turn === 1) return BOSS_MOVES.find(m => m.id === "ticket"); if (turn \% 4 === 0) return BOSS_MOVES.find(m => m.id === "beam"); const pool = BOSS_MOVES.filter(m => m.id !== "beam"); return pool[Math.floor(Math.random() * pool.length)]; }  function hasEquip(id) { return state.equips.includes(id); }  function addLog(html) { const box = document.getElementById("logBox"); const row = document.createElement("div"); row.className = "log-line"; row.innerHTML = html; box.appendChild(row); box.scrollTop = box.scrollHeight; }  function startBattle() { const moneyLeft = START_MONEY - getSpent(); const atk = selectedEquips.reduce((s, id) => s + EQUIPS.find(x => x.id === id).atk, 0); const def = selectedEquips.reduce((s, id) => s + EQUIPS.find(x => x.id === id).def, 0);  state = { turn: 1, hp: START_HP, maxHp: START_HP, money: moneyLeft, atk, def, equips: [...selectedEquips], skills: selectedSkills.map(id => ({ ...SKILLS.find(x => x.id === id), curCd: 0 })), bossHp: BOSS_MAX_HP, bossMaxHp: BOSS_MAX_HP, nextMove: pickNextBossMove(1), noHealTurns: 0, ghostTurns: 0, drunkTurns: 0, bossConfused: false };  document.getElementById("logBox").innerHTML = ""; addLog(`<span class="log-turn">【開戰】</span>無名帶住 $${state.money} 現金、攻+${state.atk}、防+${state.def} 挑機街頭惡霸 BOSS！`); switchScreen("battleScreen"); renderBattle(); }  function renderBattle() { const bossPct = Math.max(0, (state.bossHp / state.bossMaxHp) * 100); const playerPct = Math.max(0, (state.hp / state.maxHp) * 100);  document.getElementById("bossHpText").textContent = `${Math.max(0, state.bossHp)} / ${state.bossMaxHp}`; document.getElementById("bossHpBar").style.width = bossPct + "\%";  document.getElementById("batAtk").textContent = state.atk; document.getElementById("batDef").textContent = state.def; document.getElementById("playerHpText").textContent = `${Math.max(0, state.hp)} / ${state.maxHp}｜現金 $${state.money}`; document.getElementById("playerHpBar").style.width = playerPct + "\%";  const rageText = state.turn >= 9 ? "（🔥狂暴加攻中）" : ""; document.getElementById("telegraphBox").textContent = `第 ${state.turn} 回合${rageText}｜預告：${state.nextMove.hint}`;
+        div.innerHTML = `<div class="item-top"><span>${sk.name}</span><span class="price">$${sk.price}</span></div><div class="item-desc">${sk.desc}</div>`;
+        div.onclick = () => {
+            if (isSel) {
+                selectedSkills = selectedSkills.filter(x => x !== sk.id);
+            } else if (!cantBuy) {
+                selectedSkills.push(sk.id);
+            }
+            renderShop();
+        };
+        sGrid.appendChild(div);
+    });
+
+    const btn = document.getElementById("btnEnterBattle");
+    btn.disabled = selectedSkills.length === 0;
+    btn.textContent = selectedSkills.length === 0
+        ? "最少配 1 招先落場打王"
+        : `落場打王！（剩餘現金 $${moneyLeft}）`;
+}
+
+function pickNextBossMove(turn) {
+    if (turn === 1) return BOSS_MOVES.find(m => m.id === "ticket");
+    if (turn % 4 === 0) return BOSS_MOVES.find(m => m.id === "beam");
+    const pool = BOSS_MOVES.filter(m => m.id !== "beam");
+    return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function hasEquip(id) {
+    return state.equips.includes(id);
+}
+
+function addLog(html) {
+    const box = document.getElementById("logBox");
+    const row = document.createElement("div");
+    row.className = "log-line";
+    row.innerHTML = html;
+    box.appendChild(row);
+    box.scrollTop = box.scrollHeight;
+}
+
+function startBattle() {
+    const moneyLeft = START_MONEY - getSpent();
+    const atk = selectedEquips.reduce((s, id) => s + EQUIPS.find(x => x.id === id).atk, 0);
+    const def = selectedEquips.reduce((s, id) => s + EQUIPS.find(x => x.id === id).def, 0);
+
+    state = {
+        turn: 1,
+        hp: START_HP,
+        maxHp: START_HP,
+        money: moneyLeft,
+        atk,
+        def,
+        equips: [...selectedEquips],
+        skills: selectedSkills.map(id => ({ ...SKILLS.find(x => x.id === id), curCd: 0 })),
+        bossHp: BOSS_MAX_HP,
+        bossMaxHp: BOSS_MAX_HP,
+        nextMove: pickNextBossMove(1),
+        noHealTurns: 0,
+        ghostTurns: 0,
+        drunkTurns: 0,
+        bossConfused: false
+    };
+
+    document.getElementById("logBox").innerHTML = "";
+    addLog(`<span class="log-turn">【開戰】</span>無名帶住 $${state.money} 現金、攻+${state.atk}、防+${state.def} 挑機街頭惡霸 BOSS！`);
+    switchScreen("battleScreen");
+    renderBattle();
+}
+
+function renderBattle() {
+    const bossPct = Math.max(0, (state.bossHp / state.bossMaxHp) * 100);
+    const playerPct = Math.max(0, (state.hp / state.maxHp) * 100);
+
+    document.getElementById("bossHpText").textContent = `${Math.max(0, state.bossHp)} / ${state.bossMaxHp}`;
+    document.getElementById("bossHpBar").style.width = bossPct + "%";
+
+    document.getElementById("batAtk").textContent = state.atk;
+    document.getElementById("batDef").textContent = state.def;
+    document.getElementById("playerHpText").textContent = `${Math.max(0, state.hp)} / ${state.maxHp}｜現金 $${state.money}`;
+    document.getElementById("playerHpBar").style.width = playerPct + "%";
+
+    const rageText = state.turn >= 9 ? "（🔥狂暴加攻中）" : "";
+    document.getElementById("telegraphBox").textContent = `第 ${state.turn} 回合${rageText}｜預告：${state.nextMove.hint}`;
 
     const tags = document.getElementById("statusTags");
     tags.innerHTML = "";
@@ -353,7 +435,8 @@ function renderShop() {
         btn.type = "button";
         btn.className = "skill-btn";
         btn.disabled = sk.curCd > 0;
-        const cdLabel = sk.curCd > 0 ? `冷卻中 (${sk.curCd}回合)` : "可出招"; btn.innerHTML = `<div><strong>${sk.name}</strong><br><span>${sk.desc}</span></div><span>${cdLabel}</span>`;
+        const cdLabel = sk.curCd > 0 ? `冷卻中 (${sk.curCd}回合)` : "可出招";
+        btn.innerHTML = `<div><strong>${sk.name}</strong><br><span>${sk.desc}</span></div><span>${cdLabel}</span>`;
         btn.onclick = () => playTurn(idx);
         wrap.appendChild(btn);
     });
@@ -363,7 +446,19 @@ function playTurn(skillIdx) {
     const sk = state.skills[skillIdx];
     if (!sk || sk.curCd > 0) return;
 
-    let logParts = [`<span class="log-turn">【第 ${state.turn} 回合】</span>`];  // 1. 計算玩家命中率 let hitChance = 1.0; if (state.ghostTurns > 0 && !hasEquip("hairwax") && sk.id !== "hin") hitChance -= 0.35; if (state.drunkTurns > 0) hitChance -= 0.15;  // 2. 玩家出招 if (sk.selfDmg > 0) { state.hp -= sk.selfDmg; logParts.push(`無名使出「${sk.name}」自損 ${sk.selfDmg} 血！`); } else { logParts.push(`無名使出「${sk.name}」！`);
+    let logParts = [`<span class="log-turn">【第 ${state.turn} 回合】</span>`];
+
+    // 1. 計算玩家命中率
+    let hitChance = 1.0;
+    if (state.ghostTurns > 0 && !hasEquip("hairwax") && sk.id !== "hin") hitChance -= 0.35;
+    if (state.drunkTurns > 0) hitChance -= 0.15;
+
+    // 2. 玩家出招
+    if (sk.selfDmg > 0) {
+        state.hp -= sk.selfDmg;
+        logParts.push(`無名使出「${sk.name}」自損 ${sk.selfDmg} 血！`);
+    } else {
+        logParts.push(`無名使出「${sk.name}」！`);
     }
 
     let interruptedBoss = false;
@@ -407,4 +502,110 @@ function playTurn(skillIdx) {
                 logParts.push(`<span class="log-good">BOSS 聽到「去文迪丫~~」即刻分心！</span>`);
             }
         } else {
-            logParts.push(`<span class="log-boss">手震打歪咗，完全冇打中 BOSS！</span>
+            logParts.push(`<span class="log-boss">手震打歪咗，完全冇打中 BOSS！</span>`);
+        }
+    }
+
+    // 更新冷卻與回合狀態
+    state.skills.forEach((s, i) => {
+        if (i === skillIdx) s.curCd = sk.cd;
+        else if (s.curCd > 0) s.curCd--;
+    });
+    if (state.ghostTurns > 0) state.ghostTurns--;
+    if (state.noHealTurns > 0) state.noHealTurns--;
+    if (sk.id !== "beer" && state.drunkTurns > 0) state.drunkTurns--;
+
+    // 檢查 BOSS 是否倒下
+    if (state.bossHp <= 0) {
+        addLog(logParts.join(" "));
+        return finishBattle(true);
+    }
+    if (state.hp <= 0) {
+        addLog(logParts.join(" "));
+        return finishBattle(false);
+    }
+
+    // 3. BOSS 行動
+    const move = state.nextMove;
+    const rageBonus = state.turn >= 9 ? 8 : 0;
+    const defReduce = Math.floor(state.def * 0.6);
+
+    if (interruptedBoss) {
+        logParts.push(`<span class="log-boss">BOSS 被 BAN 到呆咗，呢回合出唔到招！</span>`);
+    } else if (state.bossConfused && Math.random() < 0.45) {
+        state.bossConfused = false;
+        logParts.push(`<span class="log-good">BOSS 受「去文迪丫~~」影響，出招「${move.name}」完全打空氣！</span>`);
+    } else {
+        state.bossConfused = false;
+        if (move.id === "ironball") {
+            let dmg = Math.max(8, 28 + rageBonus - defReduce - (hasEquip("hat") ? 8 : 0));
+            state.hp -= dmg;
+            logParts.push(`<span class="log-boss">BOSS 使出【鐵球大壓殺】！${hasEquip("hat") ? "「撈仔帽」硬食減傷，" : ""}扣你 ${dmg} 血！</span>`);
+        } else if (move.id === "fast") {
+            const dodge = hasEquip("pants") ? 0.35 : 0.1;
+            if (Math.random() < dodge) {
+                logParts.push(`<span class="log-good">BOSS 使出【好快手喎】，但你著住「運動貿地褲」靈活閃開！</span>`);
+            } else {
+                let dmg = Math.max(6, 18 + rageBonus - Math.floor(defReduce * 0.7));
+                state.hp -= dmg;
+                logParts.push(`<span class="log-boss">BOSS 使出【好快手喎】連環兩拳，扣你 ${dmg} 血！</span>`);
+            }
+        } else if (move.id === "norefund") {
+            let dmg = Math.max(4, 12 + rageBonus - Math.floor(defReduce * 0.5));
+            state.hp -= dmg;
+            state.noHealTurns = 2;
+            logParts.push(`<span class="log-boss">BOSS 使出【怒不退款】扣 ${dmg} 血，仲封鎖你 2 回合回血！</span>`);
+        } else if (move.id === "ticket") {
+            const fine = hasEquip("paper") ? 20 : 40;
+            if (state.money >= fine) {
+                state.money -= fine;
+                logParts.push(`<span class="log-boss">BOSS 使出【抄牌(罰錢)】！${hasEquip("paper") ? "出示「行街紙」罰半價，" : ""}扣你 $${fine} 現金！</span>`);
+            } else {
+                const hpFine = 14 + rageBonus;
+                state.hp -= hpFine;
+                logParts.push(`<span class="log-boss">BOSS 使出【抄牌(罰錢)】，你唔夠現金交罰款，直接扣 ${hpFine} 血！</span>`);
+            }
+        } else if (move.id === "ghost") {
+            let dmg = Math.max(4, 10 + rageBonus - Math.floor(defReduce * 0.5));
+            state.hp -= dmg;
+            state.ghostTurns = 2;
+            logParts.push(`<span class="log-boss">BOSS 使出【播鬼片】嚇到你扣 ${dmg} 血！${hasEquip("hairwax") ? "好彩有「紫色髮泥」定驚，命中唔受影響。" : "接下來 2 回合命中率大跌！"}</span>`);
+        } else if (move.id === "beam") {
+            let dmg = Math.max(12, 36 + rageBonus - defReduce - (hasEquip("pillow") ? 10 : 0));
+            state.hp -= dmg;
+            logParts.push(`<span class="log-boss">BOSS 射出必殺【魔貫光殺炮】！${hasEquip("pillow") ? "「枕頭」頂住部分衝擊，" : ""}重創扣你 ${dmg} 血！</span>`);
+        }
+    }
+
+    addLog(logParts.join(" "));
+
+    if (state.hp <= 0) {
+        return finishBattle(false);
+    }
+
+    state.turn++;
+    state.nextMove = pickNextBossMove(state.turn);
+    renderBattle();
+}
+
+function finishBattle(win) {
+    renderBattle();
+    setTimeout(() => {
+        document.getElementById("endTitle").textContent = win ? "🏆 贏咗！無名成功KO惡霸 BOSS！" : "💀 輸咗！無名被 BOSS 打低…";
+        document.getElementById("endSummary").innerHTML = win
+            ? `用咗 <strong>${state.turn} 回合</strong> 擊倒 BOSS！<br>剩餘血量：<strong>${state.hp} / ${state.maxHp}</strong><br>剩餘現金：<strong>$${state.money}</strong><br>評語：「無名呢鋪配裝真係識玩！」`
+            : `撐到第 <strong>${state.turn} 回合</strong>，BOSS 仲剩 <strong>${Math.max(0, state.bossHp)} 血</strong>。<br>剩餘現金：<strong>$${state.money}</strong><br>評語：「執過啲裝備同留錢應付抄牌再嚟過！」`;
+        switchScreen("endScreen");
+    }, 500);
+}
+
+document.getElementById("btnEnterBattle").onclick = startBattle;
+document.getElementById("btnBackShop").onclick = () => {
+    renderShop();
+    switchScreen("shopScreen");
+};
+
+renderShop();
+</script>
+</body>
+</html>
