@@ -141,6 +141,17 @@
             font-size: 0.92rem;
             line-height: 1.7;
         }
+        .err-box {
+            display: none;
+            margin-top: 10px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: #5c1818;
+            color: #ffd6d6;
+            font-size: 0.82rem;
+            text-align: left;
+            word-break: break-all;
+        }
     </style>
 </head>
 <body>
@@ -181,66 +192,31 @@
         <div class="rank-list" id="rankList"></div>
         <button class="main-btn" id="btnRestart" type="button">再挑戰下一個角色</button>
     </div>
+
+    <div class="err-box" id="errBox"></div>
 </div>
 
 <script>
+window.addEventListener('error', (e) => {
+    const box = document.getElementById('errBox');
+    box.style.display = 'block';
+    box.textContent = `錯誤：${e.message} (line ${e.lineno})`;
+});
+
 const TOTAL_ROUNDS = 6;
 const ROUND_SECONDS = 12.0;
 
 const CHARACTERS = [
-    {
-        name: "岱",
-        color: "#e67e22",
-        quote: "「跑步打拳打雙盃!!!」",
-        ingredients: ["跑步", "KFC", "肥矮", "死~神", "13413T?"]
-    },
-    {
-        name: "食糖",
-        color: "#ff79a8",
-        quote: "「醒小小啦!!!!!」",
-        ingredients: ["行街紙", "世界盃", "Onduty", "肥", "XX"]
-    },
-    {
-        name: "彭鎮",
-        color: "#2ecc71",
-        quote: "「HEAHEAHEAAAA」",
-        ingredients: ["世界盃", "Keeta", "GTA 100&+", "肥Hin", "XX"]
-    },
-    {
-        name: "飯子",
-        color: "#3498db",
-        quote: "「我中立」",
-        ingredients: ["KFC", "Keeta", "肥Hin", "死~神", "中立", "13413T?"]
-    },
-    {
-        name: "石",
-        color: "#9b59b6",
-        quote: "「我屌你啦~~~」",
-        ingredients: ["Onduty", "跑步", "肥矮", "中立", "又Ban"]
-    }
+    { name: "岱", color: "#e67e22", quote: "「跑步打拳打雙盃!!!」", ingredients: ["跑步", "KFC", "肥矮", "死~神", "13413T?"] },
+    { name: "食糖", color: "#ff79a8", quote: "「醒小小啦!!!!!」", ingredients: ["行街紙", "世界盃", "Onduty", "肥", "XX"] },
+    { name: "彭鎮", color: "#2ecc71", quote: "「HEAHEAHEAAAA」", ingredients: ["世界盃", "Keeta", "GTA 100&+", "肥Hin", "XX"] },
+    { name: "飯子", color: "#3498db", quote: "「我中立」", ingredients: ["KFC", "Keeta", "肥Hin", "死~神", "中立", "13413T?"] },
+    { name: "石", color: "#9b59b6", quote: "「我屌你啦~~~」", ingredients: ["Onduty", "跑步", "肥矮", "中立", "又Ban"] }
 ];
 
 const USELESS_POOL = ["復仇者聯盟4", "紫色髮泥", "東方棕泉", "聠龍", "RDR", "影Lunch相"];
-
-const INGREDIENT_PROPS = {
-    "跑步": '<circle cx="28" cy="88" r="9" fill="#ffd000"/>',
-    "KFC": '<rect x="82" y="72" width="18" height="22" rx="3" fill="#ff3b30"/>',
-    "肥矮": '<ellipse cx="60" cy="96" rx="40" ry="22" fill="#f39c12" opacity="0.55"/>',
-    "死~神": '<polygon points="60,6 72,24 48,24" fill="#e2e8f0"/>',
-    "13413T?": '<rect x="36" y="78" width="48" height="16" rx="3" fill="#fff"/>',
-    "行街紙": '<rect x="42" y="74" width="36" height="24" rx="2" fill="#f8fafc"/>',
-    "世界盃": '<circle cx="60" cy="88" r="13" fill="#fff"/>',
-    "Onduty": '<rect x="20" y="76" width="16" height="16" rx="3" fill="#38bdf8"/>',
-    "肥": '<ellipse cx="60" cy="92" rx="36" ry="24" fill="#fb7185" opacity="0.45"/>',
-    "XX": '<line x1="44" y1="22" x2="76" y2="46" stroke="#ff3b30" stroke-width="5"/><line x1="76" y1="22" x2="44" y2="46" stroke="#ff3b30" stroke-width="5"/>',
-    "Keeta": '<rect x="84" y="74" width="16" height="20" rx="4" fill="#facc15"/>',
-    "GTA 100&+": '<circle cx="92" cy="30" r="12" fill="#22c55e"/>',
-    "肥Hin": '<ellipse cx="60" cy="90" rx="38" ry="26" fill="#4ade80" opacity="0.45"/>',
-    "中立": '<line x1="34" y1="64" x2="86" y2="64" stroke="#e2e8f0" stroke-width="5"/>',
-    "又Ban": '<rect x="20" y="56" width="16" height="36" fill="#ef4444"/>'
-};
-
 const ALL_REAL_INGREDIENTS = [...new Set(CHARACTERS.flatMap(c => c.ingredients))];
+const ALL_POOL = [...new Set([...ALL_REAL_INGREDIENTS, ...USELESS_POOL])];
 
 let targetChar = null;
 let roundIdx = 0;
@@ -256,7 +232,12 @@ function switchScreen(id) {
 }
 
 function shuffle(arr) {
-    return [...arr].sort(() => Math.random() - 0.5);
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
 }
 
 function pickRandom(arr, exclude = []) {
@@ -267,6 +248,23 @@ function pickRandom(arr, exclude = []) {
 
 function isSharedIngredient(ing) {
     return CHARACTERS.filter(c => c.ingredients.includes(ing)).length >= 2;
+}
+
+function addSvgProp(item) {
+    const layer = document.getElementById('propLayer');
+    const ns = 'http://www.w3.org/2000/svg';
+    const el = document.createElementNS(ns, 'circle');
+    const palette = ['#ffd000', '#ff3b30', '#38bdf8', '#4ade80', '#f472b6', '#c084fc'];
+    const color = palette[Math.abs(item.split('').reduce((a, c) => a + c.charCodeAt(0), 0)) % palette.length];
+    const slot = layer.children.length % 6;
+    const coords = [
+        [24, 86], [96, 86], [24, 42], [96, 42], [60, 14], [60, 108]
+    ][slot];
+    el.setAttribute('cx', coords[0]);
+    el.setAttribute('cy', coords[1]);
+    el.setAttribute('r', '9');
+    el.setAttribute('fill', color);
+    layer.appendChild(el);
 }
 
 function buildDots() {
@@ -280,6 +278,7 @@ function buildDots() {
 }
 
 function startGame() {
+    clearInterval(timerId);
     targetChar = CHARACTERS[Math.floor(Math.random() * CHARACTERS.length)];
     roundIdx = 0;
     score = 0;
@@ -309,31 +308,27 @@ function setupRound() {
     document.getElementById('roundLabel').textContent = `第 ${roundIdx + 1} / ${TOTAL_ROUNDS} 回合`;
     document.getElementById('statusTxt').textContent = `第 ${roundIdx + 1} 回合：揀中「${targetChar.name}」嘅配料！`;
 
-    // 1. 目標角色配料
+    const chosenSet = [];
     const goodChoice = pickRandom(targetChar.ingredients, picked);
+    chosenSet.push(goodChoice);
 
-    // 2. 共用料陷阱（優先揀同時屬目標角色嘅共用料，否則揀其他共用料）
-    const targetShared = targetChar.ingredients.filter(i => i !== goodChoice && isSharedIngredient(i));
-    const anyShared = ALL_REAL_INGREDIENTS.filter(i => i !== goodChoice && isSharedIngredient(i));
-    const sharedChoice = pickRandom(targetShared.length ? targetShared : anyShared, [goodChoice]);
+    const targetShared = targetChar.ingredients.filter(i => !chosenSet.includes(i) && isSharedIngredient(i));
+    const anyShared = ALL_REAL_INGREDIENTS.filter(i => !chosenSet.includes(i) && isSharedIngredient(i));
+    chosenSet.push(pickRandom(targetShared.length ? targetShared : anyShared, chosenSet));
 
-    // 3. 隔離隊友料（唔屬於目標角色）
-    const nonTargetReal = ALL_REAL_INGREDIENTS.filter(i => !targetChar.ingredients.includes(i));
-    const otherChoice = pickRandom(nonTargetReal, [goodChoice, sharedChoice]);
+    const nonTargetReal = ALL_REAL_INGREDIENTS.filter(i => !targetChar.ingredients.includes(i) && !chosenSet.includes(i));
+    chosenSet.push(pickRandom(nonTargetReal.length ? nonTargetReal : ALL_REAL_INGREDIENTS, chosenSet));
 
-    // 4. 冇幫助廢料
-    const uselessChoice = pickRandom(USELESS_POOL, picked);
+    chosenSet.push(pickRandom(USELESS_POOL, [...chosenSet, ...picked]));
 
-    const uniqueChoices = [...new Set([goodChoice, sharedChoice, otherChoice, uselessChoice])];
-    while (uniqueChoices.length < 4) {
-        const filler = pickRandom([...ALL_REAL_INGREDIENTS, ...USELESS_POOL], uniqueChoices);
-        uniqueChoices.push(filler);
+    const choices = shuffle([...new Set(chosenSet)]);
+    while (choices.length < 4) {
+        choices.push(pickRandom(ALL_POOL, choices));
     }
-    const choices = shuffle(uniqueChoices.slice(0, 4));
 
     const wrap = document.getElementById('cardsWrap');
     wrap.innerHTML = '';
-    choices.forEach(item => {
+    choices.slice(0, 4).forEach(item => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'card-btn';
@@ -348,4 +343,90 @@ function setupRound() {
     timerId = setInterval(() => {
         timeLeft = Math.max(0, timeLeft - 0.1);
         document.getElementById('timerLabel').textContent = `${timeLeft.toFixed(1)}s`;
-        if (time
+        if (timeLeft <= 0) {
+            clearInterval(timerId);
+            pickIngredient(choices[0]);
+        }
+    }, 100);
+}
+
+function pickIngredient(item) {
+    if (locked) return;
+    locked = true;
+    clearInterval(timerId);
+    document.querySelectorAll('.card-btn').forEach(b => { b.disabled = true; });
+
+    picked.push(item);
+    renderTray();
+
+    const isUseless = USELESS_POOL.includes(item);
+    const isTargetIng = targetChar.ingredients.includes(item);
+
+    const silWrap = document.getElementById('silWrap');
+    silWrap.classList.remove('pop');
+    void silWrap.offsetWidth;
+    silWrap.classList.add('pop');
+
+    addSvgProp(item);
+
+    if (isTargetIng) {
+        score += 120 + Math.round(timeLeft * 8);
+        document.getElementById('headShape').setAttribute('fill', targetChar.color);
+        document.getElementById('bodyShape').setAttribute('fill', targetChar.color);
+    } else if (!isUseless) {
+        score += 30;
+        document.getElementById('bodyShape').setAttribute('fill', '#475569');
+    }
+    document.getElementById('scoreLabel').textContent = `${score} 分`;
+
+    roundIdx++;
+    if (roundIdx < TOTAL_ROUNDS) {
+        document.getElementById('statusTxt').textContent = isTargetIng
+            ? `落咗「${item}」，似樣！繼續下一回合…`
+            : `落咗「${item}」，好似有啲偏離喎…`;
+        setTimeout(setupRound, 650);
+    } else {
+        evaluateGame();
+    }
+}
+
+function evaluateGame() {
+    const rankings = CHARACTERS.map(c => {
+        const hits = picked.filter(p => c.ingredients.includes(p)).length;
+        return { char: c, hits };
+    }).sort((a, b) => b.hits - a.hits);
+
+    const best = rankings[0];
+    const targetHits = picked.filter(p => targetChar.ingredients.includes(p)).length;
+    const uselessCount = picked.filter(p => USELESS_POOL.includes(p)).length;
+
+    document.getElementById('headShape').setAttribute('fill', best.char.color);
+    document.getElementById('bodyShape').setAttribute('fill', best.char.color);
+
+    let verdict = "";
+    if (uselessCount === TOTAL_ROUNDS) {
+        verdict = `全中冇幫助料！變身失敗（${score} 分）`;
+    } else if (best.char.name === targetChar.name && targetHits >= 4) {
+        score += 300;
+        verdict = `完美變身【${targetChar.name}】！（${score} 分）— ${targetChar.quote}`;
+    } else if (best.char.name === targetChar.name) {
+        score += 150;
+        verdict = `勉強變出【${targetChar.name}】（${score} 分）— ${targetChar.quote}`;
+    } else {
+        verdict = `變歪咗做【${best.char.name}】，目標係【${targetChar.name}】（${score} 分）— ${best.char.quote}`;
+    }
+
+    document.getElementById('scoreLabel').textContent = `${score} 分`;
+    document.getElementById('endHeadline').textContent = verdict;
+    document.getElementById('rankList').innerHTML = rankings
+        .map((r, i) => `${i + 1}. <strong>${r.char.name}</strong>：中 ${r.hits} / ${TOTAL_ROUNDS} 料${r.char.name === targetChar.name ? '（目標）' : ''}`)
+        .join('<br>');
+
+    setTimeout(() => switchScreen('endScreen'), 1100);
+}
+
+document.getElementById('btnStart').onclick = startGame;
+document.getElementById('btnRestart').onclick = startGame;
+</script>
+</body>
+</html>
