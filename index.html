@@ -59,17 +59,6 @@
             border-radius: 999px;
             margin-bottom: 8px;
         }
-        .mode-tag {
-            display: inline-block;
-            background: #273252;
-            border: 1px solid #59699c;
-            color: #cbd5e1;
-            font-size: 0.78rem;
-            font-weight: 800;
-            padding: 2px 10px;
-            border-radius: 999px;
-            margin-bottom: 8px;
-        }
         .picked-tray {
             min-height: 34px;
             display: flex;
@@ -173,7 +162,7 @@
 <div class="box">
     <div class="screen active" id="startScreen">
         <h1>背影變身戰</h1>
-        <p>6 回合（每回合 12 秒）4 選 1！<br>有雙共用料對決、0 正解陷阱。專屬料高分，共用料低分，廢料同變歪都會扣分。</p>
+        <p>6 回合（每回合 12 秒）4 選 1！<br>冇提示、有暗藏陷阱，專屬料高分，共用料低分，廢料同變歪都會扣分。</p>
         <button class="main-btn" id="btnStart" type="button">開始 6 回合變身</button>
     </div>
 
@@ -186,8 +175,7 @@
         <div class="step-dots" id="stepDots"></div>
 
         <div class="stage">
-            <div class="target-tag" id="targetTag">目標：岱</div><br>
-            <div class="mode-tag" id="modeTag">普通回合</div>
+            <div class="target-tag" id="targetTag">目標：岱</div>
             <div class="picked-tray" id="pickedTray"></div>
             <div class="silhouette-wrap" id="silWrap">
                 <svg viewBox="0 0 120 130" width="120" height="130">
@@ -263,6 +251,7 @@
     var roundIdx = 0;
     var score = 0;
     var picked = [];
+    var shownOptions = [];
     var timerId = null;
     var nextStepTimer = null;
     var timeLeft = ROUND_SECONDS;
@@ -286,14 +275,21 @@
         return copy;
     }
 
+    // 優先揀未出現過嘅選項；池唔夠先放寬，避免死迴圈或空缺
     function pickRandom(arr, exclude) {
         exclude = exclude || [];
-        var pool = [];
+        var unusedPool = [];
+        var fallbackPool = [];
         for (var i = 0; i < arr.length; i++) {
-            if (exclude.indexOf(arr[i]) === -1) pool.push(arr[i]);
+            var val = arr[i];
+            if (exclude.indexOf(val) === -1) {
+                fallbackPool.push(val);
+                if (shownOptions.indexOf(val) === -1) unusedPool.push(val);
+            }
         }
-        var source = pool.length ? pool : arr;
-        return source[Math.floor(Math.random() * source.length)];
+        if (unusedPool.length) return unusedPool[Math.floor(Math.random() * unusedPool.length)];
+        if (fallbackPool.length) return fallbackPool[Math.floor(Math.random() * fallbackPool.length)];
+        return arr[Math.floor(Math.random() * arr.length)];
     }
 
     function ownerCount(ing) {
@@ -369,6 +365,7 @@
             roundIdx = 0;
             score = 0;
             picked = [];
+            shownOptions = [];
 
             document.getElementById("targetTag").textContent = "目標：" + targetChar.name;
             document.getElementById("scoreLabel").textContent = "0 分";
@@ -387,14 +384,8 @@
     function setupRound() {
         locked = false;
         var mode = roundModes[roundIdx] || "normal";
-        var modeLabel = mode === "dual_shared"
-            ? "雙共用料對決（小心撞車）"
-            : mode === "trap_zero"
-                ? "零正解陷阱（冇目標料，忍手／避廢料）"
-                : "普通回合";
 
         document.getElementById("roundLabel").textContent = "第 " + (roundIdx + 1) + " / " + TOTAL_ROUNDS + " 回合";
-        document.getElementById("modeTag").textContent = modeLabel;
         document.getElementById("statusTxt").textContent = "第 " + (roundIdx + 1) + " 回合：揀一張最啱「" + targetChar.name + "」嘅料";
 
         var chosenSet = [];
@@ -406,14 +397,14 @@
         }
 
         if (mode === "trap_zero") {
-            chosenSet.push(pickRandom(nonTargetReal, picked));
-            chosenSet.push(pickRandom(nonTargetReal, chosenSet.concat(picked)));
-            chosenSet.push(pickRandom(USELESS_POOL, picked));
-            chosenSet.push(pickRandom(USELESS_POOL, chosenSet.concat(picked)));
+            chosenSet.push(pickRandom(nonTargetReal, chosenSet));
+            chosenSet.push(pickRandom(nonTargetReal, chosenSet));
+            chosenSet.push(pickRandom(USELESS_POOL, chosenSet));
+            chosenSet.push(pickRandom(USELESS_POOL, chosenSet));
         } else if (mode === "dual_shared") {
             var targetShared = [];
             for (var j = 0; j < targetChar.ingredients.length; j++) {
-                if (isSharedIngredient(targetChar.ingredients[j]) && picked.indexOf(targetChar.ingredients[j]) === -1) {
+                if (isSharedIngredient(targetChar.ingredients[j])) {
                     targetShared.push(targetChar.ingredients[j]);
                 }
             }
@@ -421,12 +412,12 @@
             for (var k = 0; k < nonTargetReal.length; k++) {
                 if (isSharedIngredient(nonTargetReal[k])) otherShared.push(nonTargetReal[k]);
             }
-            chosenSet.push(pickRandom(targetShared.length ? targetShared : targetChar.ingredients, picked));
+            chosenSet.push(pickRandom(targetShared.length ? targetShared : targetChar.ingredients, chosenSet));
             chosenSet.push(pickRandom(otherShared.length ? otherShared : ALL_REAL_INGREDIENTS, chosenSet));
             chosenSet.push(pickRandom(nonTargetReal.length ? nonTargetReal : ALL_REAL_INGREDIENTS, chosenSet));
-            chosenSet.push(pickRandom(USELESS_POOL, chosenSet.concat(picked)));
+            chosenSet.push(pickRandom(USELESS_POOL, chosenSet));
         } else {
-            chosenSet.push(pickRandom(targetChar.ingredients, picked));
+            chosenSet.push(pickRandom(targetChar.ingredients, chosenSet));
             var anyShared = [];
             for (var m = 0; m < ALL_REAL_INGREDIENTS.length; m++) {
                 if (isSharedIngredient(ALL_REAL_INGREDIENTS[m]) && chosenSet.indexOf(ALL_REAL_INGREDIENTS[m]) === -1) {
@@ -435,7 +426,7 @@
             }
             chosenSet.push(pickRandom(anyShared.length ? anyShared : ALL_REAL_INGREDIENTS, chosenSet));
             chosenSet.push(pickRandom(nonTargetReal.length ? nonTargetReal : ALL_REAL_INGREDIENTS, chosenSet));
-            chosenSet.push(pickRandom(USELESS_POOL, chosenSet.concat(picked)));
+            chosenSet.push(pickRandom(USELESS_POOL, chosenSet));
         }
 
         var uniqueChoices = [];
@@ -446,6 +437,10 @@
             uniqueChoices.push(pickRandom(ALL_POOL, uniqueChoices));
         }
         var choices = shuffle(uniqueChoices).slice(0, 4);
+
+        for (var s = 0; s < choices.length; s++) {
+            if (shownOptions.indexOf(choices[s]) === -1) shownOptions.push(choices[s]);
+        }
 
         var wrap = document.getElementById("cardsWrap");
         wrap.innerHTML = "";
