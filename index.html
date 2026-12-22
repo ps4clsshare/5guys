@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>背影疊料變身戰：袋糖飯石鎮</title>
+    <title>背影變身戰：6回合估一人</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
         body {
@@ -40,11 +40,11 @@
         }
         .step-dots {
             display: flex;
-            gap: 8px;
+            gap: 6px;
             margin-bottom: 12px;
         }
         .dot {
-            width: 28px;
+            width: 24px;
             height: 8px;
             border-radius: 999px;
             background: #333c59;
@@ -70,7 +70,7 @@
         }
         .hint-txt { font-size: 0.85rem; color: #9aa6c9; margin-bottom: 10px; }
         .picked-tray {
-            min-height: 30px;
+            min-height: 34px;
             display: flex;
             flex-wrap: wrap;
             gap: 6px;
@@ -123,30 +123,37 @@
             cursor: pointer;
             box-shadow: 0 5px 0 #b59200;
         }
+        .rank-list {
+            width: 100%;
+            background: #111521;
+            border: 2px solid #343d5c;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 16px;
+            text-align: left;
+            font-size: 0.92rem;
+            line-height: 1.7;
+        }
     </style>
 </head>
 <body>
 <div class="box">
     <div class="screen active" id="startScreen">
-        <h1>背影疊料變身戰</h1>
-        <p>每局 5 位角色，每關疊 3 張配料！<br>好多料都係共用／撞車，仲有冇幫助廢料混入去，揀完先知變咗邊個。</p>
-        <button class="main-btn" id="btnStart" type="button">開始疊料變身</button>
+        <h1>背影變身戰</h1>
+        <p>成局只估 1 位神秘人，一共 6 回合！<br>每回合揀 1 張配料餵比背影，最後睇邊個最貼近。</p>
+        <button class="main-btn" id="btnStart" type="button">開始 6 回合推演</button>
     </div>
 
     <div class="screen" id="playScreen">
         <div class="top-bar">
-            <span id="roundLabel">第 1 / 5 關</span>
+            <span id="roundLabel">第 1 / 6 回合</span>
             <span id="timerLabel">8.0s</span>
             <span id="scoreLabel">0 分</span>
         </div>
-        <div class="step-dots">
-            <div class="dot" id="dot0"></div>
-            <div class="dot" id="dot1"></div>
-            <div class="dot" id="dot2"></div>
-        </div>
+        <div class="step-dots" id="stepDots"></div>
 
         <div class="stage">
-            <div class="target-tag" id="targetTag">目標：岱</div>
+            <div class="target-tag" id="targetTag">目標：神秘背影</div>
             <div class="hint-txt" id="hintTxt">提示：沒有</div>
             <div class="picked-tray" id="pickedTray"></div>
             <div class="silhouette-wrap" id="silWrap">
@@ -156,20 +163,23 @@
                     <g id="propLayer"></g>
                 </svg>
             </div>
-            <div class="status-txt" id="statusTxt">第 1 步：揀一張料餵比背影</div>
+            <div class="status-txt" id="statusTxt">第 1 回合：揀一張料餵比背影</div>
         </div>
 
         <div class="cards" id="cardsWrap"></div>
     </div>
 
     <div class="screen" id="endScreen">
-        <h1>變身總結算</h1>
-        <p id="endSummary">得分：0 分</p>
-        <button class="main-btn" id="btnRestart" type="button">再玩一局</button>
+        <h1>最終變身結算</h1>
+        <p id="endHeadline">最貼近：-</p>
+        <div class="rank-list" id="rankList"></div>
+        <button class="main-btn" id="btnRestart" type="button">再估另一個人</button>
     </div>
 </div>
 
 <script>
+const TOTAL_ROUNDS = 6;
+
 const CHARACTERS = [
     {
         name: "岱",
@@ -230,62 +240,80 @@ const INGREDIENT_PROPS = {
 
 const ALL_REAL_INGREDIENTS = [...new Set(CHARACTERS.flatMap(c => c.ingredients))];
 
-let roundIdx = 0, stepIdx = 0, score = 0, picked = [], timerId = null, timeLeft = 8.0, locked = false;
+let secretTarget = null;
+let roundIdx = 0;
+let score = 0;
+let picked = [];
+let timerId = null;
+let timeLeft = 8.0;
+let locked = false;
 
 function switchScreen(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById(id).classList.add('active');
 }
 
-function startGame() {
-    roundIdx = 0;
-    score = 0;
-    switchScreen('playScreen');
-    startRound();
-}
-
-function startRound() {
-    stepIdx = 0;
-    picked = [];
-    const target = CHARACTERS[roundIdx];
-    document.getElementById('roundLabel').textContent = `第 ${roundIdx + 1} / ${CHARACTERS.length} 關`;
-    document.getElementById('scoreLabel').textContent = `${score} 分`;
-    document.getElementById('targetTag').textContent = `目標：${target.name}`;
-    document.getElementById('hintTxt').textContent = target.hint;
-    document.getElementById('headShape').setAttribute('fill', '#090b10');
-    document.getElementById('bodyShape').setAttribute('fill', '#090b10');
-    document.getElementById('propLayer').innerHTML = '';
-    renderTray();
-    setupStep();
-}
-
-function renderTray() {
-    const tray = document.getElementById('pickedTray');
-    tray.innerHTML = picked.length
-        ? picked.map(item => `<span class="chip">${item}</span>`).join('')
-        : '<span class="chip">未落料</span>';
-    [0, 1, 2].forEach(i => {
-        document.getElementById(`dot${i}`).classList.toggle('done', i < picked.length);
-    });
-}
-
 function shuffle(arr) {
     return [...arr].sort(() => Math.random() - 0.5);
 }
 
-function setupStep() {
+function buildDots() {
+    const dots = document.getElementById('stepDots');
+    dots.innerHTML = '';
+    for (let i = 0; i < TOTAL_ROUNDS; i++) {
+        const d = document.createElement('div');
+        d.className = 'dot' + (i < picked.length ? ' done' : '');
+        dots.appendChild(d);
+    }
+}
+
+function startGame() {
+    secretTarget = CHARACTERS[Math.floor(Math.random() * CHARACTERS.length)];
+    roundIdx = 0;
+    score = 0;
+    picked = [];
+
+    document.getElementById('targetTag').textContent = '目標：神秘背影（估最貼近）';
+    document.getElementById('hintTxt').textContent = secretTarget.hint;
+    document.getElementById('scoreLabel').textContent = '0 分';
+    document.getElementById('headShape').setAttribute('fill', '#090b10');
+    document.getElementById('bodyShape').setAttribute('fill', '#090b10');
+    document.getElementById('propLayer').innerHTML = '';
+
+    renderTray();
+    switchScreen('playScreen');
+    setupRound();
+}
+
+function renderTray() {
+    buildDots();
+    const tray = document.getElementById('pickedTray');
+    tray.innerHTML = picked.length
+        ? picked.map(item => `<span class="chip">${item}</span>`).join('')
+        : '<span class="chip">未落料</span>';
+}
+
+function setupRound() {
     locked = false;
-    const target = CHARACTERS[roundIdx];
-    const remainingTargetIngs = target.ingredients.filter(i => !picked.includes(i));
+    document.getElementById('roundLabel').textContent = `第 ${roundIdx + 1} / ${TOTAL_ROUNDS} 回合`;
+    document.getElementById('statusTxt').textContent = `第 ${roundIdx + 1} 回合：揀一張料餵比背影`;
+
+    const remainingTargetIngs = secretTarget.ingredients.filter(i => !picked.includes(i));
     const goodChoice = remainingTargetIngs[Math.floor(Math.random() * remainingTargetIngs.length)]
-        || ALL_REAL_INGREDIENTS[Math.floor(Math.random() * ALL_REAL_INGREDIENTS.length)];
+        || ALL_REAL_INGREDIENTS.filter(i => !picked.includes(i))[0]
+        || USELESS_POOL[0];
 
     const otherReal = ALL_REAL_INGREDIENTS.filter(i => i !== goodChoice && !picked.includes(i));
-    const uselessChoice = USELESS_POOL[Math.floor(Math.random() * USELESS_POOL.length)];
-    const sharedOrOther = otherReal[Math.floor(Math.random() * otherReal.length)] || USELESS_POOL[0];
+    const uselessPool = USELESS_POOL.filter(i => !picked.includes(i));
 
-    const choices = shuffle([goodChoice, sharedOrOther, uselessChoice]).slice(0, 3);
-    document.getElementById('statusTxt').textContent = `第 ${stepIdx + 1} / 3 步：揀一張料餵比背影`;
+    const sharedOrOther = otherReal[Math.floor(Math.random() * otherReal.length)]
+        || uselessPool[0]
+        || USELESS_POOL[0];
+    const uselessChoice = uselessPool[Math.floor(Math.random() * uselessPool.length)]
+        || otherReal[0]
+        || USELESS_POOL[0];
+
+    const choices = shuffle([...new Set([goodChoice, sharedOrOther, uselessChoice])]).slice(0, 3);
 
     const wrap = document.getElementById('cardsWrap');
     wrap.innerHTML = '';
@@ -320,9 +348,8 @@ function pickIngredient(item) {
     picked.push(item);
     renderTray();
 
-    const target = CHARACTERS[roundIdx];
     const isUseless = USELESS_POOL.includes(item);
-    const isTargetIng = target.ingredients.includes(item);
+    const isTargetIng = secretTarget.ingredients.includes(item);
 
     const silWrap = document.getElementById('silWrap');
     silWrap.classList.remove('pop');
@@ -333,65 +360,54 @@ function pickIngredient(item) {
         document.getElementById('propLayer').innerHTML += INGREDIENT_PROPS[item];
     }
     if (isTargetIng) {
-        document.getElementById('headShape').setAttribute('fill', target.color);
-        document.getElementById('bodyShape').setAttribute('fill', target.color);
+        score += 100 + Math.round(timeLeft * 10);
+        document.getElementById('headShape').setAttribute('fill', secretTarget.color);
+        document.getElementById('bodyShape').setAttribute('fill', secretTarget.color);
     } else if (!isUseless) {
+        score += 30;
         document.getElementById('bodyShape').setAttribute('fill', '#475569');
     }
+    document.getElementById('scoreLabel').textContent = `${score} 分`;
 
-    stepIdx++;
-    if (stepIdx < 3) {
+    roundIdx++;
+    if (roundIdx < TOTAL_ROUNDS) {
         document.getElementById('statusTxt').textContent = isUseless
             ? `落咗「${item}」（冇幫助廢料！）`
-            : `落咗「${item}」，仲差 ${3 - stepIdx} 步揭曉…`;
-        setTimeout(setupStep, 750);
+            : `落咗「${item}」，仲差 ${TOTAL_ROUNDS - roundIdx} 回合…`;
+        setTimeout(setupRound, 700);
     } else {
-        evaluateRound();
+        evaluateGame();
     }
 }
 
-function evaluateRound() {
-    const target = CHARACTERS[roundIdx];
-    let bestChar = CHARACTERS[0];
-    let bestHits = -1;
-
-    CHARACTERS.forEach(c => {
+function evaluateGame() {
+    const rankings = CHARACTERS.map(c => {
         const hits = picked.filter(p => c.ingredients.includes(p)).length;
-        if (hits > bestHits) {
-            bestHits = hits;
-            bestChar = c;
-        }
-    });
+        return { char: c, hits };
+    }).sort((a, b) => b.hits - a.hits);
 
-    const targetHits = picked.filter(p => target.ingredients.includes(p)).length;
+    const best = rankings[0];
     const uselessCount = picked.filter(p => USELESS_POOL.includes(p)).length;
 
-    document.getElementById('headShape').setAttribute('fill', bestChar.color);
-    document.getElementById('bodyShape').setAttribute('fill', bestChar.color);
+    document.getElementById('headShape').setAttribute('fill', best.char.color);
+    document.getElementById('bodyShape').setAttribute('fill', best.char.color);
 
-    let msg = "";
-    if (uselessCount === 3) {
-        msg = `全中冇幫助料！變身失敗：「成班都真心有撚病。」`;
-    } else if (bestChar.name === target.name && targetHits >= 2) {
-        const pts = targetHits * 120;
-        score += pts;
-        msg = `中！變身【${target.name}】(+${pts}分)：${target.quote}`;
+    let verdict = "";
+    if (uselessCount === TOTAL_ROUNDS) {
+        verdict = `全中冇幫助料！變身失敗（${score} 分）`;
+    } else if (best.char.name === secretTarget.name) {
+        score += 250;
+        verdict = `中！最貼近【${best.char.name}】（${score} 分）`;
     } else {
-        score += 40;
-        msg = `變歪咗做【${bestChar.name}】(+40分)：${bestChar.quote}`;
+        verdict = `最貼近【${best.char.name}】，但真身係【${secretTarget.name}】（${score} 分）`;
     }
 
-    document.getElementById('scoreLabel').textContent = `${score} 分`;
-    document.getElementById('statusTxt').textContent = msg;
+    document.getElementById('endHeadline').textContent = `${verdict} — ${best.char.quote}`;
+    document.getElementById('rankList').innerHTML = rankings
+        .map((r, i) => `${i + 1}. <strong>${r.char.name}</strong>：中 ${r.hits} 料${r.char.name === secretTarget.name ? '（真身）' : ''}`)
+        .join('<br>');
 
-    setTimeout(() => {
-        roundIdx++;
-        if (roundIdx < CHARACTERS.length) startRound();
-        else {
-            document.getElementById('endSummary').textContent = `最終得分：${score} 分（${score >= 1200 ? '疊料變身大師' : '成班都真心有撚病'}）`;
-            switchScreen('endScreen');
-        }
-    }, 2000);
+    setTimeout(() => switchScreen('endScreen'), 1200);
 }
 
 document.getElementById('btnStart').onclick = startGame;
