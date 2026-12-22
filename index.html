@@ -9,7 +9,7 @@
         body {
             background: #11131b;
             color: #fff;
-            font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -38,17 +38,8 @@
             margin-bottom: 10px;
             font-size: 0.98rem;
         }
-        .step-dots {
-            display: flex;
-            gap: 6px;
-            margin-bottom: 12px;
-        }
-        .dot {
-            width: 24px;
-            height: 8px;
-            border-radius: 999px;
-            background: #333c59;
-        }
+        .step-dots { display: flex; gap: 6px; margin-bottom: 12px; }
+        .dot { width: 24px; height: 8px; border-radius: 999px; background: #333c59; }
         .dot.done { background: #ffd000; }
         .stage {
             width: 100%;
@@ -67,7 +58,6 @@
             padding: 5px 16px;
             border-radius: 999px;
             margin-bottom: 8px;
-            letter-spacing: 1px;
         }
         .mode-tag {
             display: inline-block;
@@ -108,12 +98,7 @@
         }
         .silhouette-wrap.pop { transform: scale(1.08); }
         .status-txt { min-height: 44px; font-weight: 900; font-size: 0.96rem; color: #ffd000; line-height: 1.35; }
-        .cards {
-            width: 100%;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-        }
+        .cards { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
         .card-btn {
             width: 100%;
             min-height: 58px;
@@ -150,28 +135,10 @@
             margin-bottom: 12px;
             text-align: left;
         }
-        .result-who {
-            font-size: 1.2rem;
-            font-weight: 900;
-            color: #ffd000;
-            margin-bottom: 4px;
-        }
-        .result-sub {
-            font-size: 0.88rem;
-            color: #c7d0eb;
-            margin-bottom: 8px;
-        }
-        .section-title {
-            font-size: 0.86rem;
-            font-weight: 900;
-            color: #93c5fd;
-            margin: 10px 0 6px;
-        }
-        .mat-list {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
+        .result-who { font-size: 1.2rem; font-weight: 900; color: #ffd000; margin-bottom: 4px; }
+        .result-sub { font-size: 0.88rem; color: #c7d0eb; margin-bottom: 8px; }
+        .section-title { font-size: 0.86rem; font-weight: 900; color: #93c5fd; margin: 10px 0 6px; }
+        .mat-list { display: flex; flex-direction: column; gap: 6px; }
         .mat-row {
             display: flex;
             justify-content: space-between;
@@ -183,21 +150,12 @@
             font-size: 0.88rem;
             font-weight: 800;
         }
-        .mat-tag {
-            font-size: 0.74rem;
-            padding: 2px 7px;
-            border-radius: 999px;
-            font-weight: 900;
-        }
+        .mat-tag { font-size: 0.74rem; padding: 2px 7px; border-radius: 999px; font-weight: 900; }
         .tag-good { background: rgba(74, 222, 128, 0.2); color: #4ade80; border: 1px solid #4ade80; }
         .tag-shared { background: rgba(250, 204, 21, 0.2); color: #facc15; border: 1px solid #facc15; }
         .tag-other { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid #38bdf8; }
         .tag-trash { background: rgba(248, 113, 113, 0.2); color: #f87171; border: 1px solid #f87171; }
-        .rank-list {
-            font-size: 0.88rem;
-            line-height: 1.7;
-            color: #dbe4ff;
-        }
+        .rank-list { font-size: 0.88rem; line-height: 1.7; color: #dbe4ff; }
         .err-box {
             display: none;
             margin-top: 10px;
@@ -207,4 +165,156 @@
             color: #ffd6d6;
             font-size: 0.82rem;
             text-align: left;
-            word
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+<div class="box">
+    <div class="screen active" id="startScreen">
+        <h1>背影變身戰</h1>
+        <p>6 回合（每回合 12 秒）4 選 1！<br>唔再必出正解：有雙共用料對決、全假／廢料陷阱。專屬料高分，共用料低分，廢料同變歪都會扣分。</p>
+        <button class="main-btn" id="btnStart" type="button">開始 6 回合變身</button>
+    </div>
+
+    <div class="screen" id="playScreen">
+        <div class="top-bar">
+            <span id="roundLabel">第 1 / 6 回合</span>
+            <span id="timerLabel">12.0s</span>
+            <span id="scoreLabel">0 分</span>
+        </div>
+        <div class="step-dots" id="stepDots"></div>
+
+        <div class="stage">
+            <div class="target-tag" id="targetTag">目標：岱</div><br>
+            <div class="mode-tag" id="modeTag">普通回合</div>
+            <div class="picked-tray" id="pickedTray"></div>
+            <div class="silhouette-wrap" id="silWrap">
+                <svg viewBox="0 0 120 130" width="120" height="130">
+                    <circle id="headShape" cx="60" cy="34" r="20" fill="#090b10"/>
+                    <path id="bodyShape" d="M24 122 C26 82, 38 64, 60 64 C82 64, 94 82, 96 122 Z" fill="#090b10"/>
+                    <g id="propLayer"></g>
+                </svg>
+            </div>
+            <div class="status-txt" id="statusTxt">第 1 回合：揀一張最啱目標嘅配料</div>
+        </div>
+
+        <div class="cards" id="cardsWrap"></div>
+    </div>
+
+    <div class="screen" id="endScreen">
+        <h1>最終變身結算</h1>
+        <div class="result-card">
+            <div class="result-who" id="resultWho">最終變出：-</div>
+            <div class="result-sub" id="resultSub">-</div>
+            <div class="section-title">你揀咗嘅 6 樣材料</div>
+            <div class="mat-list" id="pickedSummaryList"></div>
+            <div class="section-title">5 位成員加權吻合度排行</div>
+            <div class="rank-list" id="rankList"></div>
+        </div>
+        <button class="main-btn" id="btnRestart" type="button">再挑戰下一個角色</button>
+    </div>
+
+    <div class="err-box" id="errBox"></div>
+</div>
+
+<script>
+(function () {
+    function showErr(msg) {
+        var box = document.getElementById("errBox");
+        if (box) {
+            box.style.display = "block";
+            box.textContent = "錯誤：" + msg;
+        }
+    }
+
+    window.addEventListener("error", function (e) {
+        showErr((e.message || "未知錯誤") + " (line " + (e.lineno || "?") + ")");
+    });
+
+    var TOTAL_ROUNDS = 6;
+    var ROUND_SECONDS = 12.0;
+    var ROUND_MODES = ["normal", "dual_shared", "normal", "trap_zero", "dual_shared", "normal"];
+
+    var CHARACTERS = [
+        { name: "岱", color: "#e67e22", quote: "「跑步打拳打雙盃!!!」", ingredients: ["跑步", "KFC", "肥矮", "死~神", "13413T?"] },
+        { name: "食糖", color: "#ff79a8", quote: "「醒小小啦!!!!!」", ingredients: ["行街紙", "世界盃", "Onduty", "肥", "XX"] },
+        { name: "彭鎮", color: "#2ecc71", quote: "「HEAHEAHEAAAA」", ingredients: ["世界盃", "Keeta", "GTA 100&+", "肥Hin", "XX"] },
+        { name: "飯子", color: "#3498db", quote: "「我中立」", ingredients: ["KFC", "Keeta", "肥Hin", "死~神", "中立", "13413T?"] },
+        { name: "石", color: "#9b59b6", quote: "「我屌你啦~~~」", ingredients: ["Onduty", "跑步", "肥矮", "中立", "又Ban"] }
+    ];
+
+    var USELESS_POOL = ["復仇者聯盟4", "紫色髮泥", "東方棕泉", "聠龍", "RDR", "影Lunch相"];
+
+    var ALL_REAL_INGREDIENTS = [];
+    for (var cIdx = 0; cIdx < CHARACTERS.length; cIdx++) {
+        for (var iIdx = 0; iIdx < CHARACTERS[cIdx].ingredients.length; iIdx++) {
+            var item = CHARACTERS[cIdx].ingredients[iIdx];
+            if (ALL_REAL_INGREDIENTS.indexOf(item) === -1) ALL_REAL_INGREDIENTS.push(item);
+        }
+    }
+    var ALL_POOL = ALL_REAL_INGREDIENTS.concat(USELESS_POOL);
+
+    var targetChar = null;
+    var roundModes = [];
+    var roundIdx = 0;
+    var score = 0;
+    var picked = [];
+    var timerId = null;
+    var timeLeft = ROUND_SECONDS;
+    var locked = false;
+
+    function switchScreen(id) {
+        var screens = document.querySelectorAll(".screen");
+        for (var i = 0; i < screens.length; i++) screens[i].classList.remove("active");
+        document.getElementById(id).classList.add("active");
+    }
+
+    function shuffle(arr) {
+        var copy = arr.slice();
+        for (var i = copy.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var tmp = copy[i];
+            copy[i] = copy[j];
+            copy[j] = tmp;
+        }
+        return copy;
+    }
+
+    function pickRandom(arr, exclude) {
+        exclude = exclude || [];
+        var pool = [];
+        for (var i = 0; i < arr.length; i++) {
+            if (exclude.indexOf(arr[i]) === -1) pool.push(arr[i]);
+        }
+        var source = pool.length ? pool : arr;
+        return source[Math.floor(Math.random() * source.length)];
+    }
+
+    function ownerCount(ing) {
+        var count = 0;
+        for (var i = 0; i < CHARACTERS.length; i++) {
+            if (CHARACTERS[i].ingredients.indexOf(ing) !== -1) count++;
+        }
+        return count;
+    }
+
+    function isSharedIngredient(ing) { return ownerCount(ing) >= 2; }
+    function isExclusiveToTarget(ing) { return targetChar.ingredients.indexOf(ing) !== -1 && ownerCount(ing) === 1; }
+
+    function classifyMaterial(item) {
+        if (USELESS_POOL.indexOf(item) !== -1) return { label: "廢料 -80分", cls: "tag-trash" };
+        var owners = [];
+        for (var i = 0; i < CHARACTERS.length; i++) {
+            if (CHARACTERS[i].ingredients.indexOf(item) !== -1) owners.push(CHARACTERS[i].name);
+        }
+        if (targetChar.ingredients.indexOf(item) !== -1 && owners.length >= 2) {
+            return { label: "共用料 (" + owners.join("/") + ")", cls: "tag-shared" };
+        }
+        if (targetChar.ingredients.indexOf(item) !== -1) return { label: "專屬料 高分", cls: "tag-good" };
+        return { label: "其他 (" + (owners.join("/") || "未知") + ")", cls: "tag-other" };
+    }
+
+    function addSvgProp(item) {
+        var layer = document.getElementById("propLayer");
+        if (!layer ||
