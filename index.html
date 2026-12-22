@@ -31,7 +31,7 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            min-height: 100vh;
+            min-height: 100dvh;
             padding: 12px;
             overflow: hidden;
         }
@@ -47,7 +47,6 @@
             position: relative;
         }
 
-        /* 頂部狀態列 */
         .hud {
             display: flex;
             justify-content: space-between;
@@ -80,7 +79,6 @@
             animation: pulse 0.5s infinite alternate;
         }
 
-        /* 事件倒數條 */
         .event-timer-wrap {
             width: 100%;
             height: 10px;
@@ -98,7 +96,6 @@
             transition: width 0.05s linear;
         }
 
-        /* 突發事件主舞台 */
         .stage {
             background: #282d42;
             border: 2px solid #48527a;
@@ -138,7 +135,6 @@
             color: #b8c2e0;
         }
 
-        /* 隊友串爆提示 */
         .roast-toast {
             min-height: 36px;
             margin-bottom: 12px;
@@ -166,7 +162,6 @@
             border: 1px solid #ff3b30;
         }
 
-        /* 四格反應按鈕 */
         .choices-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -191,39 +186,41 @@
             box-shadow: 0 1px 0 #181c2b;
         }
 
-        /* 覆蓋層（開始 / 結算） */
         .overlay {
             position: absolute;
             inset: 0;
-            background: rgba(20, 22, 31, 0.96);
+            background: rgba(20, 22, 31, 0.97);
             border-radius: 13px;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            padding: 24px;
+            padding: 18px;
             text-align: center;
             z-index: 20;
+            overflow-y: auto;
         }
 
         .overlay h1 {
-            font-size: 1.7rem;
+            font-size: 1.55rem;
             color: var(--accent-yellow);
-            margin-bottom: 6px;
+            margin-bottom: 8px;
             letter-spacing: 1px;
+            flex-shrink: 0;
         }
 
         .overlay .sub {
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             color: #b8c2e0;
-            margin-bottom: 18px;
-            line-height: 1.5;
+            margin-bottom: 16px;
+            line-height: 1.45;
+            flex-shrink: 0;
         }
 
         .start-btn {
             width: 100%;
-            padding: 15px;
-            font-size: 1.15rem;
+            padding: 14px;
+            font-size: 1.08rem;
             font-weight: 900;
             color: #14161f;
             background: var(--accent-yellow);
@@ -231,6 +228,7 @@
             border-radius: 10px;
             cursor: pointer;
             box-shadow: 0 5px 0 #b38f00;
+            flex-shrink: 0;
         }
 
         .start-btn:active {
@@ -244,24 +242,24 @@
             border-radius: 10px;
             padding: 14px;
             width: 100%;
-            margin-bottom: 18px;
+            margin-bottom: 16px;
+            flex-shrink: 0;
         }
 
         .result-rank {
-            font-size: 1.3rem;
+            font-size: 1.2rem;
             font-weight: 900;
             color: var(--accent-red);
             margin-bottom: 6px;
         }
 
         .result-comment {
-            font-size: 1rem;
+            font-size: 0.98rem;
             font-weight: bold;
             color: #fff;
             margin-top: 8px;
         }
 
-        /* 震動動畫 */
         .shake {
             animation: shakeAnim 0.3s ease-in-out;
         }
@@ -282,7 +280,6 @@
 <body>
 
 <div class="game-wrapper" id="gameBox">
-    <!-- 頂部數據 -->
     <div class="hud">
         <div class="hud-box">
             <div class="hud-label">剩餘時間</div>
@@ -298,22 +295,18 @@
         </div>
     </div>
 
-    <!-- 單題反應倒數條 -->
     <div class="event-timer-wrap">
         <div class="event-timer-bar" id="eventBar"></div>
     </div>
 
-    <!-- 突發事件區域 -->
     <div class="stage">
         <div class="badge" id="charBadge" style="background:#4A90E2;">準備出動</div>
         <div class="event-quote" id="eventQuote">「成班都真心有撚病。」</div>
         <div class="event-hint" id="eventHint">睇清楚邊個搞事，即刻撳啱制！</div>
     </div>
 
-    <!-- 即時回饋／串爆區 -->
     <div class="roast-toast" id="roastToast">撳啱加分加 Combo，撳錯扣 2 秒！</div>
 
-    <!-- 四個反應掣 -->
     <div class="choices-grid" id="choicesGrid">
         <button class="choice-btn">-</button>
         <button class="choice-btn">-</button>
@@ -321,9 +314,8 @@
         <button class="choice-btn">-</button>
     </div>
 
-    <!-- 開始畫面 -->
     <div class="overlay" id="startOverlay">
         <h1>袋糖飯石戰隊</h1>
         <div class="sub">
             ⚡ <strong>30秒限時反應戰</strong> ⚡<br>
-            15位隊友隨時
+            15位隊友隨時失控！睇準對白即
