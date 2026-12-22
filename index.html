@@ -1,76 +1,83 @@
 <!DOCTYPE html>
 <html lang="zh-HK">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>背影變身戰：6回合配料對決</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-        body {
-            background: #11131b;
-            color: #fff;
-            font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            padding: 14px;
-        }
-        .box {
-            width: 100%;
-            max-width: 440px;
-            background: #1c2132;
-            border: 3px solid #3c4666;
-            border-radius: 18px;
-            padding: 18px;
-            box-shadow: 0 12px 32px rgba(0,0,0,0.6);
-        }
-        .screen { display: none; flex-direction: column; align-items: center; text-align: center; }
-        .screen.active { display: flex; }
-        h1 { color: #ffd000; font-size: 1.65rem; margin-bottom: 10px; }
-        p { color: #c7d0eb; line-height: 1.6; margin-bottom: 14px; font-size: 0.94rem; }
-        .top-bar {
-            width: 100%;
-            display: flex;
-            justify-content: space-between;
-            font-weight: 900;
-            color: #ffd000;
-            margin-bottom: 10px;
-            font-size: 0.98rem;
-        }
-        .step-dots { display: flex; gap: 6px; margin-bottom: 12px; }
-        .dot { width: 24px; height: 8px; border-radius: 999px; background: #333c59; }
-        .dot.done { background: #ffd000; }
-        .stage {
-            width: 100%;
-            background: #111521;
-            border: 2px solid #343d5c;
-            border-radius: 14px;
-            padding: 16px 12px;
-            margin-bottom: 14px;
-        }
-        .target-tag {
-            display: inline-block;
-            background: #ff3b30;
-            color: #fff;
-            font-weight: 900;
-            font-size: 1.05rem;
-            padding: 5px 16px;
-            border-radius: 999px;
-            margin-bottom: 8px;
-        }
-        .picked-tray {
-            min-height: 34px;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            justify-content: center;
-            margin-bottom: 8px;
-        }
-        .chip {
-            font-size: 0.78rem;
-            font-weight: 800;
-            padding: 3px 8px;
-            border-radius: 999px;
-            background: #2b3554;
-            border: 1
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>背影變身戰 - 測試</title>
+  <style>
+    body { background:#11131b; color:#fff; font-family:sans-serif; padding:24px; }
+    .box { max-width:440px; margin:0 auto; background:#1c2132; padding:20px; border-radius:14px; }
+    button { padding:12px 16px; font-weight:700; cursor:pointer; margin:6px 4px 0 0; }
+    #log { margin-top:14px; white-space:pre-wrap; color:#ffd000; font-size:14px; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>背影變身戰 測試版</h2>
+    <button id="go" type="button">開始一局</button>
+    <div id="area"></div>
+    <div id="log">等待啟動...</div>
+  </div>
+  <script>
+    window.onerror = function (m, u, l) {
+      document.getElementById("log").textContent = "ERROR: " + m + " @" + l;
+    };
+    const CHARS = [
+      { name: "岱", ing: ["跑步","KFC","肥矮","死~神","13413T?","文迪","PS5"] },
+      { name: "食糖", ing: ["世界盃","Onduty","肥","文迪","PS5"] },
+      { name: "彭鎮", ing: ["世界盃","Keeta","肥Hin","小肥文走肥文"] },
+      { name: "飯子", ing: ["KFC","Keeta","肥Hin","死~神","中立","13413T?","小肥文"] },
+      { name: "石", ing: ["Onduty","跑步","肥矮","中立","又Ban","小肥文全走","PS5"] }
+    ];
+    const TRASH = ["肥媽","打比你丫","絕對零度","BFB","呀新","好Rich","傳說對決","紫色髮泥","聠龍","RDR","影Lunch相","熱咋喎","GTA6100%"];
+    const ALL = [...new Set(CHARS.flatMap(c => c.ing)), ...TRASH];
+    let target, round, picked, seen;
+
+    function start() {
+      target = CHARS[Math.floor(Math.random() * CHARS.length)];
+      round = 0; picked = []; seen = [];
+      document.getElementById("log").textContent = "目標：" + target.name + "（6回合盲抽）";
+      nextRound();
+    }
+    function nextRound() {
+      const pool = ALL.filter(x => !seen.includes(x));
+      const src = pool.length >= 4 ? pool : ALL;
+      const choices = [...src].sort(() => Math.random() - 0.5).slice(0, 4);
+      choices.forEach(x => { if (!seen.includes(x)) seen.push(x); });
+      const area = document.getElementById("area");
+      area.innerHTML = "<div>第 " + (round + 1) + "/6 回合</div>";
+      choices.forEach(item => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = item;
+        b.onclick = () => {
+          picked.push(item);
+          round++;
+          if (round < 6) nextRound();
+          else finish();
+        };
+        area.appendChild(b);
+      });
+    }
+    function finish() {
+      const rows = CHARS.map(c => {
+        let bonus = 0;
+        picked.forEach(p => {
+          if (c.ing.includes(p)) {
+            const cnt = CHARS.filter(x => x.ing.includes(p)).length;
+            bonus += cnt === 1 ? 1.35 : cnt === 2 ? 1.0 : cnt === 3 ? 0.45 : 0.2;
+          }
+        });
+        return { name: c.name, bonus };
+      }).sort((a, b) => b.bonus - a.bonus);
+      const gap = rows[0].bonus - rows[1].bonus;
+      document.getElementById("area").innerHTML = "";
+      document.getElementById("log").textContent =
+        "目標：" + target.name + "｜第一：" + rows[0].name + "（加分 " + rows[0].bonus.toFixed(2) + "）｜差距：" + gap.toFixed(2) + "\n" +
+        "已選：" + picked.join(" / ") + "\n" +
+        rows.map((r, i) => (i + 1) + ". " + r.name + " 加分 " + r.bonus.toFixed(2)).join("\n");
+    }
+    document.getElementById("go").onclick = start;
+  </script>
+</body>
+</html>
