@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>夜蒲大話骰 3人局 - 酒吧 Prototype v0.3</title>
+  <title>夜蒲大話骰 3人局 - 酒吧 Prototype v0.4</title>
   <style>
     :root {
       --bg-dark: #120b18;
@@ -46,7 +46,6 @@
       justify-content: space-between;
       padding: 10px;
       gap: 8px;
-      transition: filter 0.4s ease;
     }
 
     @media (min-width: 840px) {
@@ -62,19 +61,6 @@
       }
     }
 
-    @keyframes tipsySway {
-      0%, 100% { transform: rotate(0deg) translateX(0px); }
-      25% { transform: rotate(0.8deg) translateX(4px); }
-      75% { transform: rotate(-0.8deg) translateX(-4px); }
-    }
-
-    @keyframes drunkSway {
-      0%, 100% { transform: rotate(0deg) scale(1); }
-      25% { transform: rotate(1.8deg) scale(1.015) translate(6px, -3px); }
-      50% { transform: rotate(-0.6deg) scale(0.99) translate(-4px, 4px); }
-      75% { transform: rotate(-2deg) scale(1.02) translate(-7px, -2px); }
-    }
-
     @keyframes neonPulse {
       0%, 100% { box-shadow: 0 0 10px rgba(0, 240, 255, 0.45); }
       50% { box-shadow: 0 0 22px rgba(0, 240, 255, 0.95); }
@@ -85,11 +71,6 @@
       50% { border-color: #fff; box-shadow: 0 0 20px rgba(255, 204, 51, 0.75); }
     }
 
-    .drunk-tier-1 { animation: tipsySway 4s infinite ease-in-out; }
-    .drunk-tier-2 { animation: drunkSway 2.8s infinite ease-in-out; }
-    .drunk-tier-3 { animation: drunkSway 1.9s infinite ease-in-out; filter: contrast(1.15) saturate(1.3); }
-
-    /* 頂部資訊列：3人醉酒度 + 狀態徽章 */
     .top-bar {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
@@ -162,7 +143,6 @@
       font-weight: 700;
     }
 
-    /* 中央對戰桌面 */
     .table-area {
       flex: 1;
       display: flex;
@@ -175,7 +155,6 @@
       gap: 8px;
     }
 
-    /* 兩個 NPC 並排（手機與電腦皆左右對稱） */
     .npcs-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -244,7 +223,6 @@
       align-items: center;
     }
 
-    /* 骰子顯示列 */
     .dice-row {
       display: flex;
       gap: 5px;
@@ -282,14 +260,16 @@
       justify-content: center;
       box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
       border: 2px solid #e2d8f0;
+      position: relative;
+      overflow: hidden;
       transition: transform 0.2s, filter 0.3s;
     }
 
     @media (min-width: 840px) {
       .player-section .die {
-        width: 52px;
-        height: 52px;
-        font-size: 1.6rem;
+        width: 54px;
+        height: 54px;
+        font-size: 1.65rem;
       }
     }
 
@@ -307,13 +287,26 @@
       transform: translateY(-3px) scale(1.06);
     }
 
-    .player-dice-blur-1 .die { filter: blur(1.3px); }
-    .player-dice-blur-2 .die {
-      filter: blur(2.4px);
-      text-shadow: 4px -2px 2px rgba(255, 0, 128, 0.7), -4px 2px 2px rgba(0, 240, 255, 0.7);
+    /* 醉酒鎖定模糊：睇唔到該粒骰 */
+    .die.drunk-blind {
+      color: transparent;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.55) 0%, rgba(120, 90, 150, 0.72) 100%);
+      border-color: rgba(255, 77, 148, 0.65);
+      filter: blur(5px);
     }
 
-    /* 中央叫數資訊板 + 2.5秒截開倒數條 */
+    .die.drunk-blind::after {
+      content: "?";
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 1.25rem;
+      filter: blur(2.2px);
+    }
+
     .bid-board {
       background: rgba(12, 6, 18, 0.9);
       border: 1.5px solid var(--gold);
@@ -324,8 +317,6 @@
       width: 100%;
       max-width: 560px;
       box-shadow: 0 0 20px rgba(255, 204, 51, 0.15);
-      position: relative;
-      overflow: hidden;
     }
 
     .bid-label {
@@ -347,7 +338,6 @@
       margin-top: 2px;
     }
 
-    /* 2.5秒限時截開進度條 */
     .intercept-bar-wrap {
       margin-top: 6px;
       display: none;
@@ -355,9 +345,7 @@
       gap: 3px;
     }
 
-    .intercept-bar-wrap.active {
-      display: flex;
-    }
+    .intercept-bar-wrap.active { display: flex; }
 
     .intercept-text {
       font-size: 0.76rem;
@@ -380,7 +368,6 @@
       transition: width 0.05s linear;
     }
 
-    /* 玩家自己手牌與醉酒條 */
     .player-section {
       display: flex;
       flex-direction: column;
@@ -399,11 +386,10 @@
     }
 
     .player-hint {
-      font-size: 0.76rem;
+      font-size: 0.78rem;
       color: var(--text-muted);
     }
 
-    /* 底部操作面板 */
     .controls-panel {
       background: var(--panel-bg);
       border: 1px solid rgba(255, 255, 255, 0.14);
@@ -414,7 +400,6 @@
       gap: 7px;
     }
 
-    /* 開局方向選擇列（僅在玩家先手開局時顯示） */
     .direction-row {
       display: none;
       grid-template-columns: 1fr 1fr;
@@ -425,9 +410,7 @@
       padding: 6px;
     }
 
-    .direction-row.show {
-      display: grid;
-    }
+    .direction-row.show { display: grid; }
 
     .dir-btn {
       height: 36px;
@@ -438,7 +421,6 @@
       font-weight: 800;
       font-size: 0.84rem;
       cursor: pointer;
-      transition: all 0.15s;
     }
 
     .dir-btn.selected {
@@ -448,17 +430,11 @@
       box-shadow: 0 0 12px rgba(255, 204, 51, 0.6);
     }
 
-    /* 第一行：數量 / 點數 / 跟叫大一點 / 跟車加一 */
     .selectors-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1fr 1.25fr;
       gap: 7px;
-    }
-
-    @media (min-width: 720px) {
-      .selectors-row {
-        grid-template-columns: 1fr 1fr 1.15fr 1.15fr;
-      }
+      align-items: center;
     }
 
     .stepper {
@@ -491,47 +467,22 @@
       text-align: center;
     }
 
-    .quick-row-mobile {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 7px;
-    }
-
-    @media (min-width: 720px) {
-      .quick-row-mobile {
-        display: contents;
-      }
-    }
-
-    .btn-quick-up, .btn-follow-car {
+    .btn-follow-car {
       height: 38px;
       border-radius: 10px;
       font-weight: 900;
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       cursor: pointer;
-      padding: 0 6px;
-      transition: transform 0.1s, opacity 0.2s;
-    }
-
-    .btn-quick-up {
-      border: 1.5px solid var(--gold);
-      background: rgba(255, 204, 51, 0.14);
-      color: var(--gold);
-    }
-
-    .btn-follow-car {
+      padding: 0 8px;
       border: 1.5px solid var(--purple-accent);
       background: rgba(168, 85, 247, 0.18);
       color: #d8b4fe;
+      transition: transform 0.1s, opacity 0.2s;
     }
 
-    .btn-quick-up:active:not(:disabled),
     .btn-follow-car:active:not(:disabled) { transform: scale(0.96); }
-
-    .btn-quick-up:disabled,
     .btn-follow-car:disabled { opacity: 0.32; cursor: not-allowed; }
 
-    /* 第二行：獨立【齋】與【飛】開關燈按鈕 */
     .mode-switch-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -579,7 +530,6 @@
       box-shadow: 0 0 18px rgba(0, 240, 255, 0.9);
     }
 
-    /* 第三行：確認叫數 / 開骰 / 劈酒開 */
     .actions-row {
       display: grid;
       grid-template-columns: 1.4fr 1fr 1.15fr;
@@ -616,7 +566,6 @@
       box-shadow: 0 4px 14px rgba(255, 45, 85, 0.4);
     }
 
-    /* Toast 罰酒提示條 */
     .penalty-toast {
       position: fixed;
       top: 16px;
@@ -634,11 +583,8 @@
       white-space: nowrap;
     }
 
-    .penalty-toast.show {
-      transform: translateX(-50%) translateY(0);
-    }
+    .penalty-toast.show { transform: translateX(-50%) translateY(0); }
 
-    /* 結算彈窗 */
     .overlay {
       position: fixed;
       inset: 0;
@@ -695,7 +641,6 @@
   <div id="penalty-toast" class="penalty-toast">🍺 開局唔講行邊面！自罰 10%！</div>
 
   <div id="game-wrapper">
-    <!-- 頂部：左右兩位 NPC 醉酒度 & 中央狀態 -->
     <div class="top-bar">
       <div class="status-box">
         <div class="status-header">
@@ -723,11 +668,8 @@
       </div>
     </div>
 
-    <!-- 中央：三人對戰桌面 -->
     <div class="table-area">
-      <!-- 左右兩個 NPC -->
       <div class="npcs-grid">
-        <!-- 左邊：IU -->
         <div class="npc-card" id="card-iu">
           <div class="npc-top">
             <div class="npc-avatar avatar-iu" id="avatar-iu">💃</div>
@@ -744,7 +686,6 @@
           </div>
         </div>
 
-        <!-- 右邊：阿強 -->
         <div class="npc-card" id="card-keung">
           <div class="npc-top">
             <div class="npc-avatar avatar-keung" id="avatar-keung">🧔</div>
@@ -762,7 +703,6 @@
         </div>
       </div>
 
-      <!-- 中央叫數資訊板 + 2.5秒截開倒數 -->
       <div class="bid-board">
         <div class="bid-label" id="turn-indicator">全場共 15 粒骰｜輪到你開局</div>
         <div class="bid-main" id="current-bid-text">未有人叫數</div>
@@ -776,7 +716,6 @@
         </div>
       </div>
 
-      <!-- 底部玩家手牌與醉酒度 -->
       <div class="player-section">
         <div class="player-bar-row">
           <span>🍺 你：</span>
@@ -786,13 +725,11 @@
           <span id="player-drunk-text">0%</span>
         </div>
         <div class="dice-row" id="player-dice-row"></div>
-        <div class="player-hint" id="drunk-effect-hint">頭腦清醒：睇得清清楚楚</div>
+        <div class="player-hint" id="drunk-effect-hint">頭腦清醒：5 粒骰全部清晰</div>
       </div>
     </div>
 
-    <!-- 底部操作面板 -->
     <div class="controls-panel">
-      <!-- 開局方向掣（僅在玩家先手開局時顯示） -->
       <div id="direction-row" class="direction-row show">
         <button type="button" id="btn-dir-left" class="dir-btn" onclick="selectStartDirection('left')">
           ⬅️ 傳左邊（IU 先接）
@@ -802,7 +739,6 @@
         </button>
       </div>
 
-      <!-- 第一行：數量 / 點數 / 跟叫大一點 / 跟車加一 -->
       <div class="selectors-row">
         <div class="stepper">
           <button type="button" onclick="adjustQty(-1)">−</button>
@@ -816,17 +752,11 @@
           <button type="button" onclick="adjustFace(1)">+</button>
         </div>
 
-        <div class="quick-row-mobile">
-          <button type="button" id="btn-quick-up" class="btn-quick-up" onclick="quickRaiseOneStep()" disabled>
-            ⚡ 跟叫大一點
-          </button>
-          <button type="button" id="btn-follow-car" class="btn-follow-car" onclick="quickFollowCar()" disabled>
-            🚛 跟車加一
-          </button>
-        </div>
+        <button type="button" id="btn-follow-car" class="btn-follow-car" onclick="quickFollowCar()" disabled>
+          🚛 跟車加一
+        </button>
       </div>
 
-      <!-- 第二行：獨立【齋】與【飛】開關燈按鈕 -->
       <div class="mode-switch-row">
         <button type="button" id="btn-zhai" class="mode-btn zhai-lit" onclick="pressZhaiBtn()">
           齋（1點唔計）
@@ -836,7 +766,6 @@
         </button>
       </div>
 
-      <!-- 第三行：叫數 / 開骰 / 劈酒開 -->
       <div class="actions-row">
         <button type="button" id="btn-bid" class="action-btn btn-bid" onclick="playerMakeBid()">
           叫數！
@@ -851,7 +780,6 @@
     </div>
   </div>
 
-  <!-- 結算彈窗 -->
   <div id="result-overlay" class="overlay">
     <div class="modal-card">
       <h2 id="modal-title">開骰結果</h2>
@@ -861,23 +789,16 @@
   </div>
 
   <script>
-    // 座位順序：'player' (下), 'iu' (左), 'keung' (右)
-    // 傳左邊 (left): player -> iu -> keung -> player
-    // 傳右邊 (right): player -> keung -> iu -> player
-    const NAMES = {
-      player: "你",
-      iu: "IU",
-      keung: "阿強"
-    };
+    const NAMES = { player: "你", iu: "IU", keung: "阿強" };
 
     const state = {
       dice: { player: [], iu: [], keung: [] },
       drunk: { player: 0, iu: 0, keung: 0 },
-      starter: "player",       // 今局邊個先開局
-      direction: null,         // 'left' | 'right' | null
-      selectedStartDir: null,  // 玩家開局前有冇撳方向掣
-      activeTurn: "player",    // 目前輪到邊個行動
-      currentBid: null,        // { qty, face, isZhai, bidder }
+      starter: "player",
+      direction: null,
+      selectedStartDir: null,
+      activeTurn: "player",
+      currentBid: null,
       isGlobalZhai: false,
       selQty: 3,
       selFace: 2,
@@ -885,10 +806,11 @@
       wantBreakFei: false,
       roundOver: false,
       gameOver: false,
-      interceptActive: false,  // 是否正處於 NPC 叫完後 2.5 秒截開窗口
+      interceptActive: false,
       interceptTimer: null,
       interceptAnim: null,
-      hallucinationTimer: null
+      playerHasBidThisRound: false, // 該局玩家是否已叫過至少一次
+      blindedDiceIndices: []         // 該局被醉酒鎖定模糊嘅骰仔索引
     };
 
     function initGame() {
@@ -918,12 +840,15 @@
       state.wantBreakFei = false;
       state.roundOver = false;
       state.interceptActive = false;
+      state.playerHasBidThisRound = false;
+      state.blindedDiceIndices = [];
 
       renderNpcDice("iu", false);
       renderNpcDice("keung", false);
       renderPlayerDice(false);
       highlightActiveCard(starterSeat);
       updateBidBoard();
+      updateDrunkUI();
       updateControlsState();
 
       if (starterSeat !== "player") {
@@ -936,6 +861,30 @@
 
     function rollFiveDice() {
       return Array.from({ length: 5 }, () => Math.floor(Math.random() * 6) + 1);
+    }
+
+    // 計算玩家今局應該鎖定模糊幾多粒骰（叫過一次先觸發）
+    function getTargetBlindCount() {
+      if (!state.playerHasBidThisRound || state.roundOver) return 0;
+      if (state.drunk.player >= 75) return 2;
+      if (state.drunk.player >= 50) return 1;
+      return 0;
+    }
+
+    function lockPlayerBlindedDice() {
+      const targetCount = getTargetBlindCount();
+      if (targetCount <= 0) {
+        state.blindedDiceIndices = [];
+        return;
+      }
+
+      // 保留已鎖定嘅索引，不足先隨機補齊
+      const current = state.blindedDiceIndices.filter(i => i >= 0 && i < 5);
+      while (current.length < targetCount) {
+        const idx = Math.floor(Math.random() * 5);
+        if (!current.includes(idx)) current.push(idx);
+      }
+      state.blindedDiceIndices = current.slice(0, targetCount);
     }
 
     function getNextSeat(currentSeat) {
@@ -959,47 +908,18 @@
       const row = document.getElementById("player-dice-row");
       row.innerHTML = "";
 
-      row.classList.remove("player-dice-blur-1", "player-dice-blur-2");
-      if (!revealMode) {
-        if (state.drunk.player >= 80) row.classList.add("player-dice-blur-2");
-        else if (state.drunk.player >= 55) row.classList.add("player-dice-blur-1");
-      }
+      const blindSet = new Set(revealMode ? [] : state.blindedDiceIndices);
 
       state.dice.player.forEach((val, idx) => {
         const div = document.createElement("div");
-        div.className = "die" + (val === 1 ? " one-point" : "");
-        div.dataset.realVal = val;
+        const isBlinded = blindSet.has(idx);
+        div.className = "die" + (val === 1 ? " one-point" : "") + (isBlinded ? " drunk-blind" : "");
         div.textContent = `${val}`;
         if (revealMode && isMatchingDie(val, targetFace, effectiveZhai)) {
           div.classList.add("highlight");
         }
         row.appendChild(div);
       });
-
-      setupHallucinationEffect(revealMode);
-    }
-
-    function setupHallucinationEffect(revealMode) {
-      if (state.hallucinationTimer) {
-        clearInterval(state.hallucinationTimer);
-        state.hallucinationTimer = null;
-      }
-      if (revealMode || state.drunk.player < 80) return;
-
-      state.hallucinationTimer = setInterval(() => {
-        const diceEls = document.querySelectorAll("#player-dice-row .die");
-        diceEls.forEach(el => {
-          const real = Number(el.dataset.realVal);
-          if (Math.random() < 0.35) {
-            const fake = ((real + Math.floor(Math.random() * 5)) % 6) + 1;
-            el.textContent = fake;
-            el.classList.toggle("one-point", fake === 1);
-          } else {
-            el.textContent = real;
-            el.classList.toggle("one-point", real === 1);
-          }
-        });
-      }, 650);
     }
 
     function renderNpcDice(seat, reveal = false, targetFace = 0, effectiveZhai = false) {
@@ -1027,7 +947,6 @@
       return false;
     }
 
-    // 玩家開局選擇方向
     function selectStartDirection(dir) {
       if (state.currentBid !== null || state.activeTurn !== "player") return;
       state.selectedStartDir = dir;
@@ -1036,31 +955,13 @@
       updateControlsState();
     }
 
-    // 計算「跟叫大一點」最小合法數
     function getNextMinimalStep() {
       if (!state.currentBid) return { qty: 3, face: 2 };
       const prev = state.currentBid;
-      if (prev.face < 6) {
-        return { qty: prev.qty, face: prev.face + 1 };
-      } else {
-        return { qty: prev.qty + 1, face: 2 };
-      }
+      if (prev.face < 6) return { qty: prev.qty, face: prev.face + 1 };
+      return { qty: prev.qty + 1, face: 2 };
     }
 
-    // 一鍵：跟叫大一點
-    function quickRaiseOneStep() {
-      if (state.activeTurn !== "player" || state.roundOver || !state.currentBid) return;
-      const next = getNextMinimalStep();
-      if (next.qty > 15) return;
-
-      state.selQty = next.qty;
-      state.selFace = next.face;
-      state.wantZhai = state.isGlobalZhai;
-      state.wantBreakFei = false;
-      playerMakeBid();
-    }
-
-    // 一鍵：跟車加一（同點數，數量 +1）
     function quickFollowCar() {
       if (state.activeTurn !== "player" || state.roundOver || !state.currentBid) return;
       const nextQty = state.currentBid.qty + 1;
@@ -1092,9 +993,7 @@
       state.wantBreakFei = !state.wantBreakFei;
       if (state.wantBreakFei) {
         const minDouble = state.currentBid.qty * 2;
-        if (state.selQty < minDouble) {
-          state.selQty = Math.min(15, minDouble);
-        }
+        if (state.selQty < minDouble) state.selQty = Math.min(15, minDouble);
       }
       updateControlsState();
     }
@@ -1102,7 +1001,6 @@
     function adjustQty(delta) {
       if (state.activeTurn !== "player" || state.roundOver) return;
       state.selQty = Math.min(15, Math.max(2, state.selQty + delta));
-
       if (state.isGlobalZhai && state.currentBid && state.selQty < state.currentBid.qty * 2) {
         state.wantBreakFei = false;
       }
@@ -1123,14 +1021,10 @@
       if (!state.currentBid) return qty >= 2;
 
       const prev = state.currentBid;
-
       if (state.isGlobalZhai) {
-        if (state.wantBreakFei) {
-          return qty >= prev.qty * 2;
-        }
+        if (state.wantBreakFei) return qty >= prev.qty * 2;
         return qty > prev.qty || (qty === prev.qty && face > prev.face);
       }
-
       if (state.wantZhai) {
         return qty > prev.qty || (qty === prev.qty && face >= prev.face);
       }
@@ -1151,7 +1045,6 @@
 
       const isMyTurn = state.activeTurn === "player" && !state.roundOver;
 
-      // 方向選擇欄：只有玩家先手開局（未有人叫數）時顯示
       const dirRow = document.getElementById("direction-row");
       if (isMyTurn && state.currentBid === null) {
         dirRow.classList.add("show");
@@ -1161,7 +1054,6 @@
         dirRow.classList.remove("show");
       }
 
-      // 齋 / 飛 獨立按鈕
       const zhaiBtn = document.getElementById("btn-zhai");
       const feiBtn = document.getElementById("btn-fei");
 
@@ -1187,13 +1079,6 @@
           : "飛（數量已頂）";
       }
 
-      // 跟叫大一點 & 跟車加一
-      const nextStep = getNextMinimalStep();
-      const canQuickUp = isMyTurn && state.currentBid !== null && nextStep.qty <= 15;
-      const quickUpBtn = document.getElementById("btn-quick-up");
-      quickUpBtn.disabled = !canQuickUp;
-      quickUpBtn.textContent = canQuickUp ? `⚡ 跟叫 ${nextStep.qty}個${nextStep.face}` : "⚡ 跟叫大一點";
-
       const canFollowCar = isMyTurn && state.currentBid !== null && (state.currentBid.qty + 1) <= 15;
       const followCarBtn = document.getElementById("btn-follow-car");
       followCarBtn.disabled = !canFollowCar;
@@ -1201,19 +1086,13 @@
         ? `🚛 跟車 ${state.currentBid.qty + 1}個${state.currentBid.face}`
         : "🚛 跟車加一";
 
-      // 叫數按鈕
       const valid = isMyTurn && isValidBid(state.selQty, state.selFace);
       const bidBtn = document.getElementById("btn-bid");
       bidBtn.disabled = !valid;
-      if (state.wantBreakFei) {
-        bidBtn.textContent = `破齋叫 ${state.selQty}個${state.selFace} 飛！`;
-      } else if (!state.isGlobalZhai && state.wantZhai) {
-        bidBtn.textContent = `叫 ${state.selQty}個${state.selFace} 齋！`;
-      } else {
-        bidBtn.textContent = `叫 ${state.selQty}個${state.selFace}`;
-      }
+      if (state.wantBreakFei) bidBtn.textContent = `破齋叫 ${state.selQty}個${state.selFace} 飛！`;
+      else if (!state.isGlobalZhai && state.wantZhai) bidBtn.textContent = `叫 ${state.selQty}個${state.selFace} 齋！`;
+      else bidBtn.textContent = `叫 ${state.selQty}個${state.selFace}`;
 
-      // 開骰 / 劈酒開：輪到玩家時 OR 任何 NPC 啱啱叫完數嘅 2.5 秒反應期內都可撳！
       const canOpen = !state.roundOver && state.currentBid !== null && state.currentBid.bidder !== "player" && (isMyTurn || state.interceptActive);
       document.getElementById("btn-open").disabled = !canOpen;
       document.getElementById("btn-double").disabled = !canOpen;
@@ -1226,14 +1105,11 @@
       setTimeout(() => toast.classList.remove("show"), 2600);
     }
 
-    // 玩家確認叫數
     function playerMakeBid() {
       if (state.activeTurn !== "player" || !isValidBid(state.selQty, state.selFace)) return;
 
-      // 檢查開局有冇講行邊面
       if (state.currentBid === null) {
         if (!state.selectedStartDir) {
-          // 冇撳方向掣：自罰 10%，系統隨機指定一邊開始
           state.direction = Math.random() < 0.5 ? "left" : "right";
           state.drunk.player = Math.min(100, state.drunk.player + 10);
           updateDrunkUI();
@@ -1263,6 +1139,12 @@
       if (triggeredZhai) state.isGlobalZhai = true;
       if (brokeZhai) state.isGlobalZhai = false;
 
+      // 玩家叫完一次後，按醉酒度鎖定模糊骰數
+      state.playerHasBidThisRound = true;
+      lockPlayerBlindedDice();
+      renderPlayerDice(false);
+      updateDrunkUI();
+
       state.wantZhai = false;
       state.wantBreakFei = false;
 
@@ -1275,7 +1157,6 @@
       setTimeout(() => npcTurn(nextSeat), 950);
     }
 
-    // NPC 行動邏輯（IU 或 阿強）
     function npcTurn(seat) {
       if (state.roundOver || state.gameOver || state.activeTurn !== seat) return;
 
@@ -1284,13 +1165,10 @@
       const myDrunk = state.drunk[seat];
       const drunkFactor = myDrunk / 100;
 
-      // 情況 1：NPC 先手開局
       if (!prev) {
-        // 決定傳左定右（對 NPC 嚟講順/逆時針）
         state.direction = Math.random() < 0.5 ? "left" : "right";
         const nextSeat = getNextSeat(seat);
 
-        // 如果 NPC 醉到 70% 以上，有 35% 機率忘記講方向而自罰 10%
         if (myDrunk >= 70 && Math.random() < 0.35) {
           state.drunk[seat] = Math.min(100, state.drunk[seat] + 10);
           updateDrunkUI();
@@ -1314,24 +1192,18 @@
         state.currentBid = { qty: startQty, face: bestFace, isZhai: false, bidder: seat };
 
         const dirLabel = nextSeat === "player" ? "傳畀你" : `傳畀 ${NAMES[nextSeat]}`;
-        if (seat === "iu") {
-          setNpcSpeech("iu", `「我開局！${dirLabel}，叫 ${startQty} 個 ${bestFace}～」`);
-        } else {
-          setNpcSpeech("keung", `「我話事！${dirLabel}，${startQty} 個 ${bestFace} 起手！」`);
-        }
+        if (seat === "iu") setNpcSpeech("iu", `「我開局！${dirLabel}，叫 ${startQty} 個 ${bestFace}～」`);
+        else setNpcSpeech("keung", `「我話事！${dirLabel}，${startQty} 個 ${bestFace} 起手！」`);
 
         afterNpcBid(seat);
         return;
       }
 
-      // 情況 2：估算全場 15 粒骰實際數量
       const ownMatch = myDice.filter(d => isMatchingDie(d, prev.face, state.isGlobalZhai)).length;
-      // 剩餘 10 粒未知骰期望值
       const unknownExp = (state.isGlobalZhai || prev.face === 1) ? (10 / 6) : (10 / 3);
       const estimatedTotal = ownMatch + unknownExp;
       const bluffGap = prev.qty - estimatedTotal;
 
-      // IU 較感性易衝動開骰；阿強較老練但醉咗會亂劈
       let openChance = 0;
       if (bluffGap >= 2.6) openChance = 0.85;
       else if (bluffGap >= 1.6) openChance = seat === "iu" ? 0.58 : 0.42;
@@ -1343,22 +1215,12 @@
       if (Math.random() < openChance) {
         const isDouble = (bluffGap >= 2.7 && Math.random() < 0.45) || (myDrunk >= 65 && Math.random() < 0.4);
         const targetName = NAMES[prev.bidder];
-        if (seat === "iu") {
-          setNpcSpeech("iu", isDouble
-            ? `「${targetName}肯定吹水！我劈酒開你，飲兩杯啦！」`
-            : `「邊有咁多粒呀，我開 ${targetName}！」`
-          );
-        } else {
-          setNpcSpeech("keung", isDouble
-            ? `「當我流㗎？劈酒開 ${targetName}，飲兩大杯！」`
-            : `「唔信！開 ${targetName} 睇牌！」`
-          );
-        }
+        if (seat === "iu") setNpcSpeech("iu", isDouble ? `「${targetName}肯定吹水！劈酒開你！」` : `「我開 ${targetName}！」`);
+        else setNpcSpeech("keung", isDouble ? `「劈酒開 ${targetName}，飲兩大杯！」` : `「唔信！開 ${targetName}！」`);
         setTimeout(() => resolveRound(seat, isDouble), 850);
         return;
       }
 
-      // 情況 3：NPC 跟叫
       let nextQty = prev.qty;
       let nextFace = prev.face + 1;
       let nextZhai = state.isGlobalZhai;
@@ -1375,15 +1237,12 @@
       }
 
       const myOnes = myDice.filter(d => d === 1).length;
-
-      // 阿強特性：極鍾意主動叫【齋】陰人！
       const zhaiTriggerChance = seat === "keung" ? 0.62 : 0.25;
       if (!state.isGlobalZhai && myOnes === 0 && Math.random() < zhaiTriggerChance) {
         nextZhai = true;
         triggeredZhai = true;
       }
 
-      // 破齋變【飛】
       if (state.isGlobalZhai && myOnes >= 2 && prev.qty * 2 <= 10 && Math.random() < 0.5) {
         nextQty = prev.qty * 2;
         nextFace = 3;
@@ -1402,13 +1261,13 @@
       if (brokeZhai) state.isGlobalZhai = false;
 
       if (seat === "iu") {
-        if (brokeZhai) setNpcSpeech("iu", `「我叫 ${state.currentBid.qty} 個 ${nextFace} 【飛】！兩倍破齋，1點變返萬能！」`);
+        if (brokeZhai) setNpcSpeech("iu", `「我叫 ${state.currentBid.qty} 個 ${nextFace} 【飛】！兩倍破齋！」`);
         else if (triggeredZhai) setNpcSpeech("iu", `「${state.currentBid.qty} 個 ${nextFace} 【齋】！1點唔計呀～」`);
-        else if (myDrunk >= 65) setNpcSpeech("iu", `「唔……好暈呀，我叫 ${state.currentBid.qty} 個 ${nextFace}${nextZhai ? " 齋" : ""}……」`);
+        else if (myDrunk >= 65) setNpcSpeech("iu", `「唔……好暈呀，${state.currentBid.qty} 個 ${nextFace}${nextZhai ? " 齋" : ""}……」`);
         else setNpcSpeech("iu", `「我跟，${state.currentBid.qty} 個 ${nextFace}${nextZhai ? " 齋" : ""}！」`);
       } else {
         if (brokeZhai) setNpcSpeech("keung", `「哈哈！${state.currentBid.qty} 個 ${nextFace} 【飛】！破你齋！」`);
-        else if (triggeredZhai) setNpcSpeech("keung", `「玩陰啲！${state.currentBid.qty} 個 ${nextFace} 【齋】！冇萬能啦！」`);
+        else if (triggeredZhai) setNpcSpeech("keung", `「玩陰啲！${state.currentBid.qty} 個 ${nextFace} 【齋】！」`);
         else if (myDrunk >= 65) setNpcSpeech("keung", `「飲！再嚟 ${state.currentBid.qty} 個 ${nextFace}${nextZhai ? " 齋" : ""}！」`);
         else setNpcSpeech("keung", `「小意思，${state.currentBid.qty} 個 ${nextFace}${nextZhai ? " 齋" : ""}。」`);
       }
@@ -1416,7 +1275,6 @@
       afterNpcBid(seat, triggeredZhai, brokeZhai);
     }
 
-    // NPC 叫完數後：開啟 2.5 秒限時反應期畀玩家決定係咪隨時劈佢！
     function afterNpcBid(bidderSeat, triggeredZhai = false, brokeZhai = false) {
       const nextSeat = getNextSeat(bidderSeat);
       state.interceptActive = true;
@@ -1425,247 +1283,4 @@
       updateBidBoard(triggeredZhai, brokeZhai);
       updateControlsState();
 
-      const wrap = document.getElementById("intercept-bar-wrap");
-      const fill = document.getElementById("intercept-fill");
-      const text = document.getElementById("intercept-text");
-
-      wrap.classList.add("active");
-      fill.style.width = "100%";
-      text.textContent = `⚡ ${NAMES[bidderSeat]} 啱啱叫完！2.5秒內可隨時撳【開骰 / 劈酒開】！`;
-
-      const duration = 2500;
-      const startTime = Date.now();
-
-      state.interceptAnim = setInterval(() => {
-        const elapsed = Date.now() - startTime;
-        const pct = Math.max(0, 100 - (elapsed / duration) * 100);
-        fill.style.width = `${pct}%`;
-      }, 50);
-
-      state.interceptTimer = setTimeout(() => {
-        clearInterceptTimers();
-        state.interceptActive = false;
-        state.activeTurn = nextSeat;
-        highlightActiveCard(nextSeat);
-
-        if (nextSeat === "player") {
-          syncSelectorsToValidMinimum();
-          updateBidBoard();
-          updateControlsState();
-        } else {
-          updateBidBoard();
-          updateControlsState();
-          npcTurn(nextSeat);
-        }
-      }, duration);
-    }
-
-    function clearInterceptTimers() {
-      if (state.interceptTimer) {
-        clearTimeout(state.interceptTimer);
-        state.interceptTimer = null;
-      }
-      if (state.interceptAnim) {
-        clearInterval(state.interceptAnim);
-        state.interceptAnim = null;
-      }
-      document.getElementById("intercept-bar-wrap").classList.remove("active");
-    }
-
-    function countDiceFaces(diceArr, isZhai) {
-      const counts = [0, 0, 0, 0, 0, 0, 0];
-      for (let f = 1; f <= 6; f++) {
-        counts[f] = diceArr.filter(d => isMatchingDie(d, f, isZhai)).length;
-      }
-      return counts;
-    }
-
-    function updateBidBoard(triggeredZhai = false, brokeZhai = false) {
-      const badge = document.getElementById("mode-badge");
-      if (state.isGlobalZhai) {
-        badge.textContent = "齋局（1點唔計）";
-        badge.className = "mode-badge is-zhai";
-      } else {
-        badge.textContent = "1點萬能";
-        badge.className = "mode-badge";
-      }
-
-      const dirBadge = document.getElementById("dir-badge");
-      if (!state.direction) dirBadge.textContent = "方向：開局未定";
-      else if (state.direction === "left") dirBadge.textContent = "方向：⬅️ 順時針 (經IU)";
-      else dirBadge.textContent = "方向：➡️ 逆時針 (經阿強)";
-
-      const turnText = document.getElementById("turn-indicator");
-      const mainText = document.getElementById("current-bid-text");
-      const subText = document.getElementById("rule-hint-text");
-
-      if (!state.currentBid) {
-        turnText.textContent = state.activeTurn === "player"
-          ? "全場共 15 粒骰｜輪到你開局叫數"
-          : `全場共 15 粒骰｜${NAMES[state.activeTurn]} 開局中...`;
-        mainText.textContent = "未有人叫數";
-        subText.textContent = state.activeTurn === "player"
-          ? "記得先揀【傳左 IU】定【傳右阿強】，冇揀自罰 10%！"
-          : "1點可當任何點數";
-        return;
-      }
-
-      const who = NAMES[state.currentBid.bidder];
-      let tag = "";
-      if (state.currentBid.isZhai) tag = " 【齋】";
-      else if (brokeZhai) tag = " 【飛】";
-
-      if (state.interceptActive) {
-        turnText.textContent = `下家準備輪到：${NAMES[getNextSeat(state.currentBid.bidder)]}`;
-      } else if (state.activeTurn === "player") {
-        turnText.textContent = "輪到你：跟叫 或者 開骰！";
-      } else {
-        turnText.textContent = `${NAMES[state.activeTurn]} 思考緊...`;
-      }
-
-      mainText.textContent = `${who} 叫：${state.currentBid.qty} 個 ${state.currentBid.face}${tag}`;
-
-      if (brokeZhai) {
-        subText.textContent = "🔥 成功兩倍破齋！1點已變返萬能！";
-      } else if (triggeredZhai) {
-        subText.textContent = `🔒 已轉為【齋】！叫 ${state.currentBid.qty * 2} 個或以上可破齋變飛`;
-      } else if (state.isGlobalZhai) {
-        subText.textContent = `【齋】局進行中（1點唔計）｜叫 ${state.currentBid.qty * 2} 個以上可破齋`;
-      } else {
-        subText.textContent = state.currentBid.face === 1
-          ? "直接叫 1 點，只計 1 點本身"
-          : "1點可當任何點數";
-      }
-    }
-
-    // 開骰結算（無論係下家開定玩家中途截開，都係「開骰者 vs 叫數者」對決）
-    function resolveRound(opener, isDouble) {
-      if (state.roundOver || !state.currentBid) return;
-      clearInterceptTimers();
-      state.roundOver = true;
-      state.interceptActive = false;
-      highlightActiveCard(null);
-      updateControlsState();
-
-      const bid = state.currentBid;
-      const effectiveZhai = bid.isZhai;
-
-      // 三家一齊攤牌
-      renderPlayerDice(true, bid.face, effectiveZhai);
-      renderNpcDice("iu", true, bid.face, effectiveZhai);
-      renderNpcDice("keung", true, bid.face, effectiveZhai);
-
-      const allDice = [...state.dice.player, ...state.dice.iu, ...state.dice.keung];
-      const actualCount = allDice.filter(d => isMatchingDie(d, bid.face, effectiveZhai)).length;
-
-      // 叫數夠數 => 開錯嗰個飲；叫數唔夠 => 叫數嗰個飲
-      const bidSuccess = actualCount >= bid.qty;
-      const loser = bidSuccess ? opener : bid.bidder;
-
-      // 阿強酒膽大，每次罰飲少受 5% 醉酒度
-      let basePenalty = isDouble ? 50 : 25;
-      if (loser === "keung") basePenalty = isDouble ? 40 : 20;
-
-      state.drunk[loser] = Math.min(100, state.drunk[loser] + basePenalty);
-      updateDrunkUI();
-
-      // 下局由輸嗰個先開局
-      state.starter = loser;
-
-      const modeDesc = effectiveZhai ? "齋（唔計1點）" : (bid.face === 1 ? "直接叫1點" : "1點萬能");
-      const openerName = NAMES[opener];
-      const bidderName = NAMES[bid.bidder];
-      const loserName = NAMES[loser];
-      const cupsText = isDouble ? `2 大杯烈酒 (+${basePenalty}%)` : `1 杯酒 (+${basePenalty}%)`;
-
-      let title = loser === "player" ? "🍻 你輸咗！罰飲！" : `🎉 ${loserName} 輸咗罰飲！`;
-      let desc = `${openerName}選擇【${isDouble ? "劈酒開骰" : "開骰"}】抓 ${bidderName}！<br>` +
-        `${bidderName}叫：<b>${bid.qty} 個 ${bid.face}</b>（${modeDesc}）<br>` +
-        `全場 15 粒骰實際共有：<b>${actualCount} 個</b><br><br>` +
-        `判定：${bidSuccess ? `${bidderName}叫中！${openerName}開錯骰` : `${bidderName}吹大咗！${openerName}抓到正`}<br>` +
-        `結果：<b>${loserName}</b> 罰飲 <b>${cupsText}</b>！`;
-
-      if (state.drunk.player >= 100) {
-        state.gameOver = true;
-        title = "🤮 你飲爆嘔吐啦！";
-        desc += "<br><br>你衝去廁所抱住馬桶，今晚同 IU 約會嘅機會泡湯……";
-      } else if (state.drunk.iu >= 100) {
-        state.gameOver = true;
-        title = "💖 IU 飲醉啦！約會達成！";
-        desc += "<br><br>IU 臉紅紅挨埋你膊頭：「好暈呀……你送我返屋企好唔好？」（解鎖約會劇情！）";
-      } else if (state.drunk.keung >= 100) {
-        state.gameOver = true;
-        title = "🏆 連酒膽王阿強都飲爆埋！";
-        desc += "<br><br>阿強趴低喺枱面不省人事，全場剩低你同 IU 獨處！";
-      }
-
-      setTimeout(() => {
-        document.getElementById("modal-title").innerHTML = title;
-        document.getElementById("modal-desc").innerHTML = desc;
-        document.getElementById("modal-btn").textContent = state.gameOver ? "再玩一晚" : `下一局（由 ${NAMES[state.starter]} 開局）`;
-        document.getElementById("result-overlay").classList.add("show");
-      }, 1050);
-    }
-
-    function triggerSelfDrinkOut(seat, reasonText) {
-      clearInterceptTimers();
-      state.roundOver = true;
-      state.gameOver = true;
-      document.getElementById("modal-title").innerHTML = seat === "player" ? "🤮 自罰飲爆嘔吐！" : `🍻 ${NAMES[seat]} 自罰飲爆！`;
-      document.getElementById("modal-desc").innerHTML = reasonText;
-      document.getElementById("modal-btn").textContent = "再玩一晚";
-      document.getElementById("result-overlay").classList.add("show");
-    }
-
-    function handleModalNext() {
-      document.getElementById("result-overlay").classList.remove("show");
-      if (state.gameOver) {
-        initGame();
-      } else {
-        startNewRound(state.starter);
-      }
-    }
-
-    function updateDrunkUI() {
-      document.getElementById("player-drunk-text").textContent = `${state.drunk.player}%`;
-      document.getElementById("player-drunk-bar").style.width = `${state.drunk.player}%`;
-
-      document.getElementById("iu-drunk-text").textContent = `${state.drunk.iu}%`;
-      document.getElementById("iu-drunk-bar").style.width = `${state.drunk.iu}%`;
-
-      document.getElementById("keung-drunk-text").textContent = `${state.drunk.keung}%`;
-      document.getElementById("keung-drunk-bar").style.width = `${state.drunk.keung}%`;
-
-      const wrapper = document.getElementById("game-wrapper");
-      const hint = document.getElementById("drunk-effect-hint");
-      wrapper.classList.remove("drunk-tier-1", "drunk-tier-2", "drunk-tier-3");
-
-      if (state.drunk.player >= 80) {
-        wrapper.classList.add("drunk-tier-3");
-        hint.textContent = "⚠️ 嚴重醉酒：視線重影＋骰點出現幻覺跳動！";
-        hint.style.color = "#ff3b30";
-      } else if (state.drunk.player >= 55) {
-        wrapper.classList.add("drunk-tier-2");
-        hint.textContent = "🥴 中度醉酒：畫面搖晃，骰點開始變模糊";
-        hint.style.color = "#ffcc33";
-      } else if (state.drunk.player >= 25) {
-        wrapper.classList.add("drunk-tier-1");
-        hint.textContent = "🍺 微醺狀態：個頭有少少輕飄飄";
-        hint.style.color = "#00f0ff";
-      } else {
-        hint.textContent = "頭腦清醒：睇得清清楚楚";
-        hint.style.color = "#b39ec7";
-      }
-
-      document.getElementById("avatar-iu").textContent = state.drunk.iu >= 75 ? "😵‍💫" : (state.drunk.iu >= 40 ? "🥴" : "💃");
-      document.getElementById("avatar-keung").textContent = state.drunk.keung >= 75 ? "🤢" : (state.drunk.keung >= 40 ? "🥴" : "🧔");
-    }
-
-    function setNpcSpeech(seat, text) {
-      document.getElementById(`speech-${seat}`).textContent = text;
-    }
-
-    initGame();
-  </script>
-</body>
-</html>
+      
