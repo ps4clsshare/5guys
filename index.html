@@ -2678,4 +2678,192 @@
           {
             label: "請 IU 試一口",
             cls: "modal-btn",
-            onClick: ()
+            onClick: () => {
+              state.iuAffection += 12;
+              state.drunk.iu = Math.min(90, state.drunk.iu + 12);
+              updateDrunkUI();
+              setNpcSpeech("iu", "「酸酸甜甜幾得意喎，算你有心～」");
+              openEventModal("💃 IU 試飲", "IU 細細啖飲完，好感 +12。", [
+                { label: "繼續", cls: "modal-btn", onClick: () => { closeEventModal(); if (!checkAffectionClearIfReady()) startNewRound(state.starter); } }
+              ]);
+            }
+          }
+        ]
+      );
+    }
+
+    function triggerDjDropEvent() {
+      state.djDropUsedCount += 1;
+      state.eventPromptActive = true;
+      openEventModal(
+        "🎧 DJ 轉燈 Drop！全場乾杯？",
+        "全場燈光熄晒再閃起，阿強大嗌：「跟住 Beat 嚟一啖！」",
+        [
+          {
+            label: "舉杯跟 Beat",
+            cls: "modal-btn",
+            onClick: () => {
+              state.drunk.player = Math.min(92, state.drunk.player + 8);
+              state.drunk.keung = Math.min(95, state.drunk.keung + 12);
+              state.pendingNudgeQty = true;
+              updateDrunkUI();
+              showPenaltyToast("🎧 Beat Drop！下一局起跳壓力升");
+              openEventModal("🔊 氣氛爆燈", "阿強飲多咗一啖（+12%），但下一局起跳更有壓迫感。", [
+                { label: "繼續", cls: "modal-btn", onClick: () => { closeEventModal(); startNewRound(state.starter); } }
+              ]);
+            }
+          },
+          {
+            label: "借位拍手扮飲",
+            cls: "modal-btn secondary",
+            onClick: () => {
+              state.iuAffection = Math.max(0, state.iuAffection - 6);
+              updateDrunkUI();
+              setNpcSpeech("keung", "「喂，做乜淨係拍手唔飲呀！」");
+              openEventModal("🧔 阿強篤爆", "你扮飲冇事，但阿強串你唔夠爽。", [
+                { label: "繼續", cls: "modal-btn", onClick: () => { closeEventModal(); startNewRound(state.starter); } }
+              ]);
+            }
+          }
+        ]
+      );
+    }
+
+    function applyBeerGirlPour(affBonus) {
+      state.drunk.player = Math.min(90, state.drunk.player + 5);
+      state.drunk.iu = Math.min(90, state.drunk.iu + 5);
+      state.drunk.keung = Math.min(90, state.drunk.keung + 5);
+      state.iuAffection += affBonus;
+      updateDrunkUI();
+      showPenaltyToast("🍻 啤酒妹斟酒！");
+    }
+
+    function updateDrunkUI() {
+      document.getElementById("player-drunk-text").textContent = `${state.drunk.player}%`;
+      document.getElementById("player-drunk-bar").style.width = `${state.drunk.player}%`;
+      document.getElementById("iu-drunk-text").textContent = `${state.drunk.iu}%`;
+      document.getElementById("iu-drunk-bar").style.width = `${state.drunk.iu}%`;
+      document.getElementById("keung-drunk-text").textContent = `${state.drunk.keung}%`;
+      document.getElementById("keung-drunk-bar").style.width = `${state.drunk.keung}%`;
+
+      const affEl = document.getElementById("aff-badge");
+      affEl.textContent = `IU 好感：${state.iuAffection}`;
+      affEl.classList.toggle("milestone", state.iuAffection >= 70);
+
+      const hint = document.getElementById("drunk-effect-hint");
+      const limitSec = getPlayerTurnLimitSeconds();
+      const timeLabel = limitSec > 0 ? `限時 ${limitSec}s` : "無限時";
+
+      if (state.roundBlurAllPlayerDice && !state.roundOver) {
+        hint.textContent = `😉 遞眼色覆蓋中：5 粒骰全模糊＋起跳略升｜${timeLabel}`;
+        hint.style.color = "#ff9ec7";
+      } else if (state.playerHasBidThisRound && (state.blindedDiceIndices.length > 0 || Object.keys(state.engDiceMap).length > 0)) {
+        const parts = [];
+        if (state.blindedDiceIndices.length > 0) parts.push(`模糊 ${state.blindedDiceIndices.length} 粒`);
+        if (Object.keys(state.engDiceMap).length > 0) parts.push(`數字變異 ${Object.keys(state.engDiceMap).length} 粒`);
+        if (state.drunk.player >= 60) parts.push("偶爾換位");
+        hint.textContent = `😵‍💫 變異生效：${parts.join("＋")}｜${timeLabel}`;
+        hint.style.color = "#ff6b8b";
+      } else if (state.drunk.player >= 75) {
+        hint.textContent = `⚠️ 醉度 75%+：叫一次會模糊 2 粒＋數字變異＋換位｜${timeLabel}`;
+        hint.style.color = "#ff3b30";
+      } else if (state.drunk.player >= 50) {
+        hint.textContent = `🥴 醉度 50%+：叫一次會模糊 1 粒＋數字變異${state.drunk.player >= 60 ? "＋換位" : ""}｜${timeLabel}`;
+        hint.style.color = "#ffcc33";
+      } else if (state.drunk.player >= 10) {
+        hint.textContent = `🍺 微醺狀態：5 粒骰清晰｜${timeLabel}`;
+        hint.style.color = "#00f0ff";
+      } else {
+        hint.textContent = "頭腦清醒：5 粒骰全部清晰，無限時";
+        hint.style.color = "#b39ec7";
+      }
+
+      document.getElementById("avatar-iu").textContent = state.drunk.iu >= 75 ? "😵‍💫" : (state.drunk.iu >= 40 ? "🥴" : "💃");
+      document.getElementById("avatar-keung").textContent = state.drunk.keung >= 75 ? "🤢" : (state.drunk.keung >= 40 ? "🥴" : "🧔");
+      updateLobbyHUD();
+    }
+
+    function setNpcSpeech(seat, text) {
+      document.getElementById(`speech-${seat}`).textContent = text;
+    }
+
+
+    function closeAllOverlays() {
+      ["cover-overlay", "event-overlay", "result-overlay"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("show");
+      });
+      state.coverPromptActive = false;
+      state.eventPromptActive = false;
+      state.resultModalReady = false;
+    }
+
+    function updateLobbyHUD() {
+      const statsEl = document.getElementById("lobby-stats-text");
+      if (statsEl) {
+        statsEl.textContent = `醉度: ${state.drunk.player}% | IU好感: ${state.iuAffection} | 局數: ${state.roundsCompleted}`;
+      }
+      const djEl = document.getElementById("lobby-dj-status");
+      if (djEl) {
+        const nextDrop = state.roundsCompleted === 0 ? 3 : (Math.floor(state.roundsCompleted / 3) + 1) * 3;
+        djEl.textContent = `已觸發：${state.djDropUsedCount}/2 次｜下一個 3 倍數回合：第 ${nextDrop} 局`;
+      }
+      const barEl = document.getElementById("lobby-bar-status");
+      if (barEl) {
+        const reserved = state.nextGameBeerGirlAffection || 0;
+        barEl.textContent = `下隻 Game 預留好感：${reserved}｜斟酒已用：${state.beerGirlCount}/2`;
+      }
+      const habitEl = document.getElementById("table-habit-indicator");
+      if (habitEl) {
+        const on = state.playerHabits && state.playerHabits.habitTuningEnabled;
+        habitEl.textContent = `習慣微調：${on ? "開啟（±0.10）" : "關閉"}`;
+      }
+    }
+
+    function switchView(viewName) {
+      state.currentView = viewName;
+      document.getElementById("view-title").classList.toggle("active", viewName === "title");
+      document.getElementById("view-bar-lobby").classList.toggle("active", viewName === "bar_lobby");
+      document.getElementById("view-dice-table").classList.toggle("active", viewName === "dice_table");
+      if (viewName === "bar_lobby") {
+        updateLobbyHUD();
+      }
+    }
+
+    function interactLobbyZone(zone) {
+      const bubble = document.getElementById("lobby-bubble");
+      if (zone === "dj") {
+        bubble.textContent = `🎧 DJ 眨一眨燈：「第 ${state.roundsCompleted} 局啦！返枱 1 夠鐘就 Drop。」`;
+      } else {
+        const reserved = state.nextGameBeerGirlAffection || 0;
+        bubble.textContent = `🍸 吧枱伏筆：啤酒妹已記低你（下隻 Game 預留 +${reserved} 好感）。`;
+      }
+    }
+
+    function enterDiceTable() {
+      closeAllOverlays();
+      switchView("dice_table");
+      updateLobbyHUD();
+      if (state.roundOver || state.gameOver || state.dice.player.length === 0) {
+        initGame(state.clearedStage);
+      } else if (state.activeTurn === "player" && !state.roundOver) {
+        startPlayerTurnTimer();
+        updateControlsState();
+      }
+    }
+
+    function returnToBarLobby() {
+      clearAllTimers();
+      closeAllOverlays();
+      state.interceptActive = false;
+      state.roundOver = true;
+      updateControlsState();
+      switchView("bar_lobby");
+    }
+
+    updateLobbyHUD();
+    switchView('title');
+        initGame(false);
+  </script>
+</body>
+</html>
