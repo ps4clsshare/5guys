@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>夜蒲大話骰 3人局 變異關主版 - Prototype v0.9.1</title>
+  <title>夜蒲大話骰 3人局 變異關主版 - Prototype v0.9.3</title>
   <style>
     :root {
       --bg-dark: #120b18;
@@ -315,6 +315,28 @@
     .bid-label { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 2px; }
     .bid-main { font-size: 1.32rem; font-weight: 900; color: var(--gold); letter-spacing: 0.5px; }
     .bid-sub { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+    .history-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+      margin-top: 6px;
+      min-height: 20px;
+    }
+    .history-chip {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #e9d5ff;
+      white-space: nowrap;
+    }
+    .history-chip.player { border-color: rgba(0, 240, 255, 0.5); color: #a5f3fc; }
+    .history-chip.iu { border-color: rgba(255, 77, 148, 0.55); color: #fbcfe8; }
+    .history-chip.keung { border-color: rgba(255, 204, 51, 0.55); color: #fde68a; }
+    .history-chip.muted { opacity: 0.45; font-style: italic; }
 
     .reveal-banner-btn {
       margin-top: 6px;
@@ -547,6 +569,7 @@
         <div class="bid-label" id="turn-indicator">全場共 15 粒骰｜輪到你開局</div>
         <div class="bid-main" id="current-bid-text">未有人叫數</div>
         <div class="bid-sub" id="rule-hint-text">開局先揀【傳左 IU】定【傳右阿強】，冇揀自罰 10%！</div>
+        <div id="history-strip" class="history-strip"></div>
         <button type="button" id="btn-reopen-result" class="reveal-banner-btn" onclick="openResultModalNow()">
           📋 睇返結算視窗
         </button>
@@ -698,7 +721,14 @@
       turnTimerId: null,
       turnDeadline: 0,
       turnDurationMs: 0,
-      lastSwappedIndices: []
+      lastSwappedIndices: [],
+      bidHistory: [],
+      playerHabits: {
+        recentZhaiOrFei: 0,
+        recentFollowCar: 0,
+        caughtBluffCount: 0,
+        habitTuningEnabled: true
+      }
     };
 
     function getMaxTotalDice() {
@@ -726,6 +756,12 @@
         state.eventCooldownRounds = 0;
         state.roundEventTriggered = false;
         state.pendingNextGameRoute = null;
+        state.playerHabits = {
+          recentZhaiOrFei: 0,
+          recentFollowCar: 0,
+          caughtBluffCount: 0,
+          habitTuningEnabled: true
+        };
       } else {
         state.drunk.iu = Math.min(80, state.drunk.iu);
         state.drunk.keung = 0;
@@ -798,6 +834,7 @@
       state.displayOrder = [0, 1, 2, 3, 4];
       state.engDiceMap = {};
       state.lastSwappedIndices = [];
+      state.bidHistory = [];
 
       syncDuelVisuals();
       renderNpcDice("iu", false);
@@ -805,6 +842,7 @@
       renderPlayerDice(false);
       highlightActiveCard(starterSeat);
       updateBidBoard();
+      renderBidHistoryStrip();
       updateDrunkUI();
       updateControlsState();
 
@@ -1232,7 +1270,11 @@
       const triggeredZhai = !state.isGlobalZhai && state.wantZhai;
       const finalIsZhai = state.isGlobalZhai ? !brokeZhai : state.wantZhai;
 
+      const prevBidSnapshot = state.currentBid ? { ...state.currentBid } : null;
       state.currentBid = { qty: state.selQty, face: state.selFace, isZhai: finalIsZhai, bidder: "player" };
+      updatePlayerHabitsOnBid(prevBidSnapshot, state.currentBid, triggeredZhai, brokeZhai);
+      const actionType = brokeZhai ? "fei" : (prevBidSnapshot && state.currentBid.qty === prevBidSnapshot.qty + 1 && state.currentBid.face === prevBidSnapshot.face ? "follow" : "bid");
+      recordBidHistory("player", state.currentBid.qty, state.currentBid.face, finalIsZhai, actionType);
       if (triggeredZhai) state.isGlobalZhai = true;
       if (brokeZhai) state.isGlobalZhai = false;
 
@@ -1607,6 +1649,7 @@
           }
           const startQty = Math.max(2, Math.min(maxDice - 2, maxCount + 1));
           state.currentBid = { qty: startQty, face: bestFace, isZhai: false, bidder: "keung" };
+          recordBidHistory("keung", startQty, bestFace, false, "bid");
           setNpcSpeech("keung", `「隻揪起手！${startQty} 個 ${bestFace}，夠膽就開我！」`);
           afterNpcBid("keung");
           return;
@@ -1652,6 +1695,7 @@
           return;
         }
         state.currentBid = { qty: nextQty, face: nextFace, isZhai: state.isGlobalZhai, bidder: "keung" };
+        recordBidHistory("keung", nextQty, nextFace, state.isGlobalZhai, "bid");
         setNpcSpeech("keung", `「睇實你張底牌！${nextQty} 個 ${nextFace}，夠膽就開！」`);
         afterNpcBid("keung");
         return;
@@ -1672,6 +1716,7 @@
         }
         const startQty = Math.max(3, maxCount + 1);
         state.currentBid = { qty: startQty, face: bestFace, isZhai: false, bidder: seat };
+        recordBidHistory(seat, startQty, bestFace, false, "bid");
         const dirLabel = nextSeat === "player" ? "傳畀你" : `傳畀 ${NAMES[nextSeat]}`;
         setNpcSpeech(seat, seat === "iu" ? `「我開局！${dirLabel}，叫 ${startQty} 個 ${bestFace}～」` : `「我話事！${dirLabel}，${startQty} 個 ${bestFace} 起手！」`);
         afterNpcBid(seat);
@@ -1715,6 +1760,18 @@
         else if (bluffGap >= 0.8) openChance = 0.25;
         else openChance = 0.08 + drunkFactor * 0.2;
       }
+      // 輕量習慣微調（封頂 ±0.10，唔做神算）
+      if (state.playerHabits.habitTuningEnabled) {
+        if (seat === "iu") {
+          const zhaiDelta = state.playerHabits.recentZhaiOrFei >= 2 ? 0.08 : (state.playerHabits.recentZhaiOrFei === 1 ? 0.04 : -0.03);
+          const followDelta = state.playerHabits.recentFollowCar >= 2 ? -0.05 : 0.02;
+          openChance = Math.max(0.05, Math.min(0.92, openChance + zhaiDelta + followDelta));
+        } else if (seat === "keung" && myDrunk < 60) {
+          const caughtDelta = state.playerHabits.caughtBluffCount > 0 ? 0.08 : 0;
+          const followDelta = state.playerHabits.recentFollowCar >= 2 ? 0.02 : 0;
+          openChance = Math.max(0.05, Math.min(0.90, openChance + caughtDelta + followDelta));
+        }
+      }
       if (prev.qty >= 12) openChance = Math.max(openChance, 0.85);
 
       const isMutualNpcOpen = prev.bidder !== "player";
@@ -1744,7 +1801,7 @@
         if (nextQty === prev.qty && bestFace > prev.face) nextFace = bestFace;
         if (prev.qty < 11 && Math.random() < 0.25) nextQty = Math.min(14, nextQty + 1);
       }
-      else if (seat === "iu" && drunkFactor > 0.5 && Math.random() < 0.35) nextQty = Math.min(15, nextQty + 1);
+      else if (seat === "iu" && ((drunkFactor > 0.5 && Math.random() < 0.35) || (state.playerHabits.habitTuningEnabled && state.playerHabits.recentFollowCar >= 2 && Math.random() < 0.25))) nextQty = Math.min(15, nextQty + 1);
 
       const myOnes = myDice.filter(d => d === 1).length;
       if (!state.isGlobalZhai && myOnes === 0 && Math.random() < (seat === "keung" ? 0.62 : 0.25)) {
@@ -1765,6 +1822,7 @@
       }
 
       state.currentBid = { qty: Math.min(15, nextQty), face: nextFace, isZhai: nextZhai, bidder: seat };
+      recordBidHistory(seat, state.currentBid.qty, nextFace, nextZhai, brokeZhai ? "fei" : "bid");
       if (nextZhai) state.isGlobalZhai = true;
       if (brokeZhai) state.isGlobalZhai = false;
 
@@ -1827,6 +1885,53 @@
       const counts = [0, 0, 0, 0, 0, 0, 0];
       for (let f = 1; f <= 6; f++) counts[f] = diceArr.filter(d => isMatchingDie(d, f, isZhai)).length;
       return counts;
+    }
+
+    function recordBidHistory(bidder, qty, face, isZhai, actionType) {
+      state.bidHistory.push({ bidder, qty, face, isZhai, actionType });
+      if (state.bidHistory.length > 10) state.bidHistory.shift();
+      renderBidHistoryStrip();
+    }
+
+    function renderBidHistoryStrip() {
+      const strip = document.getElementById("history-strip");
+      if (!strip) return;
+      strip.innerHTML = "";
+      if (state.bidHistory.length === 0) return;
+
+      const slice = state.bidHistory.slice(-5);
+      const hideOldestForDrunk = state.drunk.player >= 70 && slice.length >= 4;
+
+      slice.forEach((item, idx) => {
+        const chip = document.createElement("span");
+        const whoShort = item.bidder === "player" ? "你" : (item.bidder === "iu" ? "IU" : "強");
+        if (hideOldestForDrunk && idx === 0) {
+          chip.className = "history-chip muted";
+          chip.textContent = `${whoShort}:模糊`;
+        } else {
+          const tag = item.actionType === "fei" ? "飛" : (item.isZhai ? "齋" : "");
+          const car = item.actionType === "follow" ? "🚛" : "";
+          chip.className = `history-chip ${item.bidder}`;
+          chip.textContent = `${car}${whoShort}:${item.qty}·${item.face}${tag}`;
+        }
+        strip.appendChild(chip);
+      });
+    }
+
+    function updatePlayerHabitsOnBid(prevBid, nextBid, triggeredZhai, brokeZhai) {
+      const h = state.playerHabits;
+      if (triggeredZhai || brokeZhai) {
+        h.recentZhaiOrFei = Math.min(3, h.recentZhaiOrFei + 1);
+      } else {
+        h.recentZhaiOrFei = Math.max(0, h.recentZhaiOrFei - 1);
+      }
+
+      const isFollow = prevBid && nextBid.qty === prevBid.qty + 1 && nextBid.face === prevBid.face;
+      if (isFollow) {
+        h.recentFollowCar = Math.min(3, h.recentFollowCar + 1);
+      } else {
+        h.recentFollowCar = Math.max(0, h.recentFollowCar - 1);
+      }
     }
 
     function updateBidBoard(triggeredZhai = false, brokeZhai = false) {
@@ -1913,6 +2018,9 @@
       const actualCount = allDice.filter(d => isMatchingDie(d, bid.face, effectiveZhai)).length;
       const bidSuccess = actualCount >= bid.qty;
       const loser = bidSuccess ? opener : bid.bidder;
+      if (opener === "keung" && loser === "player") {
+        state.playerHabits.caughtBluffCount = Math.min(3, state.playerHabits.caughtBluffCount + 1);
+      }
 
       let basePenalty = isDouble ? 50 : 25;
       if (loser === "keung") basePenalty = isDouble ? 30 : 15;
