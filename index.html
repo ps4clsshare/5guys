@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>夜蒲大話骰 3人局 變異關主版 - Prototype v0.9.0</title>
+  <title>夜蒲大話骰 3人局 變異關主版 - Prototype v0.9.1</title>
   <style>
     :root {
       --bg-dark: #120b18;
@@ -659,6 +659,10 @@
       duelUsed: false,
       duelActive: false,
       duelPendingStart: false,
+      mysteryShotUsedCount: 0,
+      djDropUsedCount: 0,
+      eventCooldownRounds: 0,
+      roundEventTriggered: false,
       pendingHoldHandCheck: false,
       roundBlurAllPlayerDice: false,
       pendingNudgeQty: false,
@@ -717,6 +721,10 @@
         state.winkEventUsed = false;
         state.holdHandEventUsed = false;
         state.duelUsed = false;
+        state.mysteryShotUsedCount = 0;
+        state.djDropUsedCount = 0;
+        state.eventCooldownRounds = 0;
+        state.roundEventTriggered = false;
         state.pendingNextGameRoute = null;
       } else {
         state.drunk.iu = Math.min(80, state.drunk.iu);
@@ -778,6 +786,7 @@
       state.wantZhai = false;
       state.wantBreakFei = false;
       state.roundOver = false;
+      state.roundEventTriggered = false;
       state.npcMutualOpenUsedThisRound = false;
       state.coverPromptActive = false;
       state.eventPromptActive = false;
@@ -1926,6 +1935,7 @@
 
       state.starter = loser;
       state.roundsCompleted += 1;
+      if (state.eventCooldownRounds > 0) state.eventCooldownRounds -= 1;
       state.duelActive = false;
 
       document.getElementById("turn-indicator").textContent = `亮牌核對：${wasDuel ? "1v1 隻揪" : "全場"}共有 ${actualCount} 個 ${bid.face}（${effectiveZhai ? "齋" : "含1點"}）`;
@@ -2009,9 +2019,13 @@
     }
 
     function tryTriggerOnePostRoundEvent() {
-      // 1. 申請去廁所（你醉度 50%+，全場限 1 次）
+      if (state.roundEventTriggered || state.eventCooldownRounds > 0) return false;
+
+      // 強制保底／高優先狀態事件（仍受冷卻與每鋪 1 次限制）
       if (!state.toiletUsed && state.drunk.player >= 50) {
         state.toiletUsed = true;
+        state.roundEventTriggered = true;
+        state.eventCooldownRounds = 1;
         state.eventPromptActive = true;
         openEventModal(
           "🚻 申請去廁所？",
@@ -2048,185 +2062,300 @@
         return true;
       }
 
-      // 2. 去唱 K 回氣（你醉度 60%+，全場限 1 次，兩段式盲揀）
+      // 統一回合後事件池（加權抽 1 個，避免排頭事件食晒位置）
+      const pool = [];
+
       if (!state.karaokeUsed && state.drunk.player >= 60 && Math.random() < 0.65) {
-        state.karaokeUsed = true;
-        state.eventPromptActive = true;
-        openEventModal(
-          "🎤 去唱 K 回氣？",
-          "你頭暈眼花，隔離房啱啱有得唱 K，去唔去抖啖氣？",
-          [
-            {
-              label: "去唱 K",
-              cls: "modal-btn",
-              onClick: () => {
-                state.drunk.player = Math.max(0, state.drunk.player - 15);
-                state.iuAffection = Math.max(0, state.iuAffection - 15);
-                updateDrunkUI();
-                setNpcSpeech("iu", "「……你唱到走晒音，成個場都靜晒。」");
-                openEventModal("🎤 走音現場", "「……你唱到走晒音，成個場都靜晒。」", [
-                  { label: "繼續", cls: "modal-btn", onClick: () => { closeEventModal(); showPenaltyToast("🎤 回咗一口氣，但走音扣好感"); startNewRound(state.starter); } }
-                ]);
-              }
-            },
-            {
-              label: "留低飲",
-              cls: "modal-btn secondary",
-              onClick: () => {
-                openEventModal("🍻 留低繼續", "你抹一抹嘴，決定留喺枱面唔走。", [
-                  { label: "繼續", cls: "modal-btn", onClick: () => { closeEventModal(); startNewRound(state.starter); } }
-                ]);
-              }
-            }
-          ]
-        );
-        return true;
+        pool.push({ weight: 2.2, run: triggerKaraokeEvent });
       }
-
-      // 3. 阿強 1v1 隻揪挑機（阿強醉度 60%+ 隨機限 1 次，1 局定勝負）
       if (!state.duelUsed && state.drunk.keung >= 60 && Math.random() < 0.55) {
-        state.duelUsed = true;
-        state.eventPromptActive = true;
-        openEventModal(
-          "⚔️ 阿強挑機：1v1 隻揪！",
-          "阿強拍枱企起身：「唔使夾 IU 啦！我哋兩個 10 粒骰隻揪 ONE ON ONE，敢唔敢？」",
-          [
-            {
-              label: "⚔️ 接招單挑",
-              cls: "modal-btn warn",
-              onClick: () => {
-                closeEventModal();
-                state.duelActive = true;
-                showPenaltyToast("⚔️ 進入 1v1 隻揪！IU 坐埋一邊食花生");
-                startNewRound("keung");
-              }
-            },
-            {
-              label: "縮沙免問",
-              cls: "modal-btn secondary",
-              onClick: () => {
-                closeEventModal();
-                state.iuAffection = Math.max(0, state.iuAffection - 5);
-                updateDrunkUI();
-                showPenaltyToast("😅 縮沙唔隻揪");
-                startNewRound(state.starter);
-              }
-            }
-          ]
-        );
-        return true;
+        pool.push({ weight: 2.6, run: triggerDuelEvent });
       }
-
-      // 4. IU 細聲問你轉唔轉枱玩（好感 70+，全場限 1 次）
       if (!state.iuMoveTableUsed && state.iuAffection >= 70 && Math.random() < 0.7) {
-        state.iuMoveTableUsed = true;
-        state.eventPromptActive = true;
-        openEventModal(
-          "💬 IU 細聲問你",
-          "IU 挨近你耳仔問：「呢度咁嘈……轉唔轉枱去下一場玩？」",
-          [
-            {
-              label: "陪佢去下一場",
-              cls: "modal-btn",
-              onClick: () => {
-                state.iuAffection += 15;
-                updateDrunkUI();
-                setNpcSpeech("iu", "「好呀，我哋一陣轉場去玩另一隻酒 Game～」");
-                openEventModal("💃 IU 暗號", "「好呀，我哋一陣轉場去玩另一隻酒 Game～」", [
-                  { label: "繼續", cls: "modal-btn", onClick: () => { closeEventModal(); if (!checkAffectionClearIfReady()) startNewRound(state.starter); } }
-                ]);
-              }
-            },
-            {
-              label: "留低打埋呢鋪",
-              cls: "modal-btn secondary",
-              onClick: () => {
-                state.iuAffection = Math.max(0, state.iuAffection - 5);
-                updateDrunkUI();
-                setNpcSpeech("iu", "「哦……咁你快啲搞掂阿強啦。」");
-                openEventModal("💃 IU 反應", "「哦……咁你快啲搞掂阿強啦。」", [
-                  { label: "繼續", cls: "modal-btn", onClick: () => { closeEventModal(); startNewRound(state.starter); } }
-                ]);
-              }
-            }
-          ]
-        );
-        return true;
+        pool.push({ weight: 2.0, run: triggerMoveTableEvent });
       }
-
-      // 5. 阿強起哄灌 IU（全場限 2 次）
       if (state.keungTeaseIuCount < 2 && (state.drunk.iu >= 50 || state.roundsCompleted % 3 === 0) && Math.random() < 0.45) {
-        state.keungTeaseIuCount += 1;
-        state.eventPromptActive = true;
-        openEventModal(
-          "🍻 阿強起哄灌 IU",
-          "阿強舉住杯酒起哄：「喂 IU，呢杯乾咗佢先啦！」",
-          [
-            {
-              label: "擋酒／轉移火力",
-              cls: "modal-btn",
-              onClick: () => {
-                state.iuAffection += 15;
-                state.drunk.player = Math.min(90, state.drunk.player + 10);
-                updateDrunkUI();
-                setNpcSpeech("iu", "「嘩，你幫我擋咗……多謝你。」");
-                openEventModal("💃 IU 望住你", "「嘩，你幫我擋咗……多謝你。」", [
-                  { label: "繼續", cls: "modal-btn", onClick: () => { closeEventModal(); if (!checkAffectionClearIfReady()) startNewRound(state.starter); } }
-                ]);
-              }
-            },
-            {
-              label: "食花生",
-              cls: "modal-btn secondary",
-              onClick: () => {
-                state.iuAffection = Math.max(0, state.iuAffection - 10);
-                updateDrunkUI();
-                setNpcSpeech("keung", "「哈哈，連你都唔幫佢！」");
-                openEventModal("🧔 阿強大笑", "「哈哈，連你都唔幫佢！」", [
-                  { label: "繼續", cls: "modal-btn", onClick: () => { closeEventModal(); startNewRound(state.starter); } }
-                ]);
-              }
-            }
-          ]
-        );
-        return true;
+        pool.push({ weight: 1.8, run: triggerTeaseIuEvent });
       }
-
-      // 6. 啤酒妹埋嚟斟酒（全場限 2 次）
+      // 啤酒妹埋嚟斟酒（限 2 次，且回合數為 2 倍數：40%）
       if (state.beerGirlCount < 2 && state.roundsCompleted % 2 === 0 && Math.random() < 0.4) {
-        state.beerGirlCount += 1;
-        state.eventPromptActive = true;
-        openEventModal(
-          "🍺 啤酒妹埋嚟斟酒！",
-          "「轉頭要唔要我一齊玩呀？加多 Set 先？」",
-          [
-            {
-              label: "多謝美女",
-              cls: "modal-btn secondary",
-              onClick: () => {
-                applyBeerGirlPour(0);
-                openEventModal("🍺 啤酒妹斟酒", "啤酒妹笑住幫大家斟滿一輪，氣氛即刻炒熱咗。", [
+        pool.push({ weight: 2.0, run: triggerBeerGirlEvent });
+      }
+      // 新事件 A：神秘 Shot 盤埋枱（限 2 次，回合數為 2 倍數：38%）
+      if (state.mysteryShotUsedCount < 2 && state.roundsCompleted % 2 === 0 && Math.random() < 0.38) {
+        pool.push({ weight: 1.9, run: triggerMysteryShotEvent });
+      }
+      // 新事件 B：DJ 打碟轉燈／全場乾杯（限 2 次，回合數為 3 倍數：35%）
+      if (state.djDropUsedCount < 2 && state.roundsCompleted > 0 && state.roundsCompleted % 3 === 0 && Math.random() < 0.35) {
+        pool.push({ weight: 1.7, run: triggerDjDropEvent });
+      }
+
+      if (pool.length === 0) return false;
+
+      const totalWeight = pool.reduce((sum, item) => sum + item.weight, 0);
+      let r = Math.random() * totalWeight;
+      let picked = pool[pool.length - 1];
+      for (const item of pool) {
+        r -= item.weight;
+        if (r <= 0) { picked = item; break; }
+      }
+
+      state.roundEventTriggered = true;
+      state.eventCooldownRounds = 1;
+      picked.run();
+      return true;
+    }
+
+    function triggerKaraokeEvent() {
+      state.karaokeUsed = true;
+      state.eventPromptActive = true;
+      openEventModal(
+        "🎤 去唱 K 回氣？",
+        "你頭暈眼花，隔離房啱啱有得唱 K，去唔去抖啖氣？",
+        [
+          {
+            label: "去唱 K",
+            cls: "modal-btn",
+            onClick: () => {
+              state.drunk.player = Math.max(0, state.drunk.player - 15);
+              state.iuAffection = Math.max(0, state.iuAffection - 15);
+              updateDrunkUI();
+              setNpcSpeech("iu", "「……你唱到走晒音，成個場都靜晒。」");
+              openEventModal("🎤 走音現場", "「……你唱到走晒音，成個場都靜晒。」", [
+                { label: "繼續", cls: "modal-btn", onClick: () => { closeEventModal(); showPenaltyToast("🎤 回咗一口氣，但走音扣好感"); startNewRound(state.starter); } }
+              ]);
+            }
+          },
+          {
+            label: "留低飲",
+            cls: "modal-btn secondary",
+            onClick: () => {
+              openEventModal("🍻 留低繼續", "你抹一抹嘴，決定留喺枱面唔走。", [
+                { label: "繼續", cls: "modal-btn", onClick: () => { closeEventModal(); startNewRound(state.starter); } }
+              ]);
+            }
+          }
+        ]
+      );
+    }
+
+    function triggerDuelEvent() {
+      state.duelUsed = true;
+      state.eventPromptActive = true;
+      openEventModal(
+        "⚔️ 阿強挑機：1v1 隻揪！",
+        "阿強拍枱企起身：「唔使夾 IU 啦！我哋兩個 10 粒骰隻揪 ONE ON ONE，敢唔敢？」",
+        [
+          {
+            label: "⚔️ 接招單挑",
+            cls: "modal-btn warn",
+            onClick: () => {
+              closeEventModal();
+              state.duelActive = true;
+              showPenaltyToast("⚔️ 進入 1v1 隻揪！IU 坐埋一邊食花生");
+              startNewRound("keung");
+            }
+          },
+          {
+            label: "縮沙免問",
+            cls: "modal-btn secondary",
+            onClick: () => {
+              closeEventModal();
+              state.iuAffection = Math.max(0, state.iuAffection - 5);
+              updateDrunkUI();
+              showPenaltyToast("😅 縮沙唔隻揪");
+              startNewRound(state.starter);
+            }
+          }
+        ]
+      );
+    }
+
+    function triggerMoveTableEvent() {
+      state.iuMoveTableUsed = true;
+      state.eventPromptActive = true;
+      openEventModal(
+        "💬 IU 細聲問你",
+        "IU 挨近你耳仔問：「呢度咁嘈……轉唔轉枱去下一場玩？」",
+        [
+          {
+            label: "陪佢去下一場",
+            cls: "modal-btn",
+            onClick: () => {
+              state.iuAffection += 15;
+              updateDrunkUI();
+              setNpcSpeech("iu", "「好呀，我哋一陣轉場去玩另一隻酒 Game～」");
+              openEventModal("💃 IU 暗號", "「好呀，我哋一陣轉場去玩另一隻酒 Game～」", [
+                { label: "繼續", cls: "modal-btn", onClick: () => { closeEventModal(); if (!checkAffectionClearIfReady()) startNewRound(state.starter); } }
+              ]);
+            }
+          },
+          {
+            label: "留低打埋呢鋪",
+            cls: "modal-btn secondary",
+            onClick: () => {
+              state.iuAffection = Math.max(0, state.iuAffection - 5);
+              updateDrunkUI();
+              setNpcSpeech("iu", "「哦……咁你快啲搞掂阿強啦。」");
+              openEventModal("💃 IU 反應", "「哦……咁你快啲搞掂阿強啦。」", [
+                { label: "繼續", cls: "modal-btn", onClick: () => { closeEventModal(); startNewRound(state.starter); } }
+              ]);
+            }
+          }
+        ]
+      );
+    }
+
+    function triggerTeaseIuEvent() {
+      state.keungTeaseIuCount += 1;
+      state.eventPromptActive = true;
+      openEventModal(
+        "🍻 阿強起哄灌 IU",
+        "阿強舉住杯酒起哄：「喂 IU，呢杯乾咗佢先啦！」",
+        [
+          {
+            label: "擋酒／轉移火力",
+            cls: "modal-btn",
+            onClick: () => {
+              state.iuAffection += 15;
+              state.drunk.player = Math.min(90, state.drunk.player + 10);
+              updateDrunkUI();
+              setNpcSpeech("iu", "「嘩，你幫我擋咗……多謝你。」");
+              openEventModal("💃 IU 望住你", "「嘩，你幫我擋咗……多謝你。」", [
+                { label: "繼續", cls: "modal-btn", onClick: () => { closeEventModal(); if (!checkAffectionClearIfReady()) startNewRound(state.starter); } }
+              ]);
+            }
+          },
+          {
+            label: "食花生",
+            cls: "modal-btn secondary",
+            onClick: () => {
+              state.iuAffection = Math.max(0, state.iuAffection - 10);
+              updateDrunkUI();
+              setNpcSpeech("keung", "「哈哈，連你都唔幫佢！」");
+              openEventModal("🧔 阿強大笑", "「哈哈，連你都唔幫佢！」", [
+                { label: "繼續", cls: "modal-btn", onClick: () => { closeEventModal(); startNewRound(state.starter); } }
+              ]);
+            }
+          }
+        ]
+      );
+    }
+
+    function triggerBeerGirlEvent() {
+      state.beerGirlCount += 1;
+      state.eventPromptActive = true;
+      openEventModal(
+        "🍺 啤酒妹埋嚟斟酒！",
+        "「轉頭要唔要我一齊玩呀？加多 Set 先？」",
+        [
+          {
+            label: "多謝美女",
+            cls: "modal-btn secondary",
+            onClick: () => {
+              applyBeerGirlPour(0);
+              openEventModal("🍺 啤酒妹斟酒", "啤酒妹笑住幫大家斟滿一輪，氣氛即刻炒熱咗。", [
+                { label: "繼續", cls: "modal-btn", onClick: () => { closeEventModal(); startNewRound(state.starter); } }
+              ]);
+            }
+          },
+          {
+            label: "望實 IU 示意唔飲",
+            cls: "modal-btn",
+            onClick: () => {
+              applyBeerGirlPour(5);
+              setNpcSpeech("iu", "「……你望住我做咩呀？算啦，今鋪當你畀面我。」");
+              openEventModal("💃 IU 反應", "「……你望住我做咩呀？算啦，今鋪當你畀面我。」", [
+                { label: "繼續", cls: "modal-btn", onClick: () => { closeEventModal(); if (!checkAffectionClearIfReady()) startNewRound(state.starter); } }
+              ]);
+            }
+          }
+        ]
+      );
+    }
+
+    function triggerMysteryShotEvent() {
+      state.mysteryShotUsedCount += 1;
+      state.eventPromptActive = true;
+      openEventModal(
+        "🥃 神秘 Shot 盤埋枱！",
+        "侍應端嚟三杯唔同色嘅 Shot：藍莓甜酒、青檸酸彈、定係烈火黑啤？",
+        [
+          {
+            label: "自己隊一杯",
+            cls: "modal-btn warn",
+            onClick: () => {
+              const hitSweet = Math.random() < 0.5;
+              if (hitSweet) {
+                state.drunk.player = Math.max(0, state.drunk.player - 10);
+                state.iuAffection += 8;
+                updateDrunkUI();
+                setNpcSpeech("iu", "「哇，咁好飲？分少少畀我啦～」");
+                openEventModal("🫐 甜酒回氣", "原來係藍莓甜酒！你回咗 10% 氣，IU 好感 +8。", [
+                  { label: "繼續", cls: "modal-btn", onClick: () => { closeEventModal(); if (!checkAffectionClearIfReady()) startNewRound(state.starter); } }
+                ]);
+              } else {
+                state.drunk.player = Math.min(95, state.drunk.player + 18);
+                updateDrunkUI();
+                setNpcSpeech("keung", "「勁呀！一嘢上頭！」");
+                openEventModal("🔥 烈火中伏", "中咗烈火 Shot，頭暈咗一浸（+18% 醉度）。", [
                   { label: "繼續", cls: "modal-btn", onClick: () => { closeEventModal(); startNewRound(state.starter); } }
                 ]);
               }
-            },
-            {
-              label: "望實 IU 示意唔飲",
-              cls: "modal-btn",
-              onClick: () => {
-                applyBeerGirlPour(5);
-                setNpcSpeech("iu", "「……你望住我做咩呀？算啦，今鋪當你畀面我。」");
-                openEventModal("💃 IU 反應", "「……你望住我做咩呀？算啦，今鋪當你畀面我。」", [
-                  { label: "繼續", cls: "modal-btn", onClick: () => { closeEventModal(); if (!checkAffectionClearIfReady()) startNewRound(state.starter); } }
-                ]);
-              }
             }
-          ]
-        );
-        return true;
-      }
+          },
+          {
+            label: "請 IU 試一口",
+            cls: "modal-btn",
+            onClick: () => {
+              state.iuAffection += 12;
+              state.drunk.iu = Math.min(90, state.drunk.iu + 12);
+              updateDrunkUI();
+              setNpcSpeech("iu", "「酸酸甜甜幾得意喎，算你有心～」");
+              openEventModal("💃 IU 試飲", "IU 細細啖飲完，好感 +12。", [
+                { label: "繼續", cls: "modal-btn", onClick: () => { closeEventModal(); if (!checkAffectionClearIfReady()) startNewRound(state.starter); } }
+              ]);
+            }
+          }
+        ]
+      );
+    }
 
-      return false;
+    function triggerDjDropEvent() {
+      state.djDropUsedCount += 1;
+      state.eventPromptActive = true;
+      openEventModal(
+        "🎧 DJ 轉燈 Drop！全場乾杯？",
+        "全場燈光熄晒再閃起，阿強大嗌：「跟住 Beat 嚟一啖！」",
+        [
+          {
+            label: "舉杯跟 Beat",
+            cls: "modal-btn",
+            onClick: () => {
+              state.drunk.player = Math.min(92, state.drunk.player + 8);
+              state.drunk.keung = Math.min(95, state.drunk.keung + 12);
+              state.pendingNudgeQty = true;
+              updateDrunkUI();
+              showPenaltyToast("🎧 Beat Drop！下一局起跳壓力升");
+              openEventModal("🔊 氣氛爆燈", "阿強飲多咗一啖（+12%），但下一局起跳更有壓迫感。", [
+                { label: "繼續", cls: "modal-btn", onClick: () => { closeEventModal(); startNewRound(state.starter); } }
+              ]);
+            }
+          },
+          {
+            label: "借位拍手扮飲",
+            cls: "modal-btn secondary",
+            onClick: () => {
+              state.iuAffection = Math.max(0, state.iuAffection - 6);
+              updateDrunkUI();
+              setNpcSpeech("keung", "「喂，做乜淨係拍手唔飲呀！」");
+              openEventModal("🧔 阿強篤爆", "你扮飲冇事，但阿強串你唔夠爽。", [
+                { label: "繼續", cls: "modal-btn", onClick: () => { closeEventModal(); startNewRound(state.starter); } }
+              ]);
+            }
+          }
+        ]
+      );
     }
 
     function applyBeerGirlPour(affBonus) {
