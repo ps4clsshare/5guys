@@ -728,7 +728,215 @@
       padding: 0 4px;
     }
 
+
+    #view-turtle-table {
+      width: 100%;
+      max-width: 1160px;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+      background: radial-gradient(circle at top, rgba(45, 22, 66, 0.94), rgba(13, 7, 20, 0.98));
+      border: 3px solid var(--gold);
+      border-radius: 16px;
+      box-shadow: 0 0 32px rgba(255, 204, 51, 0.22);
+    }
+
+    .turtle-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: rgba(12, 6, 18, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+
+    .turtle-role-banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 77, 148, 0.12);
+      border: 1.5px solid rgba(255, 204, 51, 0.45);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .turtle-role-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 900;
+    }
+    .turtle-role-pill.atk { background: rgba(255, 204, 51, 0.22); color: var(--gold); border: 1px solid var(--gold); }
+    .turtle-role-pill.def { background: rgba(0, 240, 255, 0.2); color: var(--cyan-neon); border: 1px solid var(--cyan-neon); }
+
+    .turtle-stage {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 720px) { .turtle-stage { grid-template-columns: 1fr; } }
+
+    .turtle-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .turtle-hand-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .finger-card {
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      background: rgba(12, 6, 18, 0.82);
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      color: var(--text-main);
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .finger-card:disabled { cursor: not-allowed; opacity: 0.55; }
+    .finger-card .f-icon { font-size: 1.25rem; line-height: 1.1; }
+    .finger-card .f-num { font-size: 0.72rem; font-weight: 900; color: var(--gold); }
+    .finger-card .f-name { font-size: 0.68rem; color: var(--text-muted); }
+
+    .finger-card.selected {
+      border-color: var(--cyan-neon);
+      background: rgba(0, 240, 255, 0.18);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.45);
+      transform: translateY(-2px);
+    }
+    .finger-card.raised {
+      border-color: var(--gold);
+      background: rgba(255, 204, 51, 0.22);
+      box-shadow: 0 0 16px rgba(255, 204, 51, 0.65);
+      transform: translateY(-5px) scale(1.04);
+    }
+    .finger-card.hit-match {
+      border-color: var(--danger);
+      background: rgba(255, 59, 48, 0.28);
+      box-shadow: 0 0 18px rgba(255, 59, 48, 0.8);
+    }
+
+    .turtle-chant-box {
+      background: rgba(10, 5, 16, 0.92);
+      border: 1.5px solid rgba(255, 77, 148, 0.45);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .turtle-chant-chars {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      font-size: 1.35rem;
+      font-weight: 900;
+    }
+    .chant-char {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      color: var(--text-muted);
+      transition: all 0.14s ease;
+    }
+    .chant-char.lit {
+      background: rgba(255, 204, 51, 0.25);
+      border-color: var(--gold);
+      color: #fff;
+      transform: scale(1.12);
+      box-shadow: 0 0 14px rgba(255, 204, 51, 0.65);
+    }
+    .chant-char.hit {
+      background: rgba(255, 59, 48, 0.35);
+      border-color: var(--danger);
+      color: #fff;
+    }
+
+    .turtle-actions {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 8px;
+    }
+
+
+    .turtle-3d-stage {
+      position: relative;
+      width: 100%;
+      height: 220px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid rgba(255, 204, 51, 0.5);
+      background: radial-gradient(circle at 50% 25%, rgba(255, 77, 148, 0.22), rgba(10, 5, 18, 0.96));
+      box-shadow: inset 0 0 36px rgba(0, 240, 255, 0.14);
+    }
+    #turtle-3d-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .turtle-3d-hud {
+      position: absolute;
+      inset: 10px 12px auto 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 900;
+    }
+    .turtle-3d-tag {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(12, 6, 18, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      backdrop-filter: blur(4px);
+    }
+    .turtle-3d-callout {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: rgba(18, 8, 30, 0.86);
+      border: 1.5px solid var(--gold);
+      color: var(--gold);
+      font-size: 0.8rem;
+      font-weight: 900;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 0 16px rgba(255, 204, 51, 0.35);
+    }
+
   </style>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 </head>
 <body>
 
@@ -782,13 +990,13 @@
         <button type="button" class="pixel-btn" style="padding:10px;font-size:0.95rem;" onclick="enterDiceTable()">開始玩大話骰</button>
       </div>
 
-      <div class="table-slot locked">
+      <div class="table-slot playable">
         <div>
-          <div class="table-slot-badge">🔒 預留中</div>
-          <div class="table-slot-name">🥂 枱 2：未開放</div>
-          <div class="table-slot-desc">預留作下一隻酒 Game 承接位。</div>
+          <div class="table-slot-badge">● 可入座</div>
+          <div class="table-slot-name">🐢 枱 2：烏龜烏龜翹（啤酒妹）</div>
+          <div class="table-slot-desc">甩開阿強、IU 去洗手間，同啤酒妹 1v1 喊「翹」同時出 1–5 指。</div>
         </div>
-        <button type="button" class="pixel-btn secondary" disabled>敬請期待</button>
+        <button type="button" class="pixel-btn" style="padding:10px;font-size:0.95rem;" onclick="enterTurtleTable()">開始玩烏龜翹</button>
       </div>
 
       <div class="table-slot locked">
@@ -936,6 +1144,69 @@
       </div>
     </div>
   </div>
+  </section>
+
+
+  <!-- View 4: 枱 2 啤酒妹 烏龜烏龜翹 -->
+  <section id="view-turtle-table" class="screen-view">
+    <div class="turtle-top-bar">
+      <button type="button" class="pixel-btn secondary" onclick="returnToBarLobby()">⬅ 返大廳</button>
+      <div style="font-weight:900;color:var(--gold);font-size:0.95rem;">🐢 枱 2：烏龜烏龜翹（啤酒妹專場）</div>
+      <div style="font-size:0.82rem;color:var(--cyan-neon);font-weight:800;" id="turtle-hud-stats">你醉度: 0% | 啤酒妹醉度: 0% | 預留好感: 0</div>
+    </div>
+
+    <div class="turtle-role-banner">
+      <span id="turtle-story-line">🍻 轉枱甩開咗阿強，IU 啱啱去咗洗手間，啤酒妹笑住坐埋嚟！</span>
+      <span id="turtle-role-pill" class="turtle-role-pill atk">你：進攻方</span>
+    </div>
+
+    <div class="turtle-3d-stage" id="turtle-3d-stage">
+      <canvas id="turtle-3d-canvas"></canvas>
+      <div class="turtle-3d-hud">
+        <span class="turtle-3d-tag" id="t3d-bg-badge">🍺 啤酒妹：待命</span>
+        <span class="turtle-3d-tag" id="t3d-p-badge">🙋 你：待命</span>
+      </div>
+      <div class="turtle-3d-callout" id="t3d-callout">3D 霓虹枱面待命｜喊「翹」時雙手彈起對決</div>
+    </div>
+
+    <div class="turtle-chant-box">
+      <div class="turtle-chant-chars" id="turtle-chant-chars">
+        <span class="chant-char" data-idx="0">烏</span>
+        <span class="chant-char" data-idx="1">龜</span>
+        <span class="chant-char" data-idx="2">烏</span>
+        <span class="chant-char" data-idx="3">龜</span>
+        <span class="chant-char" data-idx="4">翹</span>
+      </div>
+      <div id="turtle-status-text" style="font-size:0.92rem;font-weight:900;color:var(--gold);">
+        揀好 1–5 號手指後撳【喊口號出招】，最後「翹」嗰刻同時亮指！
+      </div>
+      <div id="turtle-result-text" style="font-size:0.82rem;color:#fbcfe8;min-height:20px;"></div>
+    </div>
+
+    <div class="turtle-stage">
+      <div class="turtle-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:0.88rem;">
+          <span>🍺 啤酒妹（防守／進攻對手）</span>
+          <span id="turtle-bg-drunk-label" style="color:#ff9ec7;">醉度 0%</span>
+        </div>
+        <div class="bar-track"><div id="turtle-bg-drunk-bar" class="bar-fill"></div></div>
+        <div class="turtle-hand-grid" id="turtle-bg-hand"></div>
+        <div id="turtle-bg-speech" class="npc-speech">「阿強俾人吹走咗，IU 又去咗洗手間……依家得我哋兩個玩啦～」</div>
+      </div>
+
+      <div class="turtle-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:0.88rem;">
+          <span>🙋 你嘅 5 指牌面</span>
+          <span id="turtle-player-drunk-label" style="color:var(--cyan-neon);">醉度 0%</span>
+        </div>
+        <div class="bar-track"><div id="turtle-player-drunk-bar" class="bar-fill"></div></div>
+        <div class="turtle-hand-grid" id="turtle-player-hand"></div>
+        <div class="turtle-actions">
+          <button type="button" id="btn-turtle-chant" class="action-btn btn-bid" onclick="startTurtleChant()">📢 喊「烏龜烏龜翹」出招</button>
+          <button type="button" id="btn-turtle-reset" class="action-btn btn-open" onclick="initTurtleGame(false)">🔄 重開呢局</button>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- 幫頂彈窗（純手動決定，無時限） -->
@@ -2995,6 +3266,7 @@
       document.getElementById("view-title").classList.toggle("active", viewName === "title");
       document.getElementById("view-bar-lobby").classList.toggle("active", viewName === "bar_lobby");
       document.getElementById("view-dice-table").classList.toggle("active", viewName === "dice_table");
+      document.getElementById("view-turtle-table").classList.toggle("active", viewName === "turtle_table");
       if (viewName === "bar_lobby") {
         updateLobbyHUD();
       }
@@ -3024,11 +3296,470 @@
 
     function returnToBarLobby() {
       clearAllTimers();
+      clearTurtleTimers();
       closeAllOverlays();
       state.interceptActive = false;
       state.roundOver = true;
       updateControlsState();
       switchView("bar_lobby");
+    }
+
+
+
+    // === 枱 2：3D 動態舞台（Three.js + 呼吸／翹指彈跳） ===
+    const turtle3D = {
+      initialized: false,
+      scene: null,
+      camera: null,
+      renderer: null,
+      bgHandGroup: null,
+      pHandGroup: null,
+      bgFingers: [],
+      pFingers: [],
+      bgPalm: null,
+      pPalm: null,
+      ringMesh: null,
+      animId: null,
+      mode: "idle", // 'idle' | 'chanting' | 'resolved' | 'match'
+      chantStart: 0,
+      resolveTime: 0,
+      bgTargetFinger: 2,
+      pTargetFinger: 2,
+      bgCurrentFinger: 2,
+      pCurrentFinger: 2
+    };
+
+    function build3DHand(isBg) {
+      const group = new THREE.Group();
+      const skinMat = new THREE.MeshStandardMaterial({
+        color: isBg ? 0xffb3d1 : 0xffe0c2,
+        roughness: 0.45,
+        metalness: 0.08
+      });
+      const palmGeo = new THREE.BoxGeometry(2.3, 0.42, 1.35);
+      const palm = new THREE.Mesh(palmGeo, skinMat);
+      palm.position.set(0, 0, 0);
+      group.add(palm);
+
+      const fingers = [];
+      const fingerSpecs = [
+        { x: -0.95, len: 0.72, r: 0.19, z: 0.35 },
+        { x: -0.48, len: 1.05, r: 0.17, z: 0.05 },
+        { x: 0.0,   len: 1.18, r: 0.18, z: 0.0 },
+        { x: 0.48,  len: 1.02, r: 0.17, z: 0.05 },
+        { x: 0.92,  len: 0.78, r: 0.16, z: 0.12 }
+      ];
+
+      fingerSpecs.forEach((spec, i) => {
+        const pivot = new THREE.Group();
+        pivot.position.set(spec.x, 0.18, spec.z);
+
+        const fMat = new THREE.MeshStandardMaterial({
+          color: isBg ? 0xff66a3 : 0x00f0ff,
+          emissive: 0x000000,
+          roughness: 0.35,
+          metalness: 0.2
+        });
+        const geo = new THREE.CapsuleGeometry(spec.r, spec.len * 0.55, 6, 10);
+        const mesh = new THREE.Mesh(geo, fMat);
+        mesh.position.set(0, spec.len * 0.45, 0);
+        pivot.add(mesh);
+
+        group.add(pivot);
+        fingers.push({ pivot, mesh, mat: fMat, baseLen: spec.len, index: i + 1 });
+      });
+
+      return { group, palm, fingers };
+    }
+
+    function initTurtle3D() {
+      const stage = document.getElementById("turtle-3d-stage");
+      const canvas = document.getElementById("turtle-3d-canvas");
+      if (!stage || !canvas || typeof THREE === "undefined") return;
+
+      if (!turtle3D.initialized) {
+        const w = Math.max(320, stage.clientWidth || 760);
+        const h = Math.max(180, stage.clientHeight || 220);
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+        camera.position.set(0, 4.4, 7.6);
+        camera.lookAt(0, 0.4, 0);
+
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setSize(w, h, false);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+        const ambient = new THREE.AmbientLight(0xffffff, 0.75);
+        scene.add(ambient);
+
+        const keyLight = new THREE.DirectionalLight(0xffcc33, 1.4);
+        keyLight.position.set(4, 8, 5);
+        scene.add(keyLight);
+
+        const rimLight = new THREE.PointLight(0xff4d94, 2.2, 18);
+        rimLight.position.set(-4, 3, 2);
+        scene.add(rimLight);
+
+        const cyanLight = new THREE.PointLight(0x00f0ff, 2.0, 18);
+        cyanLight.position.set(4, 3, -2);
+        scene.add(cyanLight);
+
+        // 霓虹圓枱面
+        const tableGeo = new THREE.CylinderGeometry(4.4, 4.6, 0.28, 36);
+        const tableMat = new THREE.MeshStandardMaterial({
+          color: 0x1b1029,
+          roughness: 0.25,
+          metalness: 0.75
+        });
+        const tableMesh = new THREE.Mesh(tableGeo, tableMat);
+        tableMesh.position.y = -0.65;
+        scene.add(tableMesh);
+
+        const ringGeo = new THREE.TorusGeometry(4.35, 0.06, 12, 64);
+        const ringMat = new THREE.MeshBasicMaterial({ color: 0xffcc33 });
+        const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+        ringMesh.rotation.x = Math.PI / 2;
+        ringMesh.position.y = -0.5;
+        scene.add(ringMesh);
+
+        const bgBuilt = build3DHand(true);
+        bgBuilt.group.position.set(0, 0.15, -1.75);
+        bgBuilt.group.rotation.y = Math.PI;
+        scene.add(bgBuilt.group);
+
+        const pBuilt = build3DHand(false);
+        pBuilt.group.position.set(0, 0.15, 1.75);
+        scene.add(pBuilt.group);
+
+        turtle3D.scene = scene;
+        turtle3D.camera = camera;
+        turtle3D.renderer = renderer;
+        turtle3D.bgHandGroup = bgBuilt.group;
+        turtle3D.pHandGroup = pBuilt.group;
+        turtle3D.bgPalm = bgBuilt.palm;
+        turtle3D.pPalm = pBuilt.palm;
+        turtle3D.bgFingers = bgBuilt.fingers;
+        turtle3D.pFingers = pBuilt.fingers;
+        turtle3D.ringMesh = ringMesh;
+        turtle3D.initialized = true;
+
+        const animate3D = (now) => {
+          turtle3D.animId = requestAnimationFrame(animate3D);
+          const t = now * 0.001;
+
+          // 呼吸／輕微漂浮
+          const breathBg = Math.sin(t * 2.4) * 0.09;
+          const breathP  = Math.sin(t * 2.4 + 1.1) * 0.09;
+
+          let bgLift = breathBg;
+          let pLift  = breathP;
+          let chantPulse = 0;
+
+          if (turtle3D.mode === "chanting") {
+            const elapsed = now - turtle3D.chantStart;
+            const beat = Math.sin(elapsed * 0.022);
+            chantPulse = Math.max(0, beat);
+            bgLift += Math.abs(beat) * 0.45;
+            pLift  += Math.abs(beat) * 0.45;
+          } else if (turtle3D.mode === "resolved" || turtle3D.mode === "match") {
+            const dt = (now - turtle3D.resolveTime) * 0.001;
+            const bounce = Math.max(0, Math.exp(-dt * 3.5) * Math.cos(dt * 14));
+            bgLift += bounce * 0.55;
+            pLift  += bounce * 0.55;
+          }
+
+          turtle3D.bgHandGroup.position.y = 0.15 + bgLift;
+          turtle3D.pHandGroup.position.y  = 0.15 + pLift;
+          turtle3D.bgHandGroup.rotation.z = Math.sin(t * 1.4) * 0.05;
+          turtle3D.pHandGroup.rotation.z  = -Math.sin(t * 1.4) * 0.05;
+
+          // 5 隻手指翹起動畫
+          const updateFingers = (fingers, activeId, isMatch, isBg) => {
+            fingers.forEach((f, idx) => {
+              const id = idx + 1;
+              const isTarget = (turtle3D.mode === "resolved" || turtle3D.mode === "match") && id === activeId;
+              const isPreview = turtle3D.mode === "chanting" && id === activeId;
+              const targetRotX = isTarget ? -0.58 : (isPreview ? -0.22 * chantPulse : 0.18);
+              const targetScaleY = isTarget ? 1.38 : (isPreview ? 1.12 : 1.0);
+              f.pivot.rotation.x += (targetRotX - f.pivot.rotation.x) * 0.22;
+              f.mesh.scale.y += (targetScaleY - f.mesh.scale.y) * 0.22;
+              if (isTarget && isMatch) {
+                f.mat.emissive.setHex(0xff3b30);
+                f.mat.emissiveIntensity = 0.85;
+              } else if (isTarget) {
+                f.mat.emissive.setHex(0xffcc33);
+                f.mat.emissiveIntensity = 0.7;
+              } else {
+                f.mat.emissive.setHex(isBg ? 0x33081c : 0x052833);
+                f.mat.emissiveIntensity = 0.25;
+              }
+            });
+          };
+
+          updateFingers(turtle3D.bgFingers, turtle3D.bgTargetFinger, turtle3D.mode === "match", true);
+          updateFingers(turtle3D.pFingers,  turtle3D.pTargetFinger,  turtle3D.mode === "match", false);
+
+          // 鏡頭微晃（醉度越高晃得越明顯）
+          const drunkShake = (state.drunk.player / 100) * 0.18;
+          camera.position.x = Math.sin(t * 1.1) * (0.25 + drunkShake);
+          camera.position.y = 4.4 + Math.cos(t * 1.5) * (0.12 + drunkShake * 0.5);
+          camera.lookAt(0, 0.4, 0);
+
+          if (turtle3D.ringMesh) {
+            turtle3D.ringMesh.material.color.setHex(turtle3D.mode === "match" ? 0xff3b30 : 0xffcc33);
+          }
+
+          renderer.render(scene, camera);
+        };
+        turtle3D.animId = requestAnimationFrame(animate3D);
+      }
+
+      const w = Math.max(320, stage.clientWidth || 760);
+      const h = Math.max(180, stage.clientHeight || 220);
+      turtle3D.renderer.setSize(w, h, false);
+      turtle3D.camera.aspect = w / h;
+      turtle3D.camera.updateProjectionMatrix();
+    }
+
+    function setTurtle3DState(mode, pFinger, bFinger, calloutText) {
+      turtle3D.mode = mode;
+      if (typeof pFinger === "number") turtle3D.pTargetFinger = pFinger;
+      if (typeof bFinger === "number") turtle3D.bgTargetFinger = bFinger;
+      if (mode === "chanting") turtle3D.chantStart = performance.now();
+      if (mode === "resolved" || mode === "match") turtle3D.resolveTime = performance.now();
+
+      const callout = document.getElementById("t3d-callout");
+      if (callout && calloutText) callout.textContent = calloutText;
+      const pBadge = document.getElementById("t3d-p-badge");
+      const bBadge = document.getElementById("t3d-bg-badge");
+      if (pBadge) pBadge.textContent = `🙋 你：${turtle3D.pTargetFinger}號指`;
+      if (bBadge) bBadge.textContent = mode === "chanting" ? "🍺 啤酒妹：蓄力中" : `🍺 啤酒妹：${turtle3D.bgTargetFinger}號指`;
+    }
+
+    // === 枱 2：烏龜烏龜翹（啤酒妹 1v1） ===
+    const FINGER_DEFS = [
+      { id: 1, icon: "👍", name: "指公" },
+      { id: 2, icon: "☝️", name: "食指" },
+      { id: 3, icon: "🖕", name: "中指" },
+      { id: 4, icon: "💍", name: "無名指" },
+      { id: 5, icon: "🤙", name: "尾指" }
+    ];
+
+    const turtleState = {
+      role: "attacker", // 'attacker' | 'defender'
+      selectedFinger: 2,
+      bgDrunk: 0,
+      rounds: 0,
+      wins: 0,
+      phase: "idle", // 'idle' | 'chanting' | 'resolved' | 'ended'
+      timers: [],
+      lastPlayerFinger: null,
+      lastBgFinger: null
+    };
+
+    function clearTurtleTimers() {
+      turtleState.timers.forEach(id => clearTimeout(id));
+      turtleState.timers = [];
+    }
+
+    function initTurtleGame(keepBgDrunk = false) {
+      clearTurtleTimers();
+      turtleState.role = "attacker";
+      turtleState.selectedFinger = 2;
+      if (!keepBgDrunk) turtleState.bgDrunk = 0;
+      turtleState.rounds = 0;
+      turtleState.wins = 0;
+      turtleState.phase = "idle";
+      turtleState.lastPlayerFinger = null;
+      turtleState.lastBgFinger = null;
+      document.getElementById("turtle-story-line").textContent =
+        "🍻 轉枱甩開咗阿強，IU 啱啱去咗洗手間，啤酒妹笑住坐埋嚟！";
+      document.getElementById("turtle-bg-speech").textContent =
+        "「阿強俾人吹走咗，IU 又去咗洗手間……依家得我哋兩個玩啦～」";
+      document.getElementById("turtle-result-text").textContent = "";
+      document.getElementById("turtle-status-text").textContent =
+        "揀好 1–5 號手指後撳【喊口號出招】，最後「翹」嗰刻同時亮指！";
+      renderTurtleHands();
+      updateTurtleHUD();
+      setTurtle3DState("chanting", turtleState.selectedFinger, turtle3D.bgTargetFinger, "🔊 喊緊 烏・龜・烏・龜・翹...");
+    }
+
+    function enterTurtleTable() {
+      clearAllTimers();
+      closeAllOverlays();
+      switchView("turtle_table");
+      setTimeout(initTurtle3D, 30);
+      if (turtleState.rounds === 0 && turtleState.phase === "idle" && turtleState.bgDrunk === 0) {
+        initTurtleGame(false);
+      } else {
+        renderTurtleHands();
+        updateTurtleHUD();
+      }
+    }
+
+    function selectTurtleFinger(fingerId) {
+      if (turtleState.phase === "chanting") return;
+      turtleState.selectedFinger = fingerId;
+      setTurtle3DState(turtleState.phase === "resolved" ? "resolved" : "idle", fingerId, turtle3D.bgTargetFinger, `已鎖定 ${fingerId} 號指｜準備喊「翹」`);
+      renderTurtleHands();
+    }
+
+    function renderTurtleHands() {
+      const pGrid = document.getElementById("turtle-player-hand");
+      const bGrid = document.getElementById("turtle-bg-hand");
+      if (!pGrid || !bGrid) return;
+
+      pGrid.innerHTML = "";
+      bGrid.innerHTML = "";
+
+      FINGER_DEFS.forEach(f => {
+        const pBtn = document.createElement("button");
+        pBtn.type = "button";
+        const isSel = turtleState.selectedFinger === f.id;
+        const isRaised = turtleState.phase === "resolved" && turtleState.lastPlayerFinger === f.id;
+        const isMatch = isRaised && turtleState.lastPlayerFinger === turtleState.lastBgFinger;
+        pBtn.className = "finger-card" + (isSel ? " selected" : "") + (isRaised ? " raised" : "") + (isMatch ? " hit-match" : "");
+        pBtn.disabled = turtleState.phase === "chanting";
+        pBtn.onclick = () => selectTurtleFinger(f.id);
+        pBtn.innerHTML = `<span class="f-num">${f.id}號</span><span class="f-icon">${f.icon}</span><span class="f-name">${f.name}</span>`;
+        pGrid.appendChild(pBtn);
+
+        const bCard = document.createElement("div");
+        const bRaised = turtleState.phase === "resolved" && turtleState.lastBgFinger === f.id;
+        const bMatch = bRaised && turtleState.lastPlayerFinger === turtleState.lastBgFinger;
+        bCard.className = "finger-card" + (bRaised ? " raised" : "") + (bMatch ? " hit-match" : "");
+        bCard.innerHTML = `<span class="f-num">${f.id}號</span><span class="f-icon">${bRaised ? f.icon : "✊"}</span><span class="f-name">${bRaised ? f.name : "待翹"}</span>`;
+        bGrid.appendChild(bCard);
+      });
+    }
+
+    function updateTurtleHUD() {
+      const reserved = state.nextGameBeerGirlAffection || 0;
+      const hud = document.getElementById("turtle-hud-stats");
+      if (hud) {
+        hud.textContent = `你醉度: ${state.drunk.player}% | 啤酒妹醉度: ${turtleState.bgDrunk}% | 預留好感: +${reserved}`;
+      }
+      const pLbl = document.getElementById("turtle-player-drunk-label");
+      const bLbl = document.getElementById("turtle-bg-drunk-label");
+      if (pLbl) pLbl.textContent = `醉度 ${state.drunk.player}%`;
+      if (bLbl) bLbl.textContent = `醉度 ${turtleState.bgDrunk}%`;
+      const pBar = document.getElementById("turtle-player-drunk-bar");
+      const bBar = document.getElementById("turtle-bg-drunk-bar");
+      if (pBar) pBar.style.width = `${state.drunk.player}%`;
+      if (bBar) bBar.style.width = `${turtleState.bgDrunk}%`;
+
+      const pill = document.getElementById("turtle-role-pill");
+      if (pill) {
+        if (turtleState.role === "attacker") {
+          pill.className = "turtle-role-pill atk";
+          pill.textContent = "你：進攻方（翹中逼啤酒妹飲）";
+        } else {
+          pill.className = "turtle-role-pill def";
+          pill.textContent = "你：防守方（避開同指，唔同即反攻）";
+        }
+      }
+
+      const chantBtn = document.getElementById("btn-turtle-chant");
+      if (chantBtn) {
+        chantBtn.disabled = turtleState.phase === "chanting";
+        chantBtn.textContent = turtleState.phase === "chanting"
+          ? "🔊 喊緊 烏・龜・烏・龜・翹..."
+          : `📢 喊「翹」出 ${turtleState.selectedFinger} 號指`;
+      }
+      updateLobbyHUD();
+    }
+
+    function pickBgFinger() {
+      // 醉度越高，啤酒妹越容易重複上一隻或偏好 1/2/5
+      if (turtleState.bgDrunk >= 60 && turtleState.lastBgFinger && Math.random() < 0.35) {
+        return turtleState.lastBgFinger;
+      }
+      return Math.floor(Math.random() * 5) + 1;
+    }
+
+    function startTurtleChant() {
+      if (turtleState.phase === "chanting") return;
+      clearTurtleTimers();
+      turtleState.phase = "chanting";
+      turtleState.lastPlayerFinger = null;
+      turtleState.lastBgFinger = null;
+      renderTurtleHands();
+      updateTurtleHUD();
+
+      const chars = Array.from(document.querySelectorAll("#turtle-chant-chars .chant-char"));
+      chars.forEach(c => c.classList.remove("lit", "hit"));
+
+      const stepMs = 340;
+      chars.forEach((el, idx) => {
+        const tid = setTimeout(() => {
+          chars.forEach(c => c.classList.remove("lit"));
+          el.classList.add("lit");
+          if (idx === chars.length - 1) {
+            resolveTurtleClash(el);
+          }
+        }, idx * stepMs);
+        turtleState.timers.push(tid);
+      });
+    }
+
+    function resolveTurtleClash(lastCharEl) {
+      const pFinger = turtleState.selectedFinger;
+      const bFinger = pickBgFinger();
+      turtleState.lastPlayerFinger = pFinger;
+      turtleState.lastBgFinger = bFinger;
+      turtleState.phase = "resolved";
+      turtleState.rounds += 1;
+
+      const isMatch = pFinger === bFinger;
+      if (lastCharEl && isMatch) lastCharEl.classList.add("hit");
+      setTurtle3DState(isMatch ? "match" : "resolved", pFinger, bFinger, isMatch ? `🎯 翹中同指（${pFinger}號）！防守方飲！` : `↔️ 唔同指（${pFinger} vs ${bFinger}）！攻守交換！`);
+
+      const resEl = document.getElementById("turtle-result-text");
+      const statusEl = document.getElementById("turtle-status-text");
+
+      if (isMatch) {
+        // 翹中同一隻手指 → 防守方飲 1 啖
+        const defender = turtleState.role === "attacker" ? "bg" : "player";
+        if (defender === "bg") {
+          turtleState.bgDrunk = Math.min(100, turtleState.bgDrunk + 22);
+          turtleState.wins += 1;
+          state.nextGameBeerGirlAffection = (state.nextGameBeerGirlAffection || 0) + 6;
+          statusEl.textContent = `🎯 翹中同一隻（${pFinger}號指）！啤酒妹防守失敗，飲 1 啖（+22%）！`;
+          resEl.textContent = "你維持進攻方！啤酒妹紅住面笑：「哎呀，俾你估中咗～」";
+          setNpcSpeech("keung", "（遠處傳來阿強把聲，但門關晒聽唔清）");
+          document.getElementById("turtle-bg-speech").textContent = "「哎呀，俾你估中咗……我飲一啖先！」";
+          showPenaltyToast("🍺 翹中！啤酒妹飲 1 啖");
+        } else {
+          state.drunk.player = Math.min(100, state.drunk.player + 22);
+          statusEl.textContent = `💥 翹中同一隻（${pFinger}號指）！你防守失敗，飲 1 啖（+22%）！`;
+          resEl.textContent = "你維持防守方！啤酒妹拍手：「中咗～乖乖飲一啖啦！」";
+          document.getElementById("turtle-bg-speech").textContent = "「中咗～乖乖飲一啖啦！」";
+          showPenaltyToast("🍻 中招！你飲 1 啖（+22%）");
+        }
+      } else {
+        // 唔同手指 → 即時攻守交換
+        turtleState.role = turtleState.role === "attacker" ? "defender" : "attacker";
+        const nowAtk = turtleState.role === "attacker" ? "你轉做進攻方" : "啤酒妹轉做進攻方";
+        statusEl.textContent = `↔️ 唔同手指（你 ${pFinger} 號 vs 啤酒妹 ${bFinger} 號）！即時攻守交換 → ${nowAtk}！`;
+        resEl.textContent = "今鋪冇人飲，揀定下一隻手指再喊「翹」！";
+        document.getElementById("turtle-bg-speech").textContent =
+          turtleState.role === "attacker" ? "「到我翹你啦，睇實我～」" : "「走甩咗？下鋪你估我邊隻～」";
+      }
+
+      renderTurtleHands();
+      updateTurtleHUD();
+      updateDrunkUI();
+
+      if (state.drunk.player >= 100) {
+        turtleState.phase = "ended";
+        statusEl.textContent = "🤮 你飲爆醉倒喺枱 2！撳【重開呢局】再戰。";
+        showPenaltyToast("🤮 枱 2 飲爆！可重開或返大廳");
+      } else if (turtleState.bgDrunk >= 100) {
+        turtleState.phase = "ended";
+        statusEl.textContent = "🏆 啤酒妹飲醉認輸！枱 2 通關！";
+        showPenaltyToast("🏆 贏咗啤酒妹！好感伏筆已累積");
+      }
     }
 
     updateLobbyHUD();
