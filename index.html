@@ -887,17 +887,19 @@
     .turtle-3d-stage {
       position: relative;
       width: 100%;
-      height: 220px;
+      height: 240px;
       border-radius: 14px;
       overflow: hidden;
-      border: 1.5px solid rgba(255, 204, 51, 0.5);
-      background: radial-gradient(circle at 50% 25%, rgba(255, 77, 148, 0.22), rgba(10, 5, 18, 0.96));
-      box-shadow: inset 0 0 36px rgba(0, 240, 255, 0.14);
+      border: 2px solid rgba(255, 204, 51, 0.55);
+      background: #0a060f;
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.85), 0 0 22px rgba(255, 77, 148, 0.16);
     }
     #turtle-3d-canvas {
       width: 100%;
       height: 100%;
       display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
     }
     .turtle-3d-hud {
       position: absolute;
@@ -936,7 +938,6 @@
     }
 
   </style>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 </head>
 <body>
 
@@ -3306,220 +3307,246 @@
 
 
 
-    // === 枱 2：3D 動態舞台（Three.js + 呼吸／翹指彈跳） ===
+    // === 枱 2：像素手掌＋前臂動態舞台（參考像素插畫風格） ===
     const turtle3D = {
       initialized: false,
-      scene: null,
-      camera: null,
-      renderer: null,
-      bgHandGroup: null,
-      pHandGroup: null,
-      bgFingers: [],
-      pFingers: [],
-      bgPalm: null,
-      pPalm: null,
-      ringMesh: null,
+      canvas: null,
+      ctx: null,
+      offCanvas: null,
+      offCtx: null,
       animId: null,
       mode: "idle", // 'idle' | 'chanting' | 'resolved' | 'match'
       chantStart: 0,
       resolveTime: 0,
       bgTargetFinger: 2,
-      pTargetFinger: 2,
-      bgCurrentFinger: 2,
-      pCurrentFinger: 2
+      pTargetFinger: 2
     };
-
-    function build3DHand(isBg) {
-      const group = new THREE.Group();
-      const skinMat = new THREE.MeshStandardMaterial({
-        color: isBg ? 0xffb3d1 : 0xffe0c2,
-        roughness: 0.45,
-        metalness: 0.08
-      });
-      const palmGeo = new THREE.BoxGeometry(2.3, 0.42, 1.35);
-      const palm = new THREE.Mesh(palmGeo, skinMat);
-      palm.position.set(0, 0, 0);
-      group.add(palm);
-
-      const fingers = [];
-      const fingerSpecs = [
-        { x: -0.95, len: 0.72, r: 0.19, z: 0.35 },
-        { x: -0.48, len: 1.05, r: 0.17, z: 0.05 },
-        { x: 0.0,   len: 1.18, r: 0.18, z: 0.0 },
-        { x: 0.48,  len: 1.02, r: 0.17, z: 0.05 },
-        { x: 0.92,  len: 0.78, r: 0.16, z: 0.12 }
-      ];
-
-      fingerSpecs.forEach((spec, i) => {
-        const pivot = new THREE.Group();
-        pivot.position.set(spec.x, 0.18, spec.z);
-
-        const fMat = new THREE.MeshStandardMaterial({
-          color: isBg ? 0xff66a3 : 0x00f0ff,
-          emissive: 0x000000,
-          roughness: 0.35,
-          metalness: 0.2
-        });
-        const geo = new THREE.CapsuleGeometry(spec.r, spec.len * 0.55, 6, 10);
-        const mesh = new THREE.Mesh(geo, fMat);
-        mesh.position.set(0, spec.len * 0.45, 0);
-        pivot.add(mesh);
-
-        group.add(pivot);
-        fingers.push({ pivot, mesh, mat: fMat, baseLen: spec.len, index: i + 1 });
-      });
-
-      return { group, palm, fingers };
-    }
 
     function initTurtle3D() {
       const stage = document.getElementById("turtle-3d-stage");
       const canvas = document.getElementById("turtle-3d-canvas");
-      if (!stage || !canvas || typeof THREE === "undefined") return;
+      if (!stage || !canvas) return;
+
+      const w = Math.max(320, stage.clientWidth || 760);
+      const h = Math.max(180, stage.clientHeight || 240);
+      canvas.width = w;
+      canvas.height = h;
 
       if (!turtle3D.initialized) {
-        const w = Math.max(320, stage.clientWidth || 760);
-        const h = Math.max(180, stage.clientHeight || 220);
+        const pxW = 256;
+        const pxH = 128;
+        const off = document.createElement("canvas");
+        off.width = pxW;
+        off.height = pxH;
+        const offCtx = off.getContext("2d");
+        offCtx.imageSmoothingEnabled = false;
 
-        const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
-        camera.position.set(0, 4.4, 7.6);
-        camera.lookAt(0, 0.4, 0);
+        const ctx = canvas.getContext("2d");
+        ctx.imageSmoothingEnabled = false;
 
-        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-        renderer.setSize(w, h, false);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-
-        const ambient = new THREE.AmbientLight(0xffffff, 0.75);
-        scene.add(ambient);
-
-        const keyLight = new THREE.DirectionalLight(0xffcc33, 1.4);
-        keyLight.position.set(4, 8, 5);
-        scene.add(keyLight);
-
-        const rimLight = new THREE.PointLight(0xff4d94, 2.2, 18);
-        rimLight.position.set(-4, 3, 2);
-        scene.add(rimLight);
-
-        const cyanLight = new THREE.PointLight(0x00f0ff, 2.0, 18);
-        cyanLight.position.set(4, 3, -2);
-        scene.add(cyanLight);
-
-        // 霓虹圓枱面
-        const tableGeo = new THREE.CylinderGeometry(4.4, 4.6, 0.28, 36);
-        const tableMat = new THREE.MeshStandardMaterial({
-          color: 0x1b1029,
-          roughness: 0.25,
-          metalness: 0.75
-        });
-        const tableMesh = new THREE.Mesh(tableGeo, tableMat);
-        tableMesh.position.y = -0.65;
-        scene.add(tableMesh);
-
-        const ringGeo = new THREE.TorusGeometry(4.35, 0.06, 12, 64);
-        const ringMat = new THREE.MeshBasicMaterial({ color: 0xffcc33 });
-        const ringMesh = new THREE.Mesh(ringGeo, ringMat);
-        ringMesh.rotation.x = Math.PI / 2;
-        ringMesh.position.y = -0.5;
-        scene.add(ringMesh);
-
-        const bgBuilt = build3DHand(true);
-        bgBuilt.group.position.set(0, 0.15, -1.75);
-        bgBuilt.group.rotation.y = Math.PI;
-        scene.add(bgBuilt.group);
-
-        const pBuilt = build3DHand(false);
-        pBuilt.group.position.set(0, 0.15, 1.75);
-        scene.add(pBuilt.group);
-
-        turtle3D.scene = scene;
-        turtle3D.camera = camera;
-        turtle3D.renderer = renderer;
-        turtle3D.bgHandGroup = bgBuilt.group;
-        turtle3D.pHandGroup = pBuilt.group;
-        turtle3D.bgPalm = bgBuilt.palm;
-        turtle3D.pPalm = pBuilt.palm;
-        turtle3D.bgFingers = bgBuilt.fingers;
-        turtle3D.pFingers = pBuilt.fingers;
-        turtle3D.ringMesh = ringMesh;
+        turtle3D.canvas = canvas;
+        turtle3D.ctx = ctx;
+        turtle3D.offCanvas = off;
+        turtle3D.offCtx = offCtx;
         turtle3D.initialized = true;
 
-        const animate3D = (now) => {
-          turtle3D.animId = requestAnimationFrame(animate3D);
+        const drawPixelHand = (octx, cx, cy, opts) => {
+          const {
+            mirrorX = 1,
+            tilt = 0,
+            lift = 0,
+            raisedFinger = 2,
+            showRaised = false,
+            isMatch = false,
+            palette
+          } = opts;
+
+          octx.save();
+          octx.translate(cx, cy - lift);
+          octx.scale(mirrorX, 1);
+          octx.rotate(tilt);
+
+          const snap = (v) => Math.round(v);
+
+          // 前臂（斜向伸出，參考像素插畫）
+          const armPts = [
+            [-4, 18], [16, 12], [58, 44], [46, 56]
+          ];
+          const drawPoly = (pts, fill) => {
+            octx.fillStyle = fill;
+            octx.beginPath();
+            octx.moveTo(snap(pts[0][0]), snap(pts[0][1]));
+            for (let i = 1; i < pts.length; i++) octx.lineTo(snap(pts[i][0]), snap(pts[i][1]));
+            octx.closePath();
+            octx.fill();
+          };
+
+          // 深色外框輪廓
+          octx.fillStyle = palette.outline;
+          octx.beginPath();
+          octx.ellipse(0, 2, 18, 13, -0.25, 0, Math.PI * 2);
+          octx.fill();
+          drawPoly([[-6, 16], [18, 9], [64, 45], [48, 60]], palette.outline);
+
+          // 前臂本體＋陰影＋高光邊
+          drawPoly([[-2, 16], [16, 11], [56, 44], [46, 54]], palette.skinMid);
+          drawPoly([[4, 14], [16, 11], [56, 44], [51, 49]], palette.skinShade);
+          drawPoly([[-2, 16], [5, 14], [46, 54], [41, 51]], palette.skinHi);
+
+          // 5 根手指（1=指公, 2=食指, 3=中指, 4=無名指, 5=尾指）
+          const fingers = [
+            { id: 1, x: 14,  y: 2,   w: 6, h: 14, angle: 0.72 },
+            { id: 2, x: 6,   y: -12, w: 5, h: 20, angle: -0.22 },
+            { id: 3, x: -2,  y: -15, w: 5, h: 23, angle: -0.05 },
+            { id: 4, x: -10, y: -12, w: 5, h: 21, angle: 0.14 },
+            { id: 5, x: -17, y: -6,  w: 4, h: 16, angle: 0.34 }
+          ];
+
+          fingers.forEach(f => {
+            const isTarget = showRaised && f.id === raisedFinger;
+            const popY = isTarget ? -7 : 0;
+            const popScale = isTarget ? 1.18 : 1.0;
+
+            octx.save();
+            octx.translate(snap(f.x), snap(f.y + popY));
+            octx.rotate(f.angle);
+            octx.scale(popScale, popScale);
+
+            // 指外框
+            octx.fillStyle = isTarget ? (isMatch ? "#ff3b30" : "#ffcc33") : palette.outline;
+            octx.fillRect(-Math.round(f.w / 2) - 1, -f.h - 1, f.w + 2, f.h + 2);
+
+            // 指肉色
+            octx.fillStyle = palette.skinMid;
+            octx.fillRect(-Math.round(f.w / 2), -f.h, f.w, f.h);
+
+            // 指側陰影
+            octx.fillStyle = palette.skinShade;
+            octx.fillRect(Math.round(f.w / 2) - 2, -f.h + 1, 2, f.h - 1);
+
+            // 指尖高光 / 翹起發光
+            octx.fillStyle = isTarget ? (isMatch ? "#ff9e99" : "#fff3b0") : palette.skinHi;
+            octx.fillRect(-Math.round(f.w / 2), -f.h, 2, Math.min(6, f.h));
+
+            // 關節暗線
+            octx.fillStyle = palette.crease;
+            octx.fillRect(-Math.round(f.w / 2) + 1, Math.round(-f.h * 0.45), f.w - 1, 1);
+
+            octx.restore();
+          });
+
+          // 手掌本體＋掌紋像素線
+          octx.fillStyle = palette.skinMid;
+          octx.beginPath();
+          octx.ellipse(0, 1, 15, 10, -0.22, 0, Math.PI * 2);
+          octx.fill();
+
+          octx.fillStyle = palette.skinShade;
+          octx.fillRect(4, 2, 10, 8);
+
+          octx.fillStyle = palette.crease;
+          octx.fillRect(-8, 0, 12, 1);
+          octx.fillRect(-5, 4, 9, 1);
+          octx.fillRect(-2, -3, 6, 1);
+
+          // 選中／翹中光圈
+          if (showRaised) {
+            octx.strokeStyle = isMatch ? "#ff3b30" : "#ffcc33";
+            octx.lineWidth = 2;
+            octx.strokeRect(-22, -38, 44, 52);
+          }
+
+          octx.restore();
+        };
+
+        const paletteBg = {
+          outline: "#1a0814",
+          skinMid: "#f6b2c6",
+          skinShade: "#b85c7e",
+          skinHi: "#ffe3ec",
+          crease: "#7a2c4d"
+        };
+        const paletteP = {
+          outline: "#071622",
+          skinMid: "#f2b89a",
+          skinShade: "#9d5a6c",
+          skinHi: "#ffe7d6",
+          crease: "#683649"
+        };
+
+        const animatePixel = (now) => {
+          turtle3D.animId = requestAnimationFrame(animatePixel);
           const t = now * 0.001;
+          const octx = turtle3D.offCtx;
+          const pw = turtle3D.offCanvas.width;
+          const ph = turtle3D.offCanvas.height;
 
-          // 呼吸／輕微漂浮
-          const breathBg = Math.sin(t * 2.4) * 0.09;
-          const breathP  = Math.sin(t * 2.4 + 1.1) * 0.09;
+          // 背景：深黑霓虹像素格＋中心光暈
+          octx.fillStyle = "#0b0612";
+          octx.fillRect(0, 0, pw, ph);
 
-          let bgLift = breathBg;
-          let pLift  = breathP;
-          let chantPulse = 0;
+          octx.fillStyle = turtle3D.mode === "match" ? "rgba(255,59,48,0.16)" : "rgba(255,204,51,0.06)";
+          for (let x = 0; x < pw; x += 16) {
+            octx.fillRect(x, 0, 1, ph);
+          }
+          for (let y = 0; y < ph; y += 16) {
+            octx.fillRect(0, y, pw, 1);
+          }
+
+          // 中央對決分割線
+          octx.fillStyle = turtle3D.mode === "match" ? "#ff3b30" : "rgba(255,204,51,0.35)";
+          octx.fillRect(Math.floor(pw / 2) - 1, 14, 2, ph - 28);
+
+          const drunkJitter = (state.drunk.player / 100) * 3.2;
+          const jx = Math.sin(t * 7.5) * drunkJitter;
+          const jy = Math.cos(t * 6.2) * drunkJitter;
+
+          let liftBg = Math.sin(t * 2.5) * 4;
+          let liftP  = Math.sin(t * 2.5 + 1.2) * 4;
+          let showRaised = false;
+          let isMatch = turtle3D.mode === "match";
 
           if (turtle3D.mode === "chanting") {
             const elapsed = now - turtle3D.chantStart;
-            const beat = Math.sin(elapsed * 0.022);
-            chantPulse = Math.max(0, beat);
-            bgLift += Math.abs(beat) * 0.45;
-            pLift  += Math.abs(beat) * 0.45;
+            const beat = Math.abs(Math.sin(elapsed * 0.022));
+            liftBg += beat * 11;
+            liftP  += beat * 11;
           } else if (turtle3D.mode === "resolved" || turtle3D.mode === "match") {
             const dt = (now - turtle3D.resolveTime) * 0.001;
-            const bounce = Math.max(0, Math.exp(-dt * 3.5) * Math.cos(dt * 14));
-            bgLift += bounce * 0.55;
-            pLift  += bounce * 0.55;
+            const bounce = Math.max(0, Math.exp(-dt * 3.2) * Math.abs(Math.cos(dt * 12)));
+            liftBg += bounce * 13;
+            liftP  += bounce * 13;
+            showRaised = true;
           }
 
-          turtle3D.bgHandGroup.position.y = 0.15 + bgLift;
-          turtle3D.pHandGroup.position.y  = 0.15 + pLift;
-          turtle3D.bgHandGroup.rotation.z = Math.sin(t * 1.4) * 0.05;
-          turtle3D.pHandGroup.rotation.z  = -Math.sin(t * 1.4) * 0.05;
+          // 左：啤酒妹像素手；右：你嘅像素手
+          drawPixelHand(octx, 64 + jx * 0.5, 68 + jy * 0.5, {
+            mirrorX: 1,
+            tilt: -0.18 + Math.sin(t * 1.8) * 0.05,
+            lift: liftBg,
+            raisedFinger: turtle3D.bgTargetFinger,
+            showRaised,
+            isMatch,
+            palette: paletteBg
+          });
 
-          // 5 隻手指翹起動畫
-          const updateFingers = (fingers, activeId, isMatch, isBg) => {
-            fingers.forEach((f, idx) => {
-              const id = idx + 1;
-              const isTarget = (turtle3D.mode === "resolved" || turtle3D.mode === "match") && id === activeId;
-              const isPreview = turtle3D.mode === "chanting" && id === activeId;
-              const targetRotX = isTarget ? -0.58 : (isPreview ? -0.22 * chantPulse : 0.18);
-              const targetScaleY = isTarget ? 1.38 : (isPreview ? 1.12 : 1.0);
-              f.pivot.rotation.x += (targetRotX - f.pivot.rotation.x) * 0.22;
-              f.mesh.scale.y += (targetScaleY - f.mesh.scale.y) * 0.22;
-              if (isTarget && isMatch) {
-                f.mat.emissive.setHex(0xff3b30);
-                f.mat.emissiveIntensity = 0.85;
-              } else if (isTarget) {
-                f.mat.emissive.setHex(0xffcc33);
-                f.mat.emissiveIntensity = 0.7;
-              } else {
-                f.mat.emissive.setHex(isBg ? 0x33081c : 0x052833);
-                f.mat.emissiveIntensity = 0.25;
-              }
-            });
-          };
+          drawPixelHand(octx, 192 - jx, 68 - jy, {
+            mirrorX: -1,
+            tilt: 0.18 - Math.sin(t * 1.8 + 0.8) * 0.05,
+            lift: liftP,
+            raisedFinger: turtle3D.pTargetFinger,
+            showRaised,
+            isMatch,
+            palette: paletteP
+          });
 
-          updateFingers(turtle3D.bgFingers, turtle3D.bgTargetFinger, turtle3D.mode === "match", true);
-          updateFingers(turtle3D.pFingers,  turtle3D.pTargetFinger,  turtle3D.mode === "match", false);
-
-          // 鏡頭微晃（醉度越高晃得越明顯）
-          const drunkShake = (state.drunk.player / 100) * 0.18;
-          camera.position.x = Math.sin(t * 1.1) * (0.25 + drunkShake);
-          camera.position.y = 4.4 + Math.cos(t * 1.5) * (0.12 + drunkShake * 0.5);
-          camera.lookAt(0, 0.4, 0);
-
-          if (turtle3D.ringMesh) {
-            turtle3D.ringMesh.material.color.setHex(turtle3D.mode === "match" ? 0xff3b30 : 0xffcc33);
-          }
-
-          renderer.render(scene, camera);
+          // 放大輸出到主畫布（像素感）
+          const ctx = turtle3D.ctx;
+          ctx.clearRect(0, 0, turtle3D.canvas.width, turtle3D.canvas.height);
+          ctx.drawImage(turtle3D.offCanvas, 0, 0, turtle3D.canvas.width, turtle3D.canvas.height);
         };
-        turtle3D.animId = requestAnimationFrame(animate3D);
+        turtle3D.animId = requestAnimationFrame(animatePixel);
       }
-
-      const w = Math.max(320, stage.clientWidth || 760);
-      const h = Math.max(180, stage.clientHeight || 220);
-      turtle3D.renderer.setSize(w, h, false);
-      turtle3D.camera.aspect = w / h;
-      turtle3D.camera.updateProjectionMatrix();
     }
 
     function setTurtle3DState(mode, pFinger, bFinger, calloutText) {
