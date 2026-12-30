@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>夜蒲大話骰 3人局 變異版 - Prototype v0.5</title>
+  <title>夜蒲大話骰 3人局 變異關主版 - Prototype v0.6</title>
   <style>
     :root {
       --bg-dark: #120b18;
@@ -149,6 +149,12 @@
       font-weight: 700;
     }
 
+    .aff-badge {
+      font-size: 0.72rem;
+      color: #ff9ec7;
+      font-weight: 800;
+    }
+
     .table-area {
       flex: 1;
       display: flex;
@@ -291,14 +297,10 @@
     }
 
     @media (min-width: 840px) {
-      .player-section .die.eng-word {
-        font-size: 0.88rem;
-      }
+      .player-section .die.eng-word { font-size: 0.88rem; }
     }
 
-    .die.swap-anim {
-      animation: swapFlash 0.38s ease;
-    }
+    .die.swap-anim { animation: swapFlash 0.38s ease; }
 
     .die.hidden {
       background: linear-gradient(135deg, #3b1e54, #221033);
@@ -314,7 +316,6 @@
       transform: translateY(-3px) scale(1.06);
     }
 
-    /* 醉酒鎖定模糊：睇唔到該粒骰 */
     .die.drunk-blind {
       color: transparent;
       background: radial-gradient(circle, rgba(255, 255, 255, 0.55) 0%, rgba(120, 90, 150, 0.72) 100%);
@@ -346,44 +347,23 @@
       box-shadow: 0 0 20px rgba(255, 204, 51, 0.15);
     }
 
-    .bid-label {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-bottom: 2px;
-    }
+    .bid-label { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 2px; }
+    .bid-main { font-size: 1.32rem; font-weight: 900; color: var(--gold); letter-spacing: 0.5px; }
+    .bid-sub { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
 
-    .bid-main {
-      font-size: 1.32rem;
-      font-weight: 900;
-      color: var(--gold);
-      letter-spacing: 0.5px;
-    }
-
-    .bid-sub {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    /* 玩家叫數限時倒數條（獨立於 2.5 秒截開條） */
-    .turn-timer-wrap {
+    .turn-timer-wrap, .intercept-bar-wrap {
       margin-top: 6px;
       display: none;
       flex-direction: column;
       gap: 3px;
     }
 
-    .turn-timer-wrap.active { display: flex; }
+    .turn-timer-wrap.active, .intercept-bar-wrap.active { display: flex; }
 
-    .turn-timer-text {
-      font-size: 0.76rem;
-      font-weight: 900;
-      color: var(--gold);
-    }
-
+    .turn-timer-text { font-size: 0.76rem; font-weight: 900; color: var(--gold); }
     .turn-timer-text.urgent { color: var(--danger); }
 
-    .turn-timer-track {
+    .turn-timer-track, .intercept-track {
       width: 100%;
       height: 6px;
       background: rgba(255, 255, 255, 0.12);
@@ -398,30 +378,7 @@
       transition: width 0.08s linear;
     }
 
-    /* 2.5秒限時截開進度條 */
-    .intercept-bar-wrap {
-      margin-top: 6px;
-      display: none;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .intercept-bar-wrap.active { display: flex; }
-
-    .intercept-text {
-      font-size: 0.76rem;
-      font-weight: 900;
-      color: #ff6b8b;
-    }
-
-    .intercept-track {
-      width: 100%;
-      height: 7px;
-      background: rgba(255, 255, 255, 0.12);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
+    .intercept-text { font-size: 0.76rem; font-weight: 900; color: #ff6b8b; }
     .intercept-fill {
       height: 100%;
       width: 100%;
@@ -429,13 +386,7 @@
       transition: width 0.05s linear;
     }
 
-    .player-section {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 5px;
-    }
-
+    .player-section { display: flex; flex-direction: column; align-items: center; gap: 5px; }
     .player-bar-row {
       width: 100%;
       max-width: 460px;
@@ -446,11 +397,7 @@
       font-weight: 800;
     }
 
-    .player-hint {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      text-align: center;
-    }
+    .player-hint { font-size: 0.78rem; color: var(--text-muted); text-align: center; }
 
     .controls-panel {
       background: var(--panel-bg);
@@ -522,12 +469,7 @@
     }
 
     .stepper button:active { transform: scale(0.92); }
-
-    .stepper-val {
-      font-weight: 800;
-      font-size: 0.92rem;
-      text-align: center;
-    }
+    .stepper-val { font-weight: 800; font-size: 0.92rem; text-align: center; }
 
     .btn-follow-car {
       height: 38px;
@@ -545,11 +487,7 @@
     .btn-follow-car:active:not(:disabled) { transform: scale(0.96); }
     .btn-follow-car:disabled { opacity: 0.32; cursor: not-allowed; }
 
-    .mode-switch-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 7px;
-    }
+    .mode-switch-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
 
     .mode-btn {
       height: 36px;
@@ -592,11 +530,7 @@
       box-shadow: 0 0 18px rgba(0, 240, 255, 0.9);
     }
 
-    .actions-row {
-      display: grid;
-      grid-template-columns: 1.4fr 1fr 1.15fr;
-      gap: 7px;
-    }
+    .actions-row { display: grid; grid-template-columns: 1.4fr 1fr 1.15fr; gap: 7px; }
 
     .action-btn {
       padding: 11px 6px;
@@ -617,11 +551,7 @@
       box-shadow: 0 4px 14px rgba(0, 114, 255, 0.4);
     }
 
-    .btn-open {
-      background: linear-gradient(135deg, #ff9500, #ff5e3a);
-      color: #fff;
-    }
-
+    .btn-open { background: linear-gradient(135deg, #ff9500, #ff5e3a); color: #fff; }
     .btn-double {
       background: linear-gradient(135deg, #ff2d55, #af002d);
       color: #fff;
@@ -672,18 +602,8 @@
       box-shadow: 0 0 30px rgba(255, 77, 148, 0.35);
     }
 
-    .modal-card h2 {
-      margin: 0 0 10px;
-      color: var(--gold);
-      font-size: 1.35rem;
-    }
-
-    .modal-card p {
-      color: var(--text-main);
-      font-size: 0.93rem;
-      line-height: 1.55;
-      margin: 0 0 18px;
-    }
+    .modal-card h2 { margin: 0 0 10px; color: var(--gold); font-size: 1.35rem; }
+    .modal-card p { color: var(--text-main); font-size: 0.93rem; line-height: 1.55; margin: 0 0 16px; }
 
     .modal-btn {
       width: 100%;
@@ -695,6 +615,23 @@
       font-weight: 900;
       font-size: 1rem;
       cursor: pointer;
+    }
+
+    .modal-btn.secondary {
+      background: rgba(255, 255, 255, 0.14);
+      margin-top: 8px;
+    }
+
+    .countdown-pill {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 45, 85, 0.22);
+      border: 1px solid #ff6b8b;
+      color: #ff9ec7;
+      font-weight: 900;
+      font-size: 0.85rem;
+      margin-bottom: 12px;
     }
   </style>
 </head>
@@ -717,6 +654,7 @@
       <div class="center-status-stack">
         <div id="mode-badge" class="mode-badge">1點萬能</div>
         <div id="dir-badge" class="dir-badge">方向：未定</div>
+        <div id="aff-badge" class="aff-badge">IU 好感：0</div>
       </div>
 
       <div class="status-box">
@@ -753,7 +691,7 @@
             <div class="npc-avatar avatar-keung" id="avatar-keung">🧔</div>
             <div class="npc-meta">
               <div class="npc-name-row">
-                <span>阿強（酒膽王）</span>
+                <span>阿強（關主酒膽）</span>
                 <span style="color:#00f0ff;font-size:0.72rem;">愛叫齋</span>
               </div>
               <div class="dice-row" id="dice-keung" style="margin-top:4px;"></div>
@@ -770,7 +708,6 @@
         <div class="bid-main" id="current-bid-text">未有人叫數</div>
         <div class="bid-sub" id="rule-hint-text">開局先揀【傳左 IU】定【傳右阿強】，冇揀自罰 10%！</div>
 
-        <!-- 玩家叫數限時倒數條 -->
         <div id="turn-timer-wrap" class="turn-timer-wrap">
           <div class="turn-timer-text" id="turn-timer-text">⏱️ 叫數限時：30.0s</div>
           <div class="turn-timer-track">
@@ -778,7 +715,6 @@
           </div>
         </div>
 
-        <!-- 2.5秒限時截開進度條 -->
         <div id="intercept-bar-wrap" class="intercept-bar-wrap">
           <div class="intercept-text" id="intercept-text">⚡ 2.5秒內可隨時撳【開骰 / 劈酒開】截停佢！</div>
           <div class="intercept-track">
@@ -851,6 +787,18 @@
     </div>
   </div>
 
+  <!-- 5秒幫頂彈窗 -->
+  <div id="cover-overlay" class="overlay">
+    <div class="modal-card">
+      <div class="countdown-pill" id="cover-countdown">⏳ 5.0s｜逾時預設由得 IU 飲</div>
+      <h2>⚡ 阿強劈 IU 兩杯！</h2>
+      <p id="cover-desc">阿強睇穿 IU 吹水，要劈佢兩杯！你要幫 IU 頂酒定由得佢飲（鎖 90%）？</p>
+      <button type="button" class="modal-btn" onclick="chooseCoverIu(true)">🍺 我幫 IU 頂！（你 +25%，IU 好感 +20）</button>
+      <button type="button" class="modal-btn secondary" onclick="chooseCoverIu(false)">由得 IU 飲（IU 鎖 90%）</button>
+    </div>
+  </div>
+
+  <!-- 結算彈窗 -->
   <div id="result-overlay" class="overlay">
     <div class="modal-card">
       <h2 id="modal-title">開骰結果</h2>
@@ -866,6 +814,7 @@
     const state = {
       dice: { player: [], iu: [], keung: [] },
       drunk: { player: 0, iu: 0, keung: 0 },
+      iuAffection: 0,
       starter: "player",
       direction: null,
       selectedStartDir: null,
@@ -878,13 +827,19 @@
       wantBreakFei: false,
       roundOver: false,
       gameOver: false,
+      clearedStage: false,
+      npcMutualOpenUsedThisRound: false,
+      keungSplitIuUsed: false, // 全場大話骰限 1 次
+      coverPromptActive: false,
+      coverTimerId: null,
+      coverDeadline: 0,
       interceptActive: false,
       interceptTimer: null,
       interceptAnim: null,
       playerHasBidThisRound: false,
       blindedDiceIndices: [],
-      displayOrder: [0, 1, 2, 3, 4], // 僅影響畫面顯示順序，不改實際骰數
-      engDiceMap: {},                 // { [diceIndex]: 'ONE' | 'TWO' | 'FOUR' | 'SIX' }
+      displayOrder: [0, 1, 2, 3, 4],
+      engDiceMap: {},
       swapInterval: null,
       turnTimerId: null,
       turnDeadline: 0,
@@ -892,10 +847,18 @@
       lastSwappedIndices: []
     };
 
-    function initGame() {
-      state.drunk = { player: 0, iu: 0, keung: 0 };
+    function initGame(preserveDrunk = false) {
+      if (!preserveDrunk) {
+        state.drunk = { player: 0, iu: 0, keung: 0 };
+        state.iuAffection = 0;
+      } else {
+        state.drunk.iu = Math.min(80, state.drunk.iu);
+        state.drunk.keung = 0;
+      }
       state.starter = "player";
       state.gameOver = false;
+      state.clearedStage = false;
+      state.keungSplitIuUsed = false;
       updateDrunkUI();
       startNewRound("player");
     }
@@ -918,6 +881,8 @@
       state.wantZhai = false;
       state.wantBreakFei = false;
       state.roundOver = false;
+      state.npcMutualOpenUsedThisRound = false;
+      state.coverPromptActive = false;
       state.interceptActive = false;
       state.playerHasBidThisRound = false;
       state.blindedDiceIndices = [];
@@ -949,13 +914,13 @@
     function clearAllTimers() {
       clearInterceptTimers();
       clearPlayerTurnTimer();
+      clearCoverTimer();
       if (state.swapInterval) {
         clearInterval(state.swapInterval);
         state.swapInterval = null;
       }
     }
 
-    // 玩家叫數限時曲線（0% 無限時，10% 起步越嚟越短）
     function getPlayerTurnLimitSeconds() {
       const d = state.drunk.player;
       if (d <= 0) return 0;
@@ -972,7 +937,7 @@
       const text = document.getElementById("turn-timer-text");
 
       const sec = getPlayerTurnLimitSeconds();
-      if (sec <= 0 || state.roundOver || state.gameOver || state.activeTurn !== "player") {
+      if (sec <= 0 || state.roundOver || state.gameOver || state.coverPromptActive || state.activeTurn !== "player") {
         wrap.classList.remove("active");
         return;
       }
@@ -982,16 +947,13 @@
       wrap.classList.add("active");
 
       const tick = () => {
-        if (state.roundOver || state.gameOver || state.activeTurn !== "player") {
+        if (state.roundOver || state.gameOver || state.coverPromptActive || state.activeTurn !== "player") {
           clearPlayerTurnTimer();
           return;
         }
         const remainMs = Math.max(0, state.turnDeadline - Date.now());
-        const pct = (remainMs / state.turnDurationMs) * 100;
-        const remainSec = (remainMs / 1000).toFixed(1);
-
-        fill.style.width = `${pct}%`;
-        text.textContent = `⏱️ 叫數限時：${remainSec}s（醉度 ${state.drunk.player}%）`;
+        fill.style.width = `${(remainMs / state.turnDurationMs) * 100}%`;
+        text.textContent = `⏱️ 叫數限時：${(remainMs / 1000).toFixed(1)}s（醉度 ${state.drunk.player}%）`;
         text.classList.toggle("urgent", remainMs <= 4000);
 
         if (remainMs <= 0) {
@@ -1013,13 +975,10 @@
     }
 
     function handlePlayerTurnTimeout() {
-      if (state.roundOver || state.gameOver || state.activeTurn !== "player") return;
+      if (state.roundOver || state.gameOver || state.coverPromptActive || state.activeTurn !== "player") return;
 
       const d = state.drunk.player;
-      let penalty = 0;
-      if (d >= 75) penalty = 15;
-      else if (d >= 50) penalty = 10;
-      else if (d >= 30) penalty = 5;
+      const penalty = d >= 75 ? 15 : (d >= 50 ? 10 : (d >= 30 ? 5 : 0));
 
       if (penalty > 0) {
         state.drunk.player = Math.min(100, state.drunk.player + penalty);
@@ -1033,7 +992,6 @@
         showPenaltyToast("⏱️ 叫數逾時！系統幫你自動跟叫！");
       }
 
-      // 開局未叫過就直接幫你隨機揀方向＋叫最細合法數
       if (state.currentBid === null) {
         state.selectedStartDir = Math.random() < 0.5 ? "left" : "right";
         state.selQty = 3;
@@ -1056,7 +1014,6 @@
       }
     }
 
-    // 記憶干擾：叫完一次先鎖定模糊、英文骰面（1/2/4/6）同換位計時
     function getTargetBlindCount() {
       if (!state.playerHasBidThisRound || state.roundOver) return 0;
       if (state.drunk.player >= 75) return 2;
@@ -1072,7 +1029,6 @@
     }
 
     function applyPostBidMemoryInterference() {
-      // 1. 模糊粒數鎖定
       const blindTarget = getTargetBlindCount();
       const blindCur = state.blindedDiceIndices.filter(i => i >= 0 && i < 5);
       while (blindCur.length < blindTarget) {
@@ -1081,7 +1037,6 @@
       }
       state.blindedDiceIndices = blindCur.slice(0, blindTarget);
 
-      // 2. 英文骰面（只改 1=ONE, 2=TWO, 4=FOUR, 6=SIX）
       const engTarget = getTargetEngCount();
       const eligibleIndices = [0, 1, 2, 3, 4].filter(idx => ENG_WORDS[state.dice.player[idx]]);
       const currentEngKeys = Object.keys(state.engDiceMap).map(Number).filter(idx => eligibleIndices.includes(idx));
@@ -1099,7 +1054,6 @@
       }
       state.engDiceMap = nextEngMap;
 
-      // 3. 60%+ 醉度啟動偶爾換位（只改畫面 displayOrder）
       if (state.drunk.player >= 60 && !state.swapInterval) {
         state.swapInterval = setInterval(() => {
           if (state.roundOver || state.gameOver || !state.playerHasBidThisRound || state.drunk.player < 60) return;
@@ -1112,9 +1066,7 @@
             state.displayOrder[b] = tmp;
             state.lastSwappedIndices = [a, b];
             renderPlayerDice(false);
-            setTimeout(() => {
-              state.lastSwappedIndices = [];
-            }, 420);
+            setTimeout(() => { state.lastSwappedIndices = []; }, 420);
           }
         }, 4200);
       }
@@ -1158,10 +1110,7 @@
           (isSwapped ? " swap-anim" : "");
 
         div.textContent = engWord ? engWord : `${val}`;
-
-        if (revealMode && isMatchingDie(val, targetFace, effectiveZhai)) {
-          div.classList.add("highlight");
-        }
+        if (revealMode && isMatchingDie(val, targetFace, effectiveZhai)) div.classList.add("highlight");
         row.appendChild(div);
       });
     }
@@ -1177,9 +1126,7 @@
         } else {
           div.className = "die" + (val === 1 ? " one-point" : "");
           div.textContent = `${val}`;
-          if (isMatchingDie(val, targetFace, effectiveZhai)) {
-            div.classList.add("highlight");
-          }
+          if (isMatchingDie(val, targetFace, effectiveZhai)) div.classList.add("highlight");
         }
         row.appendChild(div);
       });
@@ -1269,9 +1216,7 @@
         if (state.wantBreakFei) return qty >= prev.qty * 2;
         return qty > prev.qty || (qty === prev.qty && face > prev.face);
       }
-      if (state.wantZhai) {
-        return qty > prev.qty || (qty === prev.qty && face >= prev.face);
-      }
+      if (state.wantZhai) return qty > prev.qty || (qty === prev.qty && face >= prev.face);
       return qty > prev.qty || (qty === prev.qty && face > prev.face);
     }
 
@@ -1287,7 +1232,7 @@
       document.getElementById("sel-qty").textContent = state.selQty;
       document.getElementById("sel-face").textContent = state.selFace;
 
-      const isMyTurn = state.activeTurn === "player" && !state.roundOver;
+      const isMyTurn = state.activeTurn === "player" && !state.roundOver && !state.coverPromptActive;
 
       const dirRow = document.getElementById("direction-row");
       if (isMyTurn && state.currentBid === null) {
@@ -1337,7 +1282,7 @@
       else if (!state.isGlobalZhai && state.wantZhai) bidBtn.textContent = `叫 ${state.selQty}個${state.selFace} 齋！`;
       else bidBtn.textContent = `叫 ${state.selQty}個${state.selFace}`;
 
-      const canOpen = !state.roundOver && state.currentBid !== null && state.currentBid.bidder !== "player" && (isMyTurn || state.interceptActive);
+      const canOpen = !state.roundOver && !state.coverPromptActive && state.currentBid !== null && state.currentBid.bidder !== "player" && (isMyTurn || state.interceptActive);
       document.getElementById("btn-open").disabled = !canOpen;
       document.getElementById("btn-double").disabled = !canOpen;
     }
@@ -1374,17 +1319,10 @@
       const triggeredZhai = !state.isGlobalZhai && state.wantZhai;
       const finalIsZhai = state.isGlobalZhai ? !brokeZhai : state.wantZhai;
 
-      state.currentBid = {
-        qty: state.selQty,
-        face: state.selFace,
-        isZhai: finalIsZhai,
-        bidder: "player"
-      };
-
+      state.currentBid = { qty: state.selQty, face: state.selFace, isZhai: finalIsZhai, bidder: "player" };
       if (triggeredZhai) state.isGlobalZhai = true;
       if (brokeZhai) state.isGlobalZhai = false;
 
-      // 叫完一次先啟動記憶干擾（模糊 / 英文 1,2,4,6 / 60%+ 換位）
       state.playerHasBidThisRound = true;
       applyPostBidMemoryInterference();
       renderPlayerDice(false);
@@ -1402,8 +1340,73 @@
       setTimeout(() => npcTurn(nextSeat), 950);
     }
 
+    // 5秒幫頂彈窗：逾時預設「由得佢飲」
+    function openKeungSplitIuPrompt() {
+      clearAllTimers();
+      state.keungSplitIuUsed = true;
+      state.coverPromptActive = true;
+      updateControlsState();
+
+      const overlay = document.getElementById("cover-overlay");
+      const countdownEl = document.getElementById("cover-countdown");
+      const descEl = document.getElementById("cover-desc");
+
+      const bid = state.currentBid;
+      descEl.innerHTML = `阿強指住 IU 叫嘅 <b>${bid.qty} 個 ${bid.face}</b> 話吹水，劈佢兩杯！<br>你要幫 IU 頂酒定由得佢飲（鎖 90%）？`;
+
+      state.coverDeadline = Date.now() + 5000;
+      overlay.classList.add("show");
+
+      const tick = () => {
+        const remainMs = Math.max(0, state.coverDeadline - Date.now());
+        countdownEl.textContent = `⏳ ${(remainMs / 1000).toFixed(1)}s｜逾時預設由得 IU 飲`;
+        if (remainMs <= 0) {
+          chooseCoverIu(false);
+        }
+      };
+
+      tick();
+      state.coverTimerId = setInterval(tick, 80);
+    }
+
+    function clearCoverTimer() {
+      if (state.coverTimerId) {
+        clearInterval(state.coverTimerId);
+        state.coverTimerId = null;
+      }
+      document.getElementById("cover-overlay").classList.remove("show");
+    }
+
+    function chooseCoverIu(cover) {
+      if (!state.coverPromptActive) return;
+      clearCoverTimer();
+      state.coverPromptActive = false;
+
+      if (cover) {
+        state.drunk.player = Math.min(100, state.drunk.player + 25);
+        state.iuAffection += 20;
+        updateDrunkUI();
+        setNpcSpeech("iu", "「嘩……你真係幫我頂咗兩杯呀？多謝你，我好鍾意你～」");
+        showPenaltyToast("💖 幫 IU 頂酒！你 +25% 醉度，IU 好感 +20");
+
+        if (state.drunk.player >= 100) {
+          triggerSelfDrinkOut("player", "你為咗幫 IU 頂酒直接飲爆嘔吐啦！");
+          return;
+        }
+        state.starter = "player";
+        setTimeout(() => startNewRound("player"), 1100);
+      } else {
+        state.drunk.iu = Math.min(90, state.drunk.iu + 30);
+        updateDrunkUI();
+        setNpcSpeech("iu", "「嗚……頂住先，仲未醉爆，我繼續陪你哋玩！」");
+        showPenaltyToast("🍺 由得 IU 飲！IU 醉度鎖定 90%");
+        state.starter = "iu";
+        setTimeout(() => startNewRound("iu"), 1100);
+      }
+    }
+
     function npcTurn(seat) {
-      if (state.roundOver || state.gameOver || state.activeTurn !== seat) return;
+      if (state.roundOver || state.gameOver || state.coverPromptActive || state.activeTurn !== seat) return;
 
       const prev = state.currentBid;
       const myDice = state.dice[seat];
@@ -1415,13 +1418,9 @@
         const nextSeat = getNextSeat(seat);
 
         if (myDrunk >= 70 && Math.random() < 0.35) {
-          state.drunk[seat] = Math.min(100, state.drunk[seat] + 10);
+          state.drunk[seat] = Math.min(90, state.drunk[seat] + 10);
           updateDrunkUI();
-          showPenaltyToast(`🍺 ${NAMES[seat]} 飲大咗唔記得講方向，自罰 10%！`);
-          if (state.drunk[seat] >= 100) {
-            triggerSelfDrinkOut(seat, `${NAMES[seat]} 飲大咗唔記得講方向，自罰 10% 直接飲爆！`);
-            return;
-          }
+          showPenaltyToast(`🍺 ${NAMES[seat]} 飲大咗唔記得講方向，自罰 10%（鎖 90%）！`);
         }
 
         const counts = countDiceFaces(myDice, false);
@@ -1444,21 +1443,47 @@
         return;
       }
 
+      // 全場限 1 次：阿強劈 IU
+      if (
+        seat === "keung" &&
+        prev.bidder === "iu" &&
+        !state.keungSplitIuUsed &&
+        state.drunk.iu >= 50 &&
+        state.drunk.iu <= 75 &&
+        prev.qty >= 6
+      ) {
+        setNpcSpeech("keung", "「IU 你吹大咗！我劈你兩杯！」");
+        setTimeout(() => openKeungSplitIuPrompt(), 750);
+        return;
+      }
+
       const ownMatch = myDice.filter(d => isMatchingDie(d, prev.face, state.isGlobalZhai)).length;
       const unknownExp = (state.isGlobalZhai || prev.face === 1) ? (10 / 6) : (10 / 3);
       const estimatedTotal = ownMatch + unknownExp;
       const bluffGap = prev.qty - estimatedTotal;
 
+      // 阿強關主判定較準，65%+ 醉開始死撐少開人
       let openChance = 0;
-      if (bluffGap >= 2.6) openChance = 0.85;
-      else if (bluffGap >= 1.6) openChance = seat === "iu" ? 0.58 : 0.42;
-      else if (bluffGap >= 0.8) openChance = seat === "iu" ? 0.28 : 0.16;
-      else openChance = 0.06 + drunkFactor * 0.22;
+      if (seat === "keung") {
+        if (myDrunk >= 65) openChance = bluffGap >= 3.2 ? 0.45 : 0.08;
+        else if (bluffGap >= 2.5) openChance = 0.78;
+        else if (bluffGap >= 1.7) openChance = 0.42;
+        else openChance = 0.07;
+      } else {
+        if (bluffGap >= 2.6) openChance = 0.82;
+        else if (bluffGap >= 1.6) openChance = 0.55;
+        else if (bluffGap >= 0.8) openChance = 0.25;
+        else openChance = 0.08 + drunkFactor * 0.2;
+      }
 
-      if (prev.qty >= 11) openChance = Math.max(openChance, 0.82);
+      if (prev.qty >= 12) openChance = Math.max(openChance, 0.85);
 
-      if (Math.random() < openChance) {
-        const isDouble = (bluffGap >= 2.7 && Math.random() < 0.45) || (myDrunk >= 65 && Math.random() < 0.4);
+      const isMutualNpcOpen = prev.bidder !== "player";
+      const canOpenNow = !isMutualNpcOpen || !state.npcMutualOpenUsedThisRound;
+
+      if (canOpenNow && Math.random() < openChance) {
+        if (isMutualNpcOpen) state.npcMutualOpenUsedThisRound = true;
+        const isDouble = (bluffGap >= 2.8 && Math.random() < 0.45) || (seat === "iu" && myDrunk >= 65 && Math.random() < 0.35);
         const targetName = NAMES[prev.bidder];
         if (seat === "iu") setNpcSpeech("iu", isDouble ? `「${targetName}肯定吹水！劈酒開你！」` : `「我開 ${targetName}！」`);
         else setNpcSpeech("keung", isDouble ? `「劈酒開 ${targetName}，飲兩大杯！」` : `「唔信！開 ${targetName}！」`);
@@ -1477,7 +1502,10 @@
         nextFace = 2;
       }
 
-      if (drunkFactor > 0.5 && Math.random() < 0.35) {
+      // 阿強 90% 以下減少無端自殺叫數；65%+ 開始死撐加碼
+      if (seat === "keung" && myDrunk >= 65 && Math.random() < 0.45) {
+        nextQty = Math.min(14, nextQty + 1);
+      } else if (seat === "iu" && drunkFactor > 0.5 && Math.random() < 0.35) {
         nextQty = Math.min(15, nextQty + 1);
       }
 
@@ -1488,11 +1516,19 @@
         triggeredZhai = true;
       }
 
-      if (state.isGlobalZhai && myOnes >= 2 && prev.qty * 2 <= 10 && Math.random() < 0.5) {
-        nextQty = prev.qty * 2;
-        nextFace = 3;
-        nextZhai = false;
-        brokeZhai = true;
+      // 破齋 AI 修正（3人局 15 粒骰上限：雙倍 <= 14）
+      const doubleQty = prev.qty * 2;
+      if (state.isGlobalZhai && doubleQty <= 14) {
+        const breakChance = seat === "keung"
+          ? (myOnes >= 1 ? 0.55 : (myDrunk >= 60 ? 0.4 : 0.14))
+          : (myOnes >= 2 ? 0.35 : (prev.qty <= 4 && Math.random() < 0.2 ? 0.2 : 0));
+
+        if (Math.random() < breakChance) {
+          nextQty = doubleQty;
+          nextFace = prev.face === 1 ? 2 : prev.face;
+          nextZhai = false;
+          brokeZhai = true;
+        }
       }
 
       state.currentBid = {
@@ -1513,7 +1549,7 @@
       } else {
         if (brokeZhai) setNpcSpeech("keung", `「哈哈！${state.currentBid.qty} 個 ${nextFace} 【飛】！破你齋！」`);
         else if (triggeredZhai) setNpcSpeech("keung", `「玩陰啲！${state.currentBid.qty} 個 ${nextFace} 【齋】！」`);
-        else if (myDrunk >= 65) setNpcSpeech("keung", `「飲！再嚟 ${state.currentBid.qty} 個 ${nextFace}${nextZhai ? " 齋" : ""}！」`);
+        else if (myDrunk >= 65) setNpcSpeech("keung", `「唔信邪！再嚟 ${state.currentBid.qty} 個 ${nextFace}${nextZhai ? " 齋" : ""}！」`);
         else setNpcSpeech("keung", `「小意思，${state.currentBid.qty} 個 ${nextFace}${nextZhai ? " 齋" : ""}。」`);
       }
 
@@ -1541,8 +1577,7 @@
 
       state.interceptAnim = setInterval(() => {
         const elapsed = Date.now() - startTime;
-        const pct = Math.max(0, 100 - (elapsed / duration) * 100);
-        fill.style.width = `${pct}%`;
+        fill.style.width = `${Math.max(0, 100 - (elapsed / duration) * 100)}%`;
       }, 50);
 
       state.interceptTimer = setTimeout(() => {
@@ -1661,7 +1696,16 @@
       let basePenalty = isDouble ? 50 : 25;
       if (loser === "keung") basePenalty = isDouble ? 40 : 20;
 
-      state.drunk[loser] = Math.min(100, state.drunk[loser] + basePenalty);
+      const isNpcMutual = opener !== "player" && bid.bidder !== "player";
+      const prevDrunk = state.drunk[loser];
+      let nextDrunk = Math.min(100, prevDrunk + basePenalty);
+
+      // NPC 互開 90% 封頂鎖血
+      if (isNpcMutual && nextDrunk >= 100) {
+        nextDrunk = Math.max(prevDrunk, 90);
+      }
+
+      state.drunk[loser] = nextDrunk;
       updateDrunkUI();
 
       state.starter = loser;
@@ -1677,26 +1721,29 @@
         `${bidderName}叫：<b>${bid.qty} 個 ${bid.face}</b>（${modeDesc}）<br>` +
         `全場 15 粒骰實際共有：<b>${actualCount} 個</b><br><br>` +
         `判定：${bidSuccess ? `${bidderName}叫中！${openerName}開錯骰` : `${bidderName}吹大咗！${openerName}抓到正`}<br>` +
-        `結果：<b>${loserName}</b> 罰飲 <b>${cupsText}</b>！`;
+        `結果：<b>${loserName}</b> 罰飲 <b>${cupsText}</b>` +
+        (isNpcMutual && state.drunk[loser] === 90 ? "（NPC 互開鎖 90%）" : "") + "！";
 
       if (state.drunk.player >= 100) {
         state.gameOver = true;
         title = "🤮 你飲爆嘔吐啦！";
         desc += "<br><br>你衝去廁所抱住馬桶，今晚同 IU 約會嘅機會泡湯……";
-      } else if (state.drunk.iu >= 100) {
-        state.gameOver = true;
-        title = "💖 IU 飲醉啦！約會達成！";
-        desc += "<br><br>IU 臉紅紅挨埋你膊頭：「好暈呀……你送我返屋企好唔好？」（解鎖約會劇情！）";
       } else if (state.drunk.keung >= 100) {
-        state.gameOver = true;
-        title = "🏆 連酒膽王阿強都飲爆埋！";
-        desc += "<br><br>阿強趴低喺枱面不省人事，全場剩低你同 IU 獨處！";
+        state.clearedStage = true;
+        title = "🏆 贏咗阿強！大話骰過關！";
+        desc += `<br><br>阿強飲爆認輸！你目前醉度 <b>${state.drunk.player}%</b>、IU 好感 <b>${state.iuAffection}</b>，準備接下一隻酒 Game！`;
       }
 
       setTimeout(() => {
         document.getElementById("modal-title").innerHTML = title;
         document.getElementById("modal-desc").innerHTML = desc;
-        document.getElementById("modal-btn").textContent = state.gameOver ? "再玩一晚" : `下一局（由 ${NAMES[state.starter]} 開局）`;
+        if (state.gameOver) {
+          document.getElementById("modal-btn").textContent = "再玩一晚";
+        } else if (state.clearedStage) {
+          document.getElementById("modal-btn").textContent = "保留醉度，重開測試下一輪";
+        } else {
+          document.getElementById("modal-btn").textContent = `下一局（由 ${NAMES[state.starter]} 開局）`;
+        }
         document.getElementById("result-overlay").classList.add("show");
       }, 1050);
     }
@@ -1713,7 +1760,8 @@
 
     function handleModalNext() {
       document.getElementById("result-overlay").classList.remove("show");
-      if (state.gameOver) initGame();
+      if (state.gameOver) initGame(false);
+      else if (state.clearedStage) initGame(true);
       else startNewRound(state.starter);
     }
 
@@ -1726,6 +1774,8 @@
 
       document.getElementById("keung-drunk-text").textContent = `${state.drunk.keung}%`;
       document.getElementById("keung-drunk-bar").style.width = `${state.drunk.keung}%`;
+
+      document.getElementById("aff-badge").textContent = `IU 好感：${state.iuAffection}`;
 
       const hint = document.getElementById("drunk-effect-hint");
       const limitSec = getPlayerTurnLimitSeconds();
@@ -1760,7 +1810,7 @@
       document.getElementById(`speech-${seat}`).textContent = text;
     }
 
-    initGame();
+    initGame(false);
   </script>
 </body>
 </html>
