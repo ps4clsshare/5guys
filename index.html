@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>夜蒲大話骰 3人局 變異關主版 - Prototype v0.8.0</title>
+  <title>夜蒲大話骰 3人局 變異關主版 - Prototype v0.9.0</title>
   <style>
     :root {
       --bg-dark: #120b18;
@@ -649,6 +649,7 @@
       toiletUsed: false,
       keungTauntUsed: false,
       keungTauntBoostActive: false,
+      keungLockedIn: false,
       iuAskUsed: false,
       keungTeaseIuCount: 0,
       iuMoveTableUsed: false,
@@ -708,6 +709,7 @@
         state.beerGirlCount = 0;
         state.toiletUsed = false;
         state.keungTauntUsed = false;
+        state.keungLockedIn = false;
         state.iuAskUsed = false;
         state.keungTeaseIuCount = 0;
         state.iuMoveTableUsed = false;
@@ -729,6 +731,7 @@
       state.pendingHoldHandCheck = false;
       state.roundBlurAllPlayerDice = false;
       state.keungTauntBoostActive = false;
+      state.keungLockedIn = false;
       state.pendingNudgeQty = false;
       state.starter = "player";
       state.gameOver = false;
@@ -934,6 +937,11 @@
     }
 
     function applyPostBidMemoryInterference() {
+      if (state.roundBlurAllPlayerDice) {
+        state.blindedDiceIndices = [0, 1, 2, 3, 4];
+        state.engDiceMap = {};
+        return;
+      }
       const blindTarget = getTargetBlindCount();
       const blindCur = state.blindedDiceIndices.filter(i => i >= 0 && i < 5);
       while (blindCur.length < blindTarget) {
@@ -1327,7 +1335,7 @@
 
       if (cover) {
         state.drunk.player = Math.min(100, state.drunk.player + 25);
-        state.iuAffection += 20;
+        state.iuAffection += 14;
         updateDrunkUI();
         setNpcSpeech("iu", "「嘩……你真係幫我頂咗兩杯呀？多謝你，我好鍾意你～」");
         showPenaltyToast("💖 幫 IU 頂酒！");
@@ -1366,7 +1374,7 @@
             label: "順勢笑返佢",
             cls: "modal-btn",
             onClick: () => {
-              state.iuAffection += 20;
+              state.iuAffection += 12;
               state.roundBlurAllPlayerDice = true;
               state.pendingNudgeQty = true;
               state.playerHasBidThisRound = true;
@@ -1599,23 +1607,43 @@
         const playerExp = (state.isGlobalZhai || prev.face === 1) ? (5 / 6) : (5 / 3);
         const bluffGap = prev.qty - (ownMatch + playerExp);
 
-        // 阿強精準抓包玩家吹水，自己極少亂開
-        if (bluffGap >= 1.25 && Math.random() < 0.85) {
-          setNpcSpeech("keung", "「1v1 仲想呃我？開你！」");
-          setTimeout(() => resolveRound("keung", false), 750);
+        // 1v1 隻揪：阿強高命中抓包 + 壓線卡位（減少跟車磨死）
+        const duelOpenProb = bluffGap >= 0.85 ? 0.90 : (prev.qty >= maxDice - 1 ? 0.75 : 0.14);
+        if (Math.random() < duelOpenProb) {
+          const isDouble = bluffGap >= 1.8 && Math.random() < 0.5;
+          setNpcSpeech("keung", isDouble ? "「1v1 仲想呃我？劈酒開你！」" : "「1v1 仲想呃我？開你！」");
+          setTimeout(() => resolveRound("keung", isDouble), 700);
           return;
         }
 
+        const counts = countDiceFaces(myDice, state.isGlobalZhai);
+        let bestFace = prev.face;
+        let bestScore = -1;
+        for (let f = 2; f <= 6; f++) {
+          const score = counts[f] + (f === prev.face ? 0.6 : 0);
+          if (score > bestScore) { bestScore = score; bestFace = f; }
+        }
+
         let nextQty = prev.qty;
-        let nextFace = prev.face + 1;
-        if (nextFace > 6) { nextQty += 1; nextFace = 2; }
+        let nextFace = bestFace;
+        if (nextQty < maxDice - 2 && Math.random() < 0.55) {
+          nextQty = Math.min(maxDice, prev.qty + 2);
+          nextFace = bestFace;
+        } else if (prev.face < 6 && bestFace > prev.face) {
+          nextQty = prev.qty;
+          nextFace = bestFace;
+        } else {
+          nextQty = prev.qty + 1;
+          nextFace = prev.face < 6 ? Math.max(2, bestFace) : 2;
+        }
+
         if (nextQty > maxDice) {
           setNpcSpeech("keung", "「頂到盡啦，開你！」");
-          setTimeout(() => resolveRound("keung", false), 750);
+          setTimeout(() => resolveRound("keung", false), 700);
           return;
         }
         state.currentBid = { qty: nextQty, face: nextFace, isZhai: state.isGlobalZhai, bidder: "keung" };
-        setNpcSpeech("keung", `「穩陣啲，${nextQty} 個 ${nextFace}！你敢唔敢開？」`);
+        setNpcSpeech("keung", `「睇實你張底牌！${nextQty} 個 ${nextFace}，夠膽就開！」`);
         afterNpcBid("keung");
         return;
       }
@@ -1660,8 +1688,16 @@
 
       let openChance = 0;
       if (seat === "keung") {
-        if (myDrunk >= 65) openChance = bluffGap >= 3.2 ? 0.45 : 0.08;
-        else if (bluffGap >= 2.5) openChance = 0.78;
+        if (myDrunk >= 60) {
+          if (!state.keungLockedIn) {
+            state.keungLockedIn = true;
+            setNpcSpeech("keung", "「飲到呢度先係啱啱入定……你每一步我都睇穿晒！」");
+          }
+          if (bluffGap >= 2.2) openChance = 0.88;
+          else if (bluffGap >= 1.35) openChance = 0.72;
+          else if (bluffGap >= 0.7) openChance = 0.35;
+          else openChance = 0.12;
+        } else if (bluffGap >= 2.5) openChance = 0.78;
         else if (bluffGap >= 1.7) openChance = 0.42;
         else openChance = 0.07;
       } else {
@@ -1690,7 +1726,15 @@
       let brokeZhai = false, triggeredZhai = false;
 
       if (nextFace > 6) { nextQty += 1; nextFace = 2; }
-      if (seat === "keung" && myDrunk >= 65 && Math.random() < 0.45) nextQty = Math.min(14, nextQty + 1);
+      if (seat === "keung" && myDrunk >= 60) {
+        const counts = countDiceFaces(myDice, nextZhai);
+        let bestFace = nextFace, maxC = -1;
+        for (let f = 2; f <= 6; f++) {
+          if (counts[f] > maxC) { maxC = counts[f]; bestFace = f; }
+        }
+        if (nextQty === prev.qty && bestFace > prev.face) nextFace = bestFace;
+        if (prev.qty < 11 && Math.random() < 0.25) nextQty = Math.min(14, nextQty + 1);
+      }
       else if (seat === "iu" && drunkFactor > 0.5 && Math.random() < 0.35) nextQty = Math.min(15, nextQty + 1);
 
       const myOnes = myDice.filter(d => d === 1).length;
@@ -1862,13 +1906,15 @@
       const loser = bidSuccess ? opener : bid.bidder;
 
       let basePenalty = isDouble ? 50 : 25;
-      if (loser === "keung") basePenalty = isDouble ? 40 : 20;
+      if (loser === "keung") basePenalty = isDouble ? 30 : 15;
       if (loser === "keung" && isDouble && state.keungTauntBoostActive) {
         basePenalty = 40;
         state.keungTauntBoostActive = false;
+      state.keungLockedIn = false;
       }
       if (wasDuel && loser === "player") {
         basePenalty = isDouble ? 60 : 50; // 隻揪輸咗：普通開 +25%（即 50%）
+        state.pendingNudgeQty = true; // 單挑輸咗下一局起跳壓力
       }
 
       const isNpcMutual = opener !== "player" && bid.bidder !== "player";
@@ -1895,6 +1941,8 @@
         (isNpcMutual && state.drunk[loser] === 90 ? "（NPC 互開鎖 90%）" : "") + "！";
 
       if (caughtKeungBluff && !bidSuccess) {
+        setNpcSpeech("iu", "「……好啦，算你眼光準，今鋪當我唔知你冇聽我話。」");
+        showPenaltyToast("😏 捉中阿強！IU 細聲讓步");
         desc += `<br><br>💬 <i>IU 細細聲：「……好啦，算你眼光準，今鋪當我唔知你冇聽我話。」</i>`;
       }
 
