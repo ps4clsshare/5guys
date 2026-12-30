@@ -426,23 +426,34 @@
     }
     .btn-follow-car:disabled { opacity: 0.32; cursor: not-allowed; }
 
-    .btn-wink-iu {
-      height: 38px;
-      border-radius: 10px;
-      font-weight: 900;
-      font-size: 0.85rem;
-      cursor: pointer;
-      padding: 0 8px;
-      border: 1.5px solid #ff7ab3;
-      background: rgba(255, 77, 148, 0.16);
-      color: #fbcfe8;
-      white-space: nowrap;
+    .intercept-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
-    .btn-wink-iu:disabled { opacity: 0.32; cursor: not-allowed; }
-    .btn-wink-iu.ready {
-      border-color: var(--gold);
-      box-shadow: 0 0 12px rgba(255, 204, 51, 0.45);
+    .btn-wink-iu {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      height: 30px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 0.78rem;
+      cursor: pointer;
+      padding: 0 11px;
+      border: 1.5px solid var(--gold);
+      background: linear-gradient(135deg, rgba(255, 77, 148, 0.35), rgba(255, 204, 51, 0.25));
       color: #fff;
+      box-shadow: 0 0 12px rgba(255, 204, 51, 0.45);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-wink-iu.show {
+      display: inline-flex;
+    }
+    .btn-wink-iu:active {
+      transform: scale(0.95);
     }
 
 
@@ -874,7 +885,10 @@
         </div>
 
         <div id="intercept-bar-wrap" class="intercept-bar-wrap">
-          <div class="intercept-text" id="intercept-text">⚡ 3.0秒內可隨時撳【開骰 / 劈酒開】截停佢！</div>
+          <div class="intercept-head">
+            <div class="intercept-text" id="intercept-text">⚡ 3.0秒內可隨時撳【開骰 / 劈酒開】截停佢！</div>
+            <button type="button" id="btn-wink-iu" class="btn-wink-iu" onclick="winkAtIuToOpenKeung()">😉 向 IU 打眼色</button>
+          </div>
           <div class="intercept-track"><div id="intercept-fill" class="intercept-fill"></div></div>
         </div>
       </div>
@@ -896,7 +910,7 @@
         <button type="button" id="btn-dir-right" class="dir-btn" onclick="selectStartDirection('right')">➡️ 傳右邊（阿強先接）</button>
       </div>
 
-      <div class="selectors-row" style="grid-template-columns: 0.9fr 0.9fr 1.05fr 1.05fr;">
+      <div class="selectors-row">
         <div class="stepper">
           <button type="button" onclick="adjustQty(-1)">−</button>
           <span class="stepper-val"><span id="sel-qty">3</span> 個</span>
@@ -908,7 +922,6 @@
           <button type="button" onclick="adjustFace(1)">+</button>
         </div>
         <button type="button" id="btn-follow-car" class="btn-follow-car" onclick="quickFollowCar()" disabled>🚛 跟車加一</button>
-        <button type="button" id="btn-wink-iu" class="btn-wink-iu" onclick="winkAtIuToOpenKeung()" disabled>😉 向 IU 打眼色</button>
       </div>
 
       <div class="mode-switch-row">
@@ -1548,19 +1561,8 @@
 
       const winkBtn = document.getElementById("btn-wink-iu");
       if (winkBtn) {
-        const canWink =
-          !state.duelActive &&
-          !state.roundOver &&
-          !state.coverPromptActive &&
-          !state.eventPromptActive &&
-          state.currentBid !== null &&
-          state.currentBid.bidder === "keung" &&
-          !state.winkAtIuUsedThisRound &&
-          state.winkAtIuCooldown <= 0 &&
-          !state.npcMutualOpenUsedThisRound;
-        winkBtn.disabled = !canWink;
-        winkBtn.classList.toggle("ready", canWink);
-        winkBtn.textContent = state.winkAtIuUsedThisRound ? "😉 已打眼色" : "😉 向 IU 打眼色";
+        const showWink = canTriggerWinkAtIu() && state.interceptActive;
+        winkBtn.classList.toggle("show", showWink);
       }
     }
 
@@ -1950,18 +1952,24 @@
       state.eventPromptActive = false;
       updateControlsState();
     }
+
+
+    function canTriggerWinkAtIu() {
+      return (
+        !state.duelActive &&
+        !state.roundOver &&
+        !state.coverPromptActive &&
+        !state.eventPromptActive &&
+        state.currentBid !== null &&
+        state.currentBid.bidder === "keung" &&
+        !state.winkAtIuUsedThisRound &&
+        state.winkAtIuCooldown <= 0 &&
+        !state.npcMutualOpenUsedThisRound
+      );
+    }
+
     function winkAtIuToOpenKeung() {
-      if (
-        state.duelActive ||
-        state.roundOver ||
-        state.coverPromptActive ||
-        state.eventPromptActive ||
-        !state.currentBid ||
-        state.currentBid.bidder !== "keung" ||
-        state.winkAtIuUsedThisRound ||
-        state.winkAtIuCooldown > 0 ||
-        state.npcMutualOpenUsedThisRound
-      ) return;
+      if (!canTriggerWinkAtIu() || !state.interceptActive) return;
 
       clearInterceptTimers();
       state.interceptActive = false;
@@ -2262,14 +2270,19 @@
       updateBidBoard(triggeredZhai, brokeZhai);
       updateControlsState();
 
+      const allowWinkNow = bidderSeat === "keung" && canTriggerWinkAtIu();
+      const duration = allowWinkNow ? 6000 : 3000;
+      const secLabel = (duration / 1000).toFixed(1);
+
       const wrap = document.getElementById("intercept-bar-wrap");
       const fill = document.getElementById("intercept-fill");
       const text = document.getElementById("intercept-text");
       wrap.classList.add("active");
       fill.style.width = "100%";
-      text.textContent = `⚡ ${NAMES[bidderSeat]} 啱啱叫完！3.0秒內可隨時撳【開骰 / 劈酒開】！`;
-
-      const duration = 3000;
+      text.textContent = allowWinkNow
+        ? `⚡ 阿強叫完！${secLabel}秒內可【向 IU 打眼色】或【開骰】！`
+        : `⚡ ${NAMES[bidderSeat]} 啱啱叫完！${secLabel}秒內可隨時撳【開骰 / 劈酒開】！`;
+      updateControlsState();
       const startTime = Date.now();
       state.interceptAnim = setInterval(() => {
         fill.style.width = `${Math.max(0, 100 - ((Date.now() - startTime) / duration) * 100)}%`;
@@ -2299,6 +2312,8 @@
       if (state.interceptTimer) { clearTimeout(state.interceptTimer); state.interceptTimer = null; }
       if (state.interceptAnim) { clearInterval(state.interceptAnim); state.interceptAnim = null; }
       document.getElementById("intercept-bar-wrap").classList.remove("active");
+      const winkBtn = document.getElementById("btn-wink-iu");
+      if (winkBtn) winkBtn.classList.remove("show");
     }
 
     function countDiceFaces(diceArr, isZhai) {
@@ -2466,7 +2481,6 @@
       state.roundsCompleted += 1;
       if (state.eventCooldownRounds > 0) state.eventCooldownRounds -= 1;
       state.duelActive = false;
-      state.keungPressuredNextRound = false;
 
       document.getElementById("turn-indicator").textContent = `亮牌核對：${wasDuel ? "1v1 隻揪" : "全場"}共有 ${actualCount} 個 ${bid.face}（${effectiveZhai ? "齋" : "含1點"}）`;
       document.getElementById("btn-reopen-result").classList.add("show");
