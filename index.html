@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>夜蒲大話骰 3人局 變異關主版 - Prototype v0.9.3</title>
+  <title>夜蒲大話骰 3人局 變異關主版 - Prototype v0.9.4</title>
   <style>
     :root {
       --bg-dark: #120b18;
@@ -499,12 +499,286 @@
     }
     .modal-btn.secondary { background: rgba(255, 255, 255, 0.14); }
     .modal-btn.warn { background: linear-gradient(135deg, #ff9500, #d97706); color: #180d24; }
+
+    /* === 3-View Pixel Lobby & Title Layer === */
+    .screen-view { display: none; width: 100%; }
+    .screen-view.active { display: flex; }
+
+    #view-title {
+      width: 100%;
+      max-width: 1160px;
+      min-height: 76dvh;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+
+    .pixel-panel {
+      width: 100%;
+      max-width: 780px;
+      background: repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.02) 0px,
+          rgba(255, 255, 255, 0.02) 2px,
+          transparent 2px,
+          transparent 6px
+        ),
+        linear-gradient(180deg, rgba(32, 16, 48, 0.96) 0%, rgba(14, 7, 22, 0.98) 100%);
+      border: 4px solid var(--border-neon);
+      box-shadow: 0 0 0 4px #120b18, 0 0 36px rgba(255, 77, 148, 0.35);
+      border-radius: 6px;
+      padding: 28px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .pixel-tag {
+      align-self: center;
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: var(--cyan-neon);
+      border: 2px solid var(--cyan-neon);
+      padding: 4px 12px;
+      background: rgba(0, 240, 255, 0.08);
+    }
+
+    .pixel-title {
+      margin: 0;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 900;
+      color: var(--gold);
+      text-shadow: 3px 3px 0 #7c1d6f, 0 0 22px rgba(255, 204, 51, 0.55);
+      letter-spacing: 2px;
+    }
+
+    .pixel-scene-strip {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      font-size: 1.9rem;
+      padding: 12px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 2px dashed rgba(255, 204, 51, 0.45);
+    }
+
+    .pixel-btn {
+      padding: 14px 26px;
+      border: 3px solid #fff;
+      background: linear-gradient(180deg, #ff4d94 0%, #b5175c 100%);
+      color: #fff;
+      font-size: 1.12rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #4a0826;
+      transition: transform 0.08s ease;
+    }
+    .pixel-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #4a0826; }
+    .pixel-btn.secondary {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: var(--cyan-neon);
+      color: var(--cyan-neon);
+      box-shadow: 0 4px 0 #093545;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      letter-spacing: 0.5px;
+    }
+
+    #view-bar-lobby {
+      width: 100%;
+      max-width: 1160px;
+      flex-direction: column;
+      gap: 14px;
+      padding: 14px;
+      background: radial-gradient(circle at top, rgba(72, 26, 98, 0.55), rgba(14, 7, 22, 0.96));
+      border: 4px solid var(--cyan-neon);
+      box-shadow: 0 0 0 4px #120b18, 0 0 32px rgba(0, 240, 255, 0.25);
+      border-radius: 6px;
+    }
+
+    .lobby-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: rgba(12, 6, 18, 0.9);
+      border: 2px solid rgba(255, 204, 51, 0.5);
+      padding: 10px 14px;
+    }
+
+    .lobby-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #f3e8ff;
+    }
+
+    .lobby-zones-top {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 720px) { .lobby-zones-top { grid-template-columns: 1fr; } }
+
+    .pixel-zone {
+      background: rgba(22, 12, 34, 0.92);
+      border: 3px solid rgba(255, 77, 148, 0.65);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .pixel-zone:hover { transform: translateY(-2px); border-color: var(--gold); }
+    .pixel-zone-title { font-size: 1rem; font-weight: 900; color: var(--gold); }
+    .pixel-zone-sub { font-size: 0.84rem; color: var(--text-muted); line-height: 1.4; }
+
+    .lobby-tables-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 720px) { .lobby-tables-grid { grid-template-columns: 1fr; } }
+
+    .table-slot {
+      background: rgba(16, 9, 26, 0.94);
+      border: 3px solid rgba(255, 255, 255, 0.2);
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .table-slot.playable {
+      border-color: var(--safe);
+      box-shadow: 0 0 18px rgba(52, 199, 89, 0.25);
+    }
+    .table-slot.locked { opacity: 0.62; border-style: dashed; }
+    .table-slot-badge { font-size: 0.75rem; font-weight: 900; color: var(--safe); }
+    .table-slot.locked .table-slot-badge { color: var(--text-muted); }
+    .table-slot-name { font-size: 1.08rem; font-weight: 900; color: #fff; }
+    .table-slot-desc { font-size: 0.82rem; color: var(--text-muted); line-height: 1.38; }
+
+    .lobby-bubble {
+      background: rgba(0, 0, 0, 0.55);
+      border-left: 4px solid var(--cyan-neon);
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      color: #e0f7ff;
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+    }
+
+    #view-dice-table {
+      width: 100%;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .table-topbar-strip {
+      width: 100%;
+      max-width: 1160px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      padding: 0 4px;
+    }
+
   </style>
 </head>
 <body>
 
   <div id="penalty-toast" class="penalty-toast">🍺 開局唔講行邊面！自罰 10%！</div>
 
+  <!-- View 1: Start 畫面 -->
+  <section id="view-title" class="screen-view active">
+    <div class="pixel-panel">
+      <div class="pixel-tag">PIXEL BAR PROTOTYPE · v0.9.4</div>
+      <h1 class="pixel-title">夜蒲大話骰 3人局</h1>
+      <div class="pixel-scene-strip">
+        <span title="DJ">🎧</span>
+        <span title="吧枱">🍸</span>
+        <span title="大話骰">🎲</span>
+        <span title="IU">💃</span>
+        <span title="阿強">🧔</span>
+      </div>
+      <p style="margin:0;color:var(--text-muted);font-size:0.92rem;">
+        變異關主版｜先入酒吧大廳揀枱，枱 1 為大話骰 3 人局
+      </p>
+      <button type="button" class="pixel-btn" onclick="switchView('bar_lobby')">▶ 進入酒吧</button>
+    </div>
+  </section>
+
+  <!-- View 2: 像素酒吧大廳 -->
+  <section id="view-bar-lobby" class="screen-view">
+    <div class="lobby-topbar">
+      <div style="font-weight:900;color:var(--gold);font-size:1rem;">🍺 酒吧大廳（像素樓層）</div>
+      <div class="lobby-stats" id="lobby-stats-text">醉度: 0% | IU好感: 0 | 局數: 0</div>
+      <button type="button" class="pixel-btn secondary" onclick="switchView('title')">⬅ 返封面</button>
+    </div>
+
+    <div class="lobby-zones-top">
+      <button type="button" class="pixel-zone" onclick="interactLobbyZone('dj')">
+        <div class="pixel-zone-title">🎧 DJ 控制台</div>
+        <div class="pixel-zone-sub" id="lobby-dj-status">燈光待命｜3 倍數完場有機會觸發 Drop</div>
+      </button>
+      <button type="button" class="pixel-zone" onclick="interactLobbyZone('bar')">
+        <div class="pixel-zone-title">🍸 吧枱 &amp; 啤酒妹伏筆</div>
+        <div class="pixel-zone-sub" id="lobby-bar-status">下隻 Game 預留好感：0｜斟酒已用：0/2</div>
+      </button>
+    </div>
+
+    <div class="lobby-tables-grid">
+      <div class="table-slot playable">
+        <div>
+          <div class="table-slot-badge">● 可入座</div>
+          <div class="table-slot-name">🎲 枱 1：大話骰 3人局</div>
+          <div class="table-slot-desc">對戰 IU 與阿強，支援 1v1 隻揪、醉酒變異及 History Strip。</div>
+        </div>
+        <button type="button" class="pixel-btn" style="padding:10px;font-size:0.95rem;" onclick="enterDiceTable()">開始玩大話骰</button>
+      </div>
+
+      <div class="table-slot locked">
+        <div>
+          <div class="table-slot-badge">🔒 預留中</div>
+          <div class="table-slot-name">🥂 枱 2：未開放</div>
+          <div class="table-slot-desc">預留作下一隻酒 Game 承接位。</div>
+        </div>
+        <button type="button" class="pixel-btn secondary" disabled>敬請期待</button>
+      </div>
+
+      <div class="table-slot locked">
+        <div>
+          <div class="table-slot-badge">🔒 預留中</div>
+          <div class="table-slot-name">🃏 枱 3：未開放</div>
+          <div class="table-slot-desc">預留作額外夜蒲小遊戲。</div>
+        </div>
+        <button type="button" class="pixel-btn secondary" disabled>敬請期待</button>
+      </div>
+    </div>
+
+    <div class="lobby-bubble" id="lobby-bubble">歡迎入夜蒲酒吧！撳【枱 1：開始玩大話骰】即可入座。</div>
+  </section>
+
+  <!-- View 3: 枱 1 大話骰桌 -->
+  <section id="view-dice-table" class="screen-view">
+    <div class="table-topbar-strip">
+      <button type="button" class="pixel-btn secondary" onclick="returnToBarLobby()">⬅ 返大廳</button>
+      <div style="font-size:0.78rem;color:var(--text-muted);" id="table-habit-indicator">習慣微調：開啟</div>
+    </div>
   <div id="game-wrapper">
     <div class="top-bar">
       <div class="status-box" id="iu-status-box">
@@ -628,6 +902,7 @@
       </div>
     </div>
   </div>
+  </section>
 
   <!-- 幫頂彈窗（純手動決定，無時限） -->
   <div id="cover-overlay" class="overlay">
@@ -721,6 +996,7 @@
       turnTimerId: null,
       turnDeadline: 0,
       turnDurationMs: 0,
+      currentView: 'title',
       lastSwappedIndices: [],
       bidHistory: [],
       playerHabits: {
@@ -969,7 +1245,7 @@
 
     function getTargetBlindCount() {
       if (!state.playerHasBidThisRound || state.roundOver) return 0;
-      if (state.roundBlurAllPlayerDice) return 5; // 偷望遞眼色：暫時覆蓋為全 5 粒模糊
+      if (state.roundBlurAllPlayerDice) return 5;
       if (state.drunk.player >= 75) return 2;
       if (state.drunk.player >= 50) return 1;
       return 0;
@@ -977,7 +1253,7 @@
 
     function getTargetEngCount() {
       if (!state.playerHasBidThisRound || state.roundOver) return 0;
-      if (state.roundBlurAllPlayerDice) return 0; // 暫時覆蓋原本醉度干擾
+      if (state.roundBlurAllPlayerDice) return 0;
       if (state.drunk.player >= 75) return 2;
       if (state.drunk.player >= 50) return 1;
       return 0;
@@ -1295,7 +1571,6 @@
       setTimeout(() => npcTurn(nextSeat), 950);
     }
 
-    // 玩家決定開骰前攔截：好感度事件「突然捉實你隻手叫唔准開」
     function attemptPlayerOpen(opener, isDouble) {
       if (state.roundOver || !state.currentBid) return;
       if (
@@ -1365,7 +1640,6 @@
       resolveRound(opener, isDouble);
     }
 
-    // 幫頂彈窗：純手動決定，無時限
     function openKeungSplitIuPrompt() {
       clearAllTimers();
       state.keungSplitIuUsed = true;
@@ -1407,7 +1681,6 @@
       }
     }
 
-    // 好感度事件：偷望你手牌再遞眼色（局中、輪到你叫數前、IU 好感 >= 30、限 1 次）
     function maybeTriggerWinkEvent() {
       if (state.winkEventUsed || state.iuAffection < 30 || state.currentBid !== null) return false;
       if (Math.random() > 0.55) return false;
@@ -1483,7 +1756,6 @@
       return true;
     }
 
-    // 事件 3：阿強敬酒挑機（盲揀、不劇透數值）
     function maybeTriggerKeungTaunt() {
       if (state.keungTauntUsed || state.drunk.keung < 65 || state.currentBid !== null) return false;
       if (Math.random() > 0.65) return false;
@@ -1535,7 +1807,6 @@
       return true;
     }
 
-    // 好感度事件 1：IU 借意黐埋嚟問數（IU 醉度 40%+、全場限 1 次、IU 叫完數到你之前）
     function maybeTriggerIuAskBeforePlayerBid() {
       if (state.iuAskUsed || state.drunk.iu < 40) return false;
       if (!state.currentBid || state.currentBid.bidder !== "iu" || state.currentBid.qty >= getMaxTotalDice()) return false;
@@ -1638,7 +1909,6 @@
       const drunkFactor = myDrunk / 100;
       const maxDice = getMaxTotalDice();
 
-      // 1v1 隻揪模式：阿強約 80% 贏面壓制
       if (state.duelActive && seat === "keung") {
         if (!prev) {
           state.direction = "right";
@@ -1659,7 +1929,6 @@
         const playerExp = (state.isGlobalZhai || prev.face === 1) ? (5 / 6) : (5 / 3);
         const bluffGap = prev.qty - (ownMatch + playerExp);
 
-        // 1v1 隻揪：阿強高命中抓包 + 壓線卡位（減少跟車磨死）
         const duelOpenProb = bluffGap >= 0.85 ? 0.90 : (prev.qty >= maxDice - 1 ? 0.75 : 0.14);
         if (Math.random() < duelOpenProb) {
           const isDouble = bluffGap >= 1.8 && Math.random() < 0.5;
@@ -1760,7 +2029,7 @@
         else if (bluffGap >= 0.8) openChance = 0.25;
         else openChance = 0.08 + drunkFactor * 0.2;
       }
-      // 輕量習慣微調（封頂 ±0.10，唔做神算）
+
       if (state.playerHabits.habitTuningEnabled) {
         if (seat === "iu") {
           const zhaiDelta = state.playerHabits.recentZhaiOrFei >= 2 ? 0.08 : (state.playerHabits.recentZhaiOrFei === 1 ? 0.04 : -0.03);
@@ -2027,11 +2296,11 @@
       if (loser === "keung" && isDouble && state.keungTauntBoostActive) {
         basePenalty = 40;
         state.keungTauntBoostActive = false;
-      state.keungLockedIn = false;
+        state.keungLockedIn = false;
       }
       if (wasDuel && loser === "player") {
-        basePenalty = isDouble ? 60 : 50; // 隻揪輸咗：普通開 +25%（即 50%）
-        state.pendingNudgeQty = true; // 單挑輸咗下一局起跳壓力
+        basePenalty = isDouble ? 60 : 50;
+        state.pendingNudgeQty = true;
       }
 
       const isNpcMutual = opener !== "player" && bid.bidder !== "player";
@@ -2121,7 +2390,6 @@
       if (state.gameOver) { initGame(false); return; }
       if (state.clearedStage) { initGame(true); return; }
 
-      // 完場後每次最多彈 1 個事件（按優先次序抽中即停）
       if (tryTriggerOnePostRoundEvent()) return;
       startNewRound(state.starter);
     }
@@ -2129,7 +2397,6 @@
     function tryTriggerOnePostRoundEvent() {
       if (state.roundEventTriggered || state.eventCooldownRounds > 0) return false;
 
-      // 強制保底／高優先狀態事件（仍受冷卻與每鋪 1 次限制）
       if (!state.toiletUsed && state.drunk.player >= 50) {
         state.toiletUsed = true;
         state.roundEventTriggered = true;
@@ -2170,7 +2437,6 @@
         return true;
       }
 
-      // 統一回合後事件池（加權抽 1 個，避免排頭事件食晒位置）
       const pool = [];
 
       if (!state.karaokeUsed && state.drunk.player >= 60 && Math.random() < 0.65) {
@@ -2185,15 +2451,12 @@
       if (state.keungTeaseIuCount < 2 && (state.drunk.iu >= 50 || state.roundsCompleted % 3 === 0) && Math.random() < 0.45) {
         pool.push({ weight: 1.8, run: triggerTeaseIuEvent });
       }
-      // 啤酒妹埋嚟斟酒（限 2 次，且回合數為 2 倍數：40%）
       if (state.beerGirlCount < 2 && state.roundsCompleted % 2 === 0 && Math.random() < 0.4) {
         pool.push({ weight: 2.0, run: triggerBeerGirlEvent });
       }
-      // 新事件 A：神秘 Shot 盤埋枱（限 2 次，回合數為 2 倍數：38%）
       if (state.mysteryShotUsedCount < 2 && state.roundsCompleted % 2 === 0 && Math.random() < 0.38) {
         pool.push({ weight: 1.9, run: triggerMysteryShotEvent });
       }
-      // 新事件 B：DJ 打碟轉燈／全場乾杯（限 2 次，回合數為 3 倍數：35%）
       if (state.djDropUsedCount < 2 && state.roundsCompleted > 0 && state.roundsCompleted % 3 === 0 && Math.random() < 0.35) {
         pool.push({ weight: 1.7, run: triggerDjDropEvent });
       }
@@ -2415,115 +2678,4 @@
           {
             label: "請 IU 試一口",
             cls: "modal-btn",
-            onClick: () => {
-              state.iuAffection += 12;
-              state.drunk.iu = Math.min(90, state.drunk.iu + 12);
-              updateDrunkUI();
-              setNpcSpeech("iu", "「酸酸甜甜幾得意喎，算你有心～」");
-              openEventModal("💃 IU 試飲", "IU 細細啖飲完，好感 +12。", [
-                { label: "繼續", cls: "modal-btn", onClick: () => { closeEventModal(); if (!checkAffectionClearIfReady()) startNewRound(state.starter); } }
-              ]);
-            }
-          }
-        ]
-      );
-    }
-
-    function triggerDjDropEvent() {
-      state.djDropUsedCount += 1;
-      state.eventPromptActive = true;
-      openEventModal(
-        "🎧 DJ 轉燈 Drop！全場乾杯？",
-        "全場燈光熄晒再閃起，阿強大嗌：「跟住 Beat 嚟一啖！」",
-        [
-          {
-            label: "舉杯跟 Beat",
-            cls: "modal-btn",
-            onClick: () => {
-              state.drunk.player = Math.min(92, state.drunk.player + 8);
-              state.drunk.keung = Math.min(95, state.drunk.keung + 12);
-              state.pendingNudgeQty = true;
-              updateDrunkUI();
-              showPenaltyToast("🎧 Beat Drop！下一局起跳壓力升");
-              openEventModal("🔊 氣氛爆燈", "阿強飲多咗一啖（+12%），但下一局起跳更有壓迫感。", [
-                { label: "繼續", cls: "modal-btn", onClick: () => { closeEventModal(); startNewRound(state.starter); } }
-              ]);
-            }
-          },
-          {
-            label: "借位拍手扮飲",
-            cls: "modal-btn secondary",
-            onClick: () => {
-              state.iuAffection = Math.max(0, state.iuAffection - 6);
-              updateDrunkUI();
-              setNpcSpeech("keung", "「喂，做乜淨係拍手唔飲呀！」");
-              openEventModal("🧔 阿強篤爆", "你扮飲冇事，但阿強串你唔夠爽。", [
-                { label: "繼續", cls: "modal-btn", onClick: () => { closeEventModal(); startNewRound(state.starter); } }
-              ]);
-            }
-          }
-        ]
-      );
-    }
-
-    function applyBeerGirlPour(affBonus) {
-      state.drunk.player = Math.min(90, state.drunk.player + 5);
-      state.drunk.iu = Math.min(90, state.drunk.iu + 5);
-      state.drunk.keung = Math.min(90, state.drunk.keung + 5);
-      state.iuAffection += affBonus;
-      updateDrunkUI();
-      showPenaltyToast("🍻 啤酒妹斟酒！");
-    }
-
-    function updateDrunkUI() {
-      document.getElementById("player-drunk-text").textContent = `${state.drunk.player}%`;
-      document.getElementById("player-drunk-bar").style.width = `${state.drunk.player}%`;
-      document.getElementById("iu-drunk-text").textContent = `${state.drunk.iu}%`;
-      document.getElementById("iu-drunk-bar").style.width = `${state.drunk.iu}%`;
-      document.getElementById("keung-drunk-text").textContent = `${state.drunk.keung}%`;
-      document.getElementById("keung-drunk-bar").style.width = `${state.drunk.keung}%`;
-
-      const affEl = document.getElementById("aff-badge");
-      affEl.textContent = `IU 好感：${state.iuAffection}`;
-      affEl.classList.toggle("milestone", state.iuAffection >= 70);
-
-      const hint = document.getElementById("drunk-effect-hint");
-      const limitSec = getPlayerTurnLimitSeconds();
-      const timeLabel = limitSec > 0 ? `限時 ${limitSec}s` : "無限時";
-
-      if (state.roundBlurAllPlayerDice && !state.roundOver) {
-        hint.textContent = `😉 遞眼色覆蓋中：5 粒骰全模糊＋起跳略升｜${timeLabel}`;
-        hint.style.color = "#ff9ec7";
-      } else if (state.playerHasBidThisRound && (state.blindedDiceIndices.length > 0 || Object.keys(state.engDiceMap).length > 0)) {
-        const parts = [];
-        if (state.blindedDiceIndices.length > 0) parts.push(`模糊 ${state.blindedDiceIndices.length} 粒`);
-        if (Object.keys(state.engDiceMap).length > 0) parts.push(`數字變異 ${Object.keys(state.engDiceMap).length} 粒`);
-        if (state.drunk.player >= 60) parts.push("偶爾換位");
-        hint.textContent = `😵‍💫 變異生效：${parts.join("＋")}｜${timeLabel}`;
-        hint.style.color = "#ff6b8b";
-      } else if (state.drunk.player >= 75) {
-        hint.textContent = `⚠️ 醉度 75%+：叫一次會模糊 2 粒＋數字變異＋換位｜${timeLabel}`;
-        hint.style.color = "#ff3b30";
-      } else if (state.drunk.player >= 50) {
-        hint.textContent = `🥴 醉度 50%+：叫一次會模糊 1 粒＋數字變異${state.drunk.player >= 60 ? "＋換位" : ""}｜${timeLabel}`;
-        hint.style.color = "#ffcc33";
-      } else if (state.drunk.player >= 10) {
-        hint.textContent = `🍺 微醺狀態：5 粒骰清晰｜${timeLabel}`;
-        hint.style.color = "#00f0ff";
-      } else {
-        hint.textContent = "頭腦清醒：5 粒骰全部清晰，無限時";
-        hint.style.color = "#b39ec7";
-      }
-
-      document.getElementById("avatar-iu").textContent = state.drunk.iu >= 75 ? "😵‍💫" : (state.drunk.iu >= 40 ? "🥴" : "💃");
-      document.getElementById("avatar-keung").textContent = state.drunk.keung >= 75 ? "🤢" : (state.drunk.keung >= 40 ? "🥴" : "🧔");
-    }
-
-    function setNpcSpeech(seat, text) {
-      document.getElementById(`speech-${seat}`).textContent = text;
-    }
-
-    initGame(false);
-  </script>
-</body>
-</html>
+            onClick: ()
