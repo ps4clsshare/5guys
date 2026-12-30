@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>夜蒲大話骰 3人局 變異關主版 - Prototype v0.6.2</title>
+  <title>夜蒲大話骰 3人局 變異關主版 - Prototype v0.7.0</title>
   <style>
     :root {
       --bg-dark: #120b18;
@@ -130,6 +130,7 @@
 
     .dir-badge { font-size: 0.74rem; color: var(--cyan-neon); font-weight: 700; }
     .aff-badge { font-size: 0.72rem; color: #ff9ec7; font-weight: 800; }
+    .aff-badge.milestone { color: var(--gold); text-shadow: 0 0 8px rgba(255, 204, 51, 0.55); }
 
     .table-area {
       flex: 1;
@@ -562,7 +563,7 @@
     </div>
   </div>
 
-  <!-- 幫頂彈窗（已移除 5 秒倒數，改為純手動決定） -->
+  <!-- 幫頂彈窗（純手動決定，無時限） -->
   <div id="cover-overlay" class="overlay">
     <div class="modal-card">
       <h2>⚡ 阿強劈 IU 兩杯！</h2>
@@ -604,6 +605,11 @@
       toiletUsed: false,
       keungTauntUsed: false,
       keungTauntBoostActive: false,
+      iuAskUsed: false,
+      keungTeaseIuCount: 0,
+      iuMoveTableUsed: false,
+      pendingNudgeQty: false,
+      pendingNextGameRoute: null,
       starter: "player",
       direction: null,
       selectedStartDir: null,
@@ -617,6 +623,7 @@
       roundOver: false,
       gameOver: false,
       clearedStage: false,
+      clearRoute: null, // "iu_affection" | "keung_drunk"
       npcMutualOpenUsedThisRound: false,
       keungSplitIuUsed: false,
       coverPromptActive: false,
@@ -645,14 +652,24 @@
         state.beerGirlCount = 0;
         state.toiletUsed = false;
         state.keungTauntUsed = false;
+        state.iuAskUsed = false;
+        state.keungTeaseIuCount = 0;
+        state.iuMoveTableUsed = false;
+        state.pendingNextGameRoute = null;
       } else {
         state.drunk.iu = Math.min(80, state.drunk.iu);
         state.drunk.keung = 0;
+        if (state.clearRoute === "iu_affection") {
+          state.iuAffection = 70;
+          state.iuMoveTableUsed = false;
+        }
       }
       state.keungTauntBoostActive = false;
+      state.pendingNudgeQty = false;
       state.starter = "player";
       state.gameOver = false;
       state.clearedStage = false;
+      state.clearRoute = null;
       state.keungSplitIuUsed = false;
       state.resultModalReady = false;
       document.getElementById("btn-reopen-result").classList.remove("show");
@@ -992,7 +1009,12 @@
 
     function syncSelectorsToValidMinimum() {
       const next = getNextMinimalStep();
-      state.selQty = Math.min(15, next.qty);
+      let targetQty = Math.min(15, next.qty);
+      if (state.pendingNudgeQty && state.currentBid && state.currentBid.qty < 15) {
+        targetQty = Math.min(15, state.currentBid.qty + 2);
+      }
+      state.pendingNudgeQty = false;
+      state.selQty = targetQty;
       state.selFace = next.face;
       state.wantZhai = state.isGlobalZhai;
       state.wantBreakFei = false;
@@ -1127,6 +1149,7 @@
         updateDrunkUI();
         setNpcSpeech("iu", "「嘩……你真係幫我頂咗兩杯呀？多謝你，我好鍾意你～」");
         showPenaltyToast("💖 幫 IU 頂酒！");
+        if (checkAffectionClearIfReady()) return;
         if (state.drunk.player >= 100) {
           triggerSelfDrinkOut("player", "你為咗幫 IU 頂酒直接飲爆嘔吐啦！");
           return;
@@ -1194,6 +1217,78 @@
       );
     }
 
+    // 好感度事件 1：IU 借意黐埋嚟問數（IU 醉度 40%+、全場限 1 次、IU 叫完數到你之前）
+    function maybeTriggerIuAskBeforePlayerBid() {
+      if (state.iuAskUsed || state.drunk.iu < 40) return false;
+      if (!state.currentBid || state.currentBid.bidder !== "iu" || state.currentBid.qty >= 15) return false;
+      if (Math.random() > 0.65) return false;
+
+      state.iuAskUsed = true;
+      state.eventPromptActive = true;
+      updateControlsState();
+      setNpcSpeech("iu", "「喂……你話我今鋪有冇吹水呀？」");
+
+      openEventModal(
+        "💃 IU 借意黐埋嚟問數",
+        "IU 挨近你耳邊細聲問：「喂……你話我今鋪有冇吹水呀？」",
+        [
+          {
+            label: "信佢／幫佢圓場",
+            cls: "modal-btn",
+            onClick: () => {
+              state.iuAffection += 15;
+              state.pendingNudgeQty = true;
+              updateDrunkUI();
+              setNpcSpeech("iu", "「嘻嘻，算你識做～等陣唔好縮呀。」");
+              openEventModal(
+                "💃 IU 偷笑",
+                "「嘻嘻，算你識做～等陣唔好縮呀。」",
+                [
+                  {
+                    label: "繼續",
+                    cls: "modal-btn",
+                    onClick: () => {
+                      closeEventModal();
+                      if (checkAffectionClearIfReady()) return;
+                      syncSelectorsToValidMinimum();
+                      updateControlsState();
+                      startPlayerTurnTimer();
+                    }
+                  }
+                ]
+              );
+            }
+          },
+          {
+            label: "拆穿佢",
+            cls: "modal-btn secondary",
+            onClick: () => {
+              state.iuAffection = Math.max(0, state.iuAffection - 10);
+              updateDrunkUI();
+              setNpcSpeech("iu", "「哼，咁冇情講嘅？你等住睇實我點開你！」");
+              openEventModal(
+                "💃 IU 嘟嘴",
+                "「哼，咁冇情講嘅？你等住睇實我點開你！」",
+                [
+                  {
+                    label: "繼續",
+                    cls: "modal-btn",
+                    onClick: () => {
+                      closeEventModal();
+                      syncSelectorsToValidMinimum();
+                      updateControlsState();
+                      startPlayerTurnTimer();
+                    }
+                  }
+                ]
+              );
+            }
+          }
+        ]
+      );
+      return true;
+    }
+
     function openEventModal(title, desc, buttons) {
       document.getElementById("event-title").innerHTML = title;
       document.getElementById("event-desc").innerHTML = desc;
@@ -1245,11 +1340,12 @@
         return;
       }
 
+      // 阿強劈 IU 幫頂：門檻改為 IU 醉度 40%+
       if (
         seat === "keung" &&
         prev.bidder === "iu" &&
         !state.keungSplitIuUsed &&
-        state.drunk.iu >= 50 &&
+        state.drunk.iu >= 40 &&
         state.drunk.iu <= 75 &&
         prev.qty >= 6
       ) {
@@ -1354,8 +1450,10 @@
         state.activeTurn = nextSeat;
         highlightActiveCard(nextSeat);
         if (nextSeat === "player") {
-          syncSelectorsToValidMinimum();
           updateBidBoard();
+          updateControlsState();
+          if (bidderSeat === "iu" && maybeTriggerIuAskBeforePlayerBid()) return;
+          syncSelectorsToValidMinimum();
           updateControlsState();
           startPlayerTurnTimer();
         } else {
@@ -1414,6 +1512,22 @@
       else subText.textContent = state.currentBid.face === 1 ? "直接叫 1 點，只計 1 點本身" : "1點可當任何點數";
     }
 
+    function checkAffectionClearIfReady() {
+      if (state.iuAffection < 100) return false;
+      clearAllTimers();
+      state.roundOver = true;
+      state.clearedStage = true;
+      state.clearRoute = "iu_affection";
+      state.pendingNextGameRoute = "iu_afterparty";
+      document.getElementById("modal-title").innerHTML = "💖 IU 好感滿 100！浪漫破關！";
+      document.getElementById("modal-desc").innerHTML =
+        `IU 挨住你耳仔話：「夠啦，我哋轉場去下一隻酒 Game 玩～」<br><br>` +
+        `目前醉度：<b>${state.drunk.player}%</b>｜路線：<b>IU 好感通關（優先）</b>`;
+      document.getElementById("modal-btn").textContent = "轉去下一隻酒 Game（保留醉度）";
+      document.getElementById("result-overlay").classList.add("show");
+      return true;
+    }
+
     function resolveRound(opener, isDouble) {
       if (state.roundOver || !state.currentBid) return;
       clearAllTimers();
@@ -1465,12 +1579,21 @@
         `結果：<b>${NAMES[loser]}</b> 罰飲 <b>${cupsText}</b>` +
         (isNpcMutual && state.drunk[loser] === 90 ? "（NPC 互開鎖 90%）" : "") + "！";
 
-      if (state.drunk.player >= 100) {
+      // 雙破關優先次序：IU 好感 100 優先於灌爆阿強 100%
+      if (state.iuAffection >= 100) {
+        state.clearedStage = true;
+        state.clearRoute = "iu_affection";
+        state.pendingNextGameRoute = "iu_afterparty";
+        title = "💖 IU 好感滿 100！浪漫破關！";
+        desc += `<br><br>IU 捉住你隻手話轉場去下一隻酒 Game！你目前醉度 <b>${state.drunk.player}%</b>。`;
+      } else if (state.drunk.player >= 100) {
         state.gameOver = true;
         title = "🤮 你飲爆嘔吐啦！";
         desc += "<br><br>你衝去廁所抱住馬桶，今晚同 IU 約會嘅機會泡湯……";
       } else if (state.drunk.keung >= 100) {
         state.clearedStage = true;
+        state.clearRoute = "keung_drunk";
+        state.pendingNextGameRoute = "keung_afterparty";
         title = "🏆 贏咗阿強！大話骰過關！";
         desc += `<br><br>阿強飲爆認輸！你目前醉度 <b>${state.drunk.player}%</b>、IU 好感 <b>${state.iuAffection}</b>！`;
       }
@@ -1479,7 +1602,7 @@
       document.getElementById("modal-desc").innerHTML = desc;
       document.getElementById("modal-btn").textContent = state.gameOver
         ? "再玩一晚"
-        : (state.clearedStage ? "保留醉度，重開測試下一輪" : `下一局（由 ${NAMES[state.starter]} 開局）`);
+        : (state.clearedStage ? "轉去下一隻酒 Game（保留醉度）" : `下一局（由 ${NAMES[state.starter]} 開局）`);
 
       state.resultModalReady = true;
       state.revealTimeoutId = setTimeout(() => {
@@ -1564,6 +1687,7 @@
                       cls: "modal-btn",
                       onClick: () => {
                         closeEventModal();
+                        if (checkAffectionClearIfReady()) return;
                         showPenaltyToast("💪 死忍唔去");
                         afterPostRoundEvents();
                       }
@@ -1581,6 +1705,139 @@
     }
 
     function afterPostRoundEvents() {
+      // 好感度事件 3：IU 細聲問你轉唔轉枱玩（好感 70+、全場限 1 次）
+      if (!state.iuMoveTableUsed && state.iuAffection >= 70 && Math.random() < 0.7) {
+        state.iuMoveTableUsed = true;
+        state.eventPromptActive = true;
+        openEventModal(
+          "💬 IU 細聲問你",
+          "IU 挨近你耳仔問：「呢度咁嘈……轉唔轉枱去下一場玩？」",
+          [
+            {
+              label: "陪佢去下一場",
+              cls: "modal-btn",
+              onClick: () => {
+                state.iuAffection += 15;
+                updateDrunkUI();
+                setNpcSpeech("iu", "「好呀，我哋一陣轉場去玩另一隻酒 Game～」");
+                openEventModal(
+                  "💃 IU 暗號",
+                  "「好呀，我哋一陣轉場去玩另一隻酒 Game～」",
+                  [
+                    {
+                      label: "繼續",
+                      cls: "modal-btn",
+                      onClick: () => {
+                        closeEventModal();
+                        if (checkAffectionClearIfReady()) return;
+                        continuePostRoundBeerOrTease();
+                      }
+                    }
+                  ]
+                );
+              }
+            },
+            {
+              label: "留低打埋呢鋪",
+              cls: "modal-btn secondary",
+              onClick: () => {
+                state.iuAffection = Math.max(0, state.iuAffection - 5);
+                updateDrunkUI();
+                setNpcSpeech("iu", "「哦……咁你快啲搞掂阿強啦。」");
+                openEventModal(
+                  "💃 IU 反應",
+                  "「哦……咁你快啲搞掂阿強啦。」",
+                  [
+                    {
+                      label: "繼續",
+                      cls: "modal-btn",
+                      onClick: () => {
+                        closeEventModal();
+                        continuePostRoundBeerOrTease();
+                      }
+                    }
+                  ]
+                );
+              }
+            }
+          ]
+        );
+        return;
+      }
+
+      continuePostRoundBeerOrTease();
+    }
+
+    function continuePostRoundBeerOrTease() {
+      // 好感度事件 2：阿強起哄灌 IU（IU 醉度 50%+ 或每 3 局，全場限 2 次）
+      if (
+        state.keungTeaseIuCount < 2 &&
+        (state.drunk.iu >= 50 || state.roundsCompleted % 3 === 0) &&
+        Math.random() < 0.45
+      ) {
+        state.keungTeaseIuCount += 1;
+        state.eventPromptActive = true;
+        openEventModal(
+          "🍻 阿強起哄灌 IU",
+          "阿強舉住杯酒起哄：「喂 IU，呢杯乾咗佢先啦！」",
+          [
+            {
+              label: "擋酒／轉移火力",
+              cls: "modal-btn",
+              onClick: () => {
+                state.iuAffection += 15;
+                state.drunk.player = Math.min(90, state.drunk.player + 10);
+                updateDrunkUI();
+                setNpcSpeech("iu", "「嘩，你幫我擋咗……多謝你。」");
+                openEventModal(
+                  "💃 IU 望住你",
+                  "「嘩，你幫我擋咗……多謝你。」",
+                  [
+                    {
+                      label: "繼續",
+                      cls: "modal-btn",
+                      onClick: () => {
+                        closeEventModal();
+                        if (checkAffectionClearIfReady()) return;
+                        continueBeerGirlEvent();
+                      }
+                    }
+                  ]
+                );
+              }
+            },
+            {
+              label: "食花生",
+              cls: "modal-btn secondary",
+              onClick: () => {
+                state.iuAffection = Math.max(0, state.iuAffection - 10);
+                updateDrunkUI();
+                setNpcSpeech("keung", "「哈哈，連你都唔幫佢！」");
+                openEventModal(
+                  "🧔 阿強大笑",
+                  "「哈哈，連你都唔幫佢！」",
+                  [
+                    {
+                      label: "繼續",
+                      cls: "modal-btn",
+                      onClick: () => {
+                        closeEventModal();
+                        continueBeerGirlEvent();
+                      }
+                    }
+                  ]
+                );
+              }
+            }
+          ]
+        );
+        return;
+      }
+
+      continueBeerGirlEvent();
+    }
+
+    function continueBeerGirlEvent() {
       // 事件 1：啤酒妹埋嚟斟酒（盲揀、揀完先出效果、防自爆鎖 90%）
       if (state.beerGirlCount < 2 && state.roundsCompleted % 2 === 0 && Math.random() < 0.4) {
         state.beerGirlCount += 1;
@@ -1625,6 +1882,7 @@
                       cls: "modal-btn",
                       onClick: () => {
                         closeEventModal();
+                        if (checkAffectionClearIfReady()) return;
                         startNewRound(state.starter);
                       }
                     }
@@ -1656,7 +1914,10 @@
       document.getElementById("iu-drunk-bar").style.width = `${state.drunk.iu}%`;
       document.getElementById("keung-drunk-text").textContent = `${state.drunk.keung}%`;
       document.getElementById("keung-drunk-bar").style.width = `${state.drunk.keung}%`;
-      document.getElementById("aff-badge").textContent = `IU 好感：${state.iuAffection}`;
+
+      const affEl = document.getElementById("aff-badge");
+      affEl.textContent = `IU 好感：${state.iuAffection}`;
+      affEl.classList.toggle("milestone", state.iuAffection >= 70);
 
       const hint = document.getElementById("drunk-effect-hint");
       const limitSec = getPlayerTurnLimitSeconds();
