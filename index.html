@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>夜蒲大話骰 3人局 變異關主版 - Prototype v0.6.1</title>
+  <title>夜蒲大話骰 3人局 變異關主版 - Prototype v0.6.2</title>
   <style>
     :root {
       --bg-dark: #120b18;
@@ -437,18 +437,6 @@
     }
     .modal-btn.secondary { background: rgba(255, 255, 255, 0.14); }
     .modal-btn.warn { background: linear-gradient(135deg, #ff9500, #d97706); color: #180d24; }
-
-    .countdown-pill {
-      display: inline-block;
-      padding: 4px 12px;
-      border-radius: 999px;
-      background: rgba(255, 45, 85, 0.22);
-      border: 1px solid #ff6b8b;
-      color: #ff9ec7;
-      font-weight: 900;
-      font-size: 0.85rem;
-      margin-bottom: 10px;
-    }
   </style>
 </head>
 <body>
@@ -574,18 +562,17 @@
     </div>
   </div>
 
-  <!-- 5秒幫頂彈窗 -->
+  <!-- 幫頂彈窗（已移除 5 秒倒數，改為純手動決定） -->
   <div id="cover-overlay" class="overlay">
     <div class="modal-card">
-      <div class="countdown-pill" id="cover-countdown">⏳ 5.0s｜逾時預設由得 IU 飲</div>
       <h2>⚡ 阿強劈 IU 兩杯！</h2>
       <p id="cover-desc"></p>
-      <button type="button" class="modal-btn" onclick="chooseCoverIu(true)">🍺 我幫 IU 頂！（你 +25%，IU 好感 +20）</button>
-      <button type="button" class="modal-btn secondary" onclick="chooseCoverIu(false)">由得 IU 飲（IU 鎖 90%）</button>
+      <button type="button" class="modal-btn" onclick="chooseCoverIu(true)">🍺 幫 IU 頂</button>
+      <button type="button" class="modal-btn secondary" onclick="chooseCoverIu(false)">由得 IU 飲</button>
     </div>
   </div>
 
-  <!-- 通用事件彈窗（啤酒妹 / 廁所 / 阿強挑機） -->
+  <!-- 通用事件彈窗（盲揀 / 兩段式對白回饋） -->
   <div id="event-overlay" class="overlay">
     <div class="modal-card">
       <h2 id="event-title">酒吧事件</h2>
@@ -636,8 +623,6 @@
       eventPromptActive: false,
       resultModalReady: false,
       revealTimeoutId: null,
-      coverTimerId: null,
-      coverDeadline: 0,
       interceptActive: false,
       interceptTimer: null,
       interceptAnim: null,
@@ -730,7 +715,7 @@
     function clearAllTimers() {
       clearInterceptTimers();
       clearPlayerTurnTimer();
-      clearCoverTimer();
+      document.getElementById("cover-overlay").classList.remove("show");
       if (state.revealTimeoutId) {
         clearTimeout(state.revealTimeoutId);
         state.revealTimeoutId = null;
@@ -1117,7 +1102,7 @@
       setTimeout(() => npcTurn(nextSeat), 950);
     }
 
-    // 5秒幫頂彈窗：逾時預設由得 IU 飲
+    // 幫頂彈窗：純手動決定，無時限
     function openKeungSplitIuPrompt() {
       clearAllTimers();
       state.keungSplitIuUsed = true;
@@ -1125,34 +1110,15 @@
       updateControlsState();
 
       const overlay = document.getElementById("cover-overlay");
-      const countdownEl = document.getElementById("cover-countdown");
       const descEl = document.getElementById("cover-desc");
       const bid = state.currentBid;
-      descEl.innerHTML = `阿強指住 IU 叫嘅 <b>${bid.qty} 個 ${bid.face}</b> 話吹水，劈佢兩杯！<br>你要幫 IU 頂酒定由得佢飲（鎖 90%）？`;
-
-      state.coverDeadline = Date.now() + 5000;
+      descEl.innerHTML = `阿強指住 IU 叫嘅 <b>${bid.qty} 個 ${bid.face}</b> 話吹水，劈佢兩杯！<br>你要幫 IU 頂定由得佢飲？`;
       overlay.classList.add("show");
-
-      const tick = () => {
-        const remainMs = Math.max(0, state.coverDeadline - Date.now());
-        countdownEl.textContent = `⏳ ${(remainMs / 1000).toFixed(1)}s｜逾時預設由得 IU 飲`;
-        if (remainMs <= 0) chooseCoverIu(false);
-      };
-      tick();
-      state.coverTimerId = setInterval(tick, 80);
-    }
-
-    function clearCoverTimer() {
-      if (state.coverTimerId) {
-        clearInterval(state.coverTimerId);
-        state.coverTimerId = null;
-      }
-      document.getElementById("cover-overlay").classList.remove("show");
     }
 
     function chooseCoverIu(cover) {
       if (!state.coverPromptActive) return;
-      clearCoverTimer();
+      document.getElementById("cover-overlay").classList.remove("show");
       state.coverPromptActive = false;
 
       if (cover) {
@@ -1160,7 +1126,7 @@
         state.iuAffection += 20;
         updateDrunkUI();
         setNpcSpeech("iu", "「嘩……你真係幫我頂咗兩杯呀？多謝你，我好鍾意你～」");
-        showPenaltyToast("💖 幫 IU 頂酒！你 +25% 醉度，IU 好感 +20");
+        showPenaltyToast("💖 幫 IU 頂酒！");
         if (state.drunk.player >= 100) {
           triggerSelfDrinkOut("player", "你為咗幫 IU 頂酒直接飲爆嘔吐啦！");
           return;
@@ -1171,13 +1137,13 @@
         state.drunk.iu = Math.min(90, state.drunk.iu + 30);
         updateDrunkUI();
         setNpcSpeech("iu", "「嗚……頂住先，仲未醉爆，我繼續陪你哋玩！」");
-        showPenaltyToast("🍺 由得 IU 飲！IU 醉度鎖定 90%");
+        showPenaltyToast("🍺 IU 頂住咗");
         state.starter = "iu";
         setTimeout(() => startNewRound("iu"), 1100);
       }
     }
 
-    // 事件 3：阿強敬酒挑機（65%+ 醉，全場限 1 次）
+    // 事件 3：阿強敬酒挑機（盲揀、不劇透數值）
     function maybeTriggerKeungTaunt() {
       if (state.keungTauntUsed || state.drunk.keung < 65 || state.currentBid !== null) return;
       if (Math.random() > 0.65) return;
@@ -1189,10 +1155,10 @@
 
       openEventModal(
         "🍻 阿強敬酒挑機！",
-        "阿強醉到 65%+ 舉杯挑機：「夠薑就劈酒開我！」<br>你可以接招劈酒開、投降輸一半，或者唔劈照跟。",
+        "阿強舉起酒杯望實你：「夠薑就劈酒開我！」",
         [
           {
-            label: "🔥 接招：劈酒開（阿強罰飲維持 +40%）",
+            label: "🔥 接招：劈酒開",
             cls: "modal-btn",
             onClick: () => {
               closeEventModal();
@@ -1204,7 +1170,7 @@
             }
           },
           {
-            label: "🏳️ 投降輸一半（你 +25%，80%+ 鎖 95%，重洗骰）",
+            label: "🏳️ 投降輸一半",
             cls: "modal-btn warn",
             onClick: () => {
               closeEventModal();
@@ -1212,12 +1178,12 @@
                 ? Math.max(state.drunk.player, 95)
                 : Math.min(95, state.drunk.player + 25);
               updateDrunkUI();
-              showPenaltyToast("🏳️ 投降輸一半！重洗骰開下一局");
+              showPenaltyToast("🏳️ 認低威飲咗一半，重洗骰");
               startNewRound("player");
             }
           },
           {
-            label: "唔劈照跟（唔扣好感）",
+            label: "唔劈照跟",
             cls: "modal-btn secondary",
             onClick: () => {
               closeEventModal();
@@ -1487,7 +1453,6 @@
       state.starter = loser;
       state.roundsCompleted += 1;
 
-      // 先在枱面亮牌顯示實數，2.4 秒後先彈結算視窗（唔遮住 NPC 骰面）
       document.getElementById("turn-indicator").textContent = `亮牌核對：全場共有 ${actualCount} 個 ${bid.face}（${effectiveZhai ? "齋" : "含1點"}）`;
       document.getElementById("btn-reopen-result").classList.add("show");
 
@@ -1549,40 +1514,62 @@
       if (state.gameOver) { initGame(false); return; }
       if (state.clearedStage) { initGame(true); return; }
 
-      // 事件 2：玩家完局時醉度達 50%（全場限 1 次）
+      // 事件 2：玩家申請去廁所（兩段式盲揀：先選去/唔去，再出對白＋套用效果）
       if (!state.toiletUsed && state.drunk.player >= 50) {
         state.toiletUsed = true;
         state.eventPromptActive = true;
         openEventModal(
           "🚻 申請去廁所？",
-          "你醉度已經達 50%！要唔要去申請去廁所？",
+          "你醉度已經上到一半，個肚有啲頂，要唔要去申請去廁所？",
           [
             {
-              label: "去廁所（醉度 -5%，IU 好感 -10）",
+              label: "去",
               cls: "modal-btn",
               onClick: () => {
-                closeEventModal();
                 state.drunk.player = Math.max(0, state.drunk.player - 5);
                 state.iuAffection = Math.max(0, state.iuAffection - 10);
                 updateDrunkUI();
                 setNpcSpeech("iu", "「做咩呀？咁快要劏？」");
-                afterPostRoundEvents();
+                openEventModal(
+                  "💃 IU 望過嚟",
+                  "「做咩呀？咁快要劏？」",
+                  [
+                    {
+                      label: "繼續",
+                      cls: "modal-btn",
+                      onClick: () => {
+                        closeEventModal();
+                        showPenaltyToast("🚻 去完廁所返嚟");
+                        afterPostRoundEvents();
+                      }
+                    }
+                  ]
+                );
               }
             },
             {
-              label: "唔去死忍（醉度 +5%，IU 好感 +10）",
+              label: "唔去",
               cls: "modal-btn secondary",
               onClick: () => {
-                closeEventModal();
-                state.drunk.player = Math.min(100, state.drunk.player + 5);
+                state.drunk.player = Math.min(90, state.drunk.player + 5);
                 state.iuAffection += 10;
                 updateDrunkUI();
                 setNpcSpeech("keung", "「唔好死忍喎～」");
-                if (state.drunk.player >= 100) {
-                  triggerSelfDrinkOut("player", "你死忍唔去廁所又飲多一啖，直接飲爆嘔吐啦！");
-                  return;
-                }
-                afterPostRoundEvents();
+                openEventModal(
+                  "🧔 阿強起哄",
+                  "「唔好死忍喎～」",
+                  [
+                    {
+                      label: "繼續",
+                      cls: "modal-btn",
+                      onClick: () => {
+                        closeEventModal();
+                        showPenaltyToast("💪 死忍唔去");
+                        afterPostRoundEvents();
+                      }
+                    }
+                  ]
+                );
               }
             }
           ]
@@ -1594,30 +1581,55 @@
     }
 
     function afterPostRoundEvents() {
-      // 事件 1：啤酒妹埋嚟斟酒（每 2 局完場 40% 機率，全場限 2 次）
+      // 事件 1：啤酒妹埋嚟斟酒（盲揀、揀完先出效果、防自爆鎖 90%）
       if (state.beerGirlCount < 2 && state.roundsCompleted % 2 === 0 && Math.random() < 0.4) {
         state.beerGirlCount += 1;
         state.eventPromptActive = true;
         openEventModal(
           "🍺 啤酒妹埋嚟斟酒！",
-          "啤酒妹：「轉頭要唔要我一齊玩呀？加多 Set 先？」<br>全場醉度 +5%（NPC 鎖 90%）。",
+          "「轉頭要唔要我一齊玩呀？加多 Set 先？」",
           [
             {
-              label: "多謝美女（好感不變）",
+              label: "多謝美女",
               cls: "modal-btn secondary",
               onClick: () => {
-                closeEventModal();
                 applyBeerGirlPour(0);
-                startNewRound(state.starter);
+                openEventModal(
+                  "🍺 啤酒妹斟酒",
+                  "啤酒妹笑住幫大家斟滿一輪，氣氛即刻炒熱咗。",
+                  [
+                    {
+                      label: "繼續",
+                      cls: "modal-btn",
+                      onClick: () => {
+                        closeEventModal();
+                        startNewRound(state.starter);
+                      }
+                    }
+                  ]
+                );
               }
             },
             {
-              label: "望實 IU 示意唔飲（IU 好感 +5）",
+              label: "望實 IU 示意唔飲",
               cls: "modal-btn",
               onClick: () => {
-                closeEventModal();
                 applyBeerGirlPour(5);
-                startNewRound(state.starter);
+                setNpcSpeech("iu", "「……你望住我做咩呀？算啦，今鋪當你畀面我。」");
+                openEventModal(
+                  "💃 IU 反應",
+                  "「……你望住我做咩呀？算啦，今鋪當你畀面我。」",
+                  [
+                    {
+                      label: "繼續",
+                      cls: "modal-btn",
+                      onClick: () => {
+                        closeEventModal();
+                        startNewRound(state.starter);
+                      }
+                    }
+                  ]
+                );
               }
             }
           ]
@@ -1629,14 +1641,12 @@
     }
 
     function applyBeerGirlPour(affBonus) {
-      state.drunk.player = Math.min(100, state.drunk.player + 5);
+      state.drunk.player = Math.min(90, state.drunk.player + 5);
       state.drunk.iu = Math.min(90, state.drunk.iu + 5);
+      state.drunk.keung = Math.min(90, state.drunk.keung + 5);
       state.iuAffection += affBonus;
       updateDrunkUI();
-      showPenaltyToast(`🍻 啤酒妹斟酒！全場 +5%（NPC 鎖 90%）${affBonus ? `｜IU 好感 +${affBonus}` : ""}`);
-      if (state.drunk.player >= 100) {
-        triggerSelfDrinkOut("player", "啤酒妹斟酒 +5% 壓垮你，飲爆嘔吐啦！");
-      }
+      showPenaltyToast("🍻 啤酒妹斟酒！");
     }
 
     function updateDrunkUI() {
