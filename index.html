@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>夜蒲大話骰 · 偽3D圓枱構圖原型</title>
+  <title>夜蒲大話骰 · 偽3D圓枱構圖原型（IU + 像素雙手）</title>
   <style>
     :root {
       --bg: #09050c;
@@ -38,11 +38,7 @@
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
       background: #0b0610;
     }
-    canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
+    canvas { width: 100%; height: 100%; display: block; }
     .hud-top {
       position: absolute;
       inset: 12px 16px auto;
@@ -108,17 +104,15 @@
 
     <div class="hud-top">
       <div class="hud-card">
-        <div style="color:#ff9ec7;font-weight:900;">💃 IU（左後）</div>
+        <div style="color:#ff9ec7;font-weight:900;">IU（左後 · 像素精靈）</div>
         <div id="iu-hud">醉度 25% · 好感 45</div>
       </div>
-
       <div class="hud-card hud-center">
-        <div style="font-size:0.72rem;color:#d6c7e8;">CURRENT CLAIM · 圓枱焦點</div>
-        <div class="bid-big" id="bid-hud">4 個 5（1點萬能）</div>
+        <div style="font-size:0.72rem;color:#d6c7e8;">LAYOUT PREVIEW · 效果 ONLY</div>
+        <div class="bid-big" id="bid-hud">4 個 5（15骰全場）</div>
       </div>
-
       <div class="hud-card" style="text-align:right;">
-        <div style="color:#7dd3fc;font-weight:900;">🧔 阿強（右後）</div>
+        <div style="color:#7dd3fc;font-weight:900;">阿強（右後 · 待換圖）</div>
         <div id="keung-hud">醉度 40% · 關主壓制</div>
       </div>
     </div>
@@ -128,11 +122,11 @@
         <button class="btn-primary" onclick="triggerAction('bid')">叫數 +1</button>
         <button class="btn-open" onclick="triggerAction('open')">開骰</button>
         <button class="btn-double" onclick="triggerAction('double')">劈酒開</button>
-        <button onclick="toggleDuel()">⚔️ 1v1 隻揪</button>
+        <button onclick="toggleDuel()">1v1 隻揪</button>
       </div>
       <div class="slider-wrap">
-        <span>🥴 醉度</span>
-        <input id="drunk-range" type="range" min="0" max="100" value="35" oninput="state.drunk = Number(this.value)" />
+        <span>醉度</span>
+        <input id="drunk-range" type="range" min="0" max="100" value="35" oninput="state.drunk = Number(this.value); syncHud();" />
         <span id="drunk-val">35%</span>
       </div>
     </div>
@@ -142,32 +136,54 @@
     const canvas = document.getElementById("scene");
     const ctx = canvas.getContext("2d");
 
+    // 改動點：抽走 base64，改用外部 PNG（可按需要換成 data:image/png;base64,...）
+    const ASSETS = {
+      iuFront: "./south.png",
+      iuSide: "./south-west.png",
+      handBid: "./hand_crop_0.png",
+      handOpen: "./hand_crop_3.png",
+      handDouble: "./hand_crop_5.png"
+    };
+
+    const imgs = {};
+    Object.entries(ASSETS).forEach(([k, src]) => {
+      const im = new Image();
+      im.src = src;
+      imgs[k] = im;
+    });
+
     const state = {
       drunk: 35,
       duel: false,
-      turn: "iu", // "iu" | "keung" | "player"
+      turn: "iu",
       qty: 4,
       face: 5,
       flash: 0,
       shake: 0,
+      thrust: 0,
+      mode: "idle",
       banner: "等待開骰／跟叫",
       dicePreview: [1, 4, 5, 5, 6]
     };
 
     function triggerAction(type) {
+      state.mode = type;
       if (type === "bid") {
         state.qty = state.qty >= 12 ? 3 : state.qty + 1;
         state.turn = state.turn === "iu" ? "keung" : (state.turn === "keung" ? "player" : "iu");
+        state.thrust = 1.0;
         state.banner = `跟叫 ${state.qty} 個 ${state.face}`;
       } else if (type === "open") {
-        state.flash = 1;
-        state.shake = 12;
-        state.banner = "⚡ 開骰亮牌！";
+        state.flash = 1.0;
+        state.shake = 13;
+        state.thrust = 1.3;
+        state.banner = "開骰亮牌！";
         state.dicePreview = Array.from({ length: 5 }, () => Math.floor(Math.random() * 6) + 1);
       } else if (type === "double") {
-        state.flash = 1.4;
+        state.flash = 1.45;
         state.shake = 22;
-        state.banner = "🔥 劈酒開！斷電震動！";
+        state.thrust = 1.6;
+        state.banner = "劈酒開！斷電震動！";
         state.dicePreview = Array.from({ length: 5 }, () => Math.floor(Math.random() * 6) + 1);
       }
       syncHud();
@@ -175,7 +191,7 @@
 
     function toggleDuel() {
       state.duel = !state.duel;
-      state.banner = state.duel ? "⚔️ 1v1 隻揪視角（IU 退後）" : "3人局圓枱視角";
+      state.banner = state.duel ? "1v1 隻揪視角（IU 退後）" : "3人局圓枱視角";
       syncHud();
     }
 
@@ -184,178 +200,6 @@
       document.getElementById("drunk-val").textContent = `${state.drunk}%`;
     }
 
-    function drawBarBackground(t) {
+    function drawBarBackground() {
       const grad = ctx.createRadialGradient(640, 260, 60, 640, 360, 760);
-      grad.addColorStop(0, state.duel ? "#4a1118" : "#3a142c");
-      grad.addColorStop(0.55, "#160a1c");
-      grad.addColorStop(1, "#050208");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 1280, 720);
-
-      // 背景霓虹燈條與暗房酒櫃剪影
-      ctx.fillStyle = "rgba(255, 77, 148, 0.14)";
-      ctx.fillRect(140, 110, 1000, 8);
-      ctx.fillStyle = "rgba(0, 240, 255, 0.10)";
-      ctx.fillRect(260, 145, 760, 4);
-    }
-
-    function drawNpcSilhouette(x, y, scale, accent, label, active, dimmed, sway) {
-      ctx.save();
-      ctx.translate(x + sway, y);
-      ctx.scale(scale, scale);
-      if (dimmed) ctx.globalAlpha = 0.28;
-
-      // 背後 Rim Light
-      ctx.fillStyle = active ? "rgba(255, 204, 51, 0.22)" : "rgba(255, 255, 255, 0.06)";
-      ctx.beginPath();
-      ctx.ellipse(0, 10, 96, 130, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 軀幹與肩線
-      ctx.fillStyle = "#180d22";
-      ctx.beginPath();
-      ctx.moveTo(-92, 165);
-      ctx.quadraticCurveTo(-78, 52, 0, 44);
-      ctx.quadraticCurveTo(78, 52, 92, 165);
-      ctx.closePath();
-      ctx.fill();
-
-      // 頭顱
-      ctx.beginPath();
-      ctx.arc(0, -18, 48, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 角色色彩邊光
-      ctx.strokeStyle = active ? "#ffcc33" : accent;
-      ctx.lineWidth = active ? 4 : 2;
-      ctx.stroke();
-
-      // 標籤
-      ctx.fillStyle = "#fff";
-      ctx.font = "bold 18px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(label, 0, -82);
-      ctx.restore();
-    }
-
-    function drawRoundTable(t) {
-      // 偽 3D 圓枱厚度
-      ctx.fillStyle = "#2b1116";
-      ctx.beginPath();
-      ctx.ellipse(640, 486, 515, 192, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 枱面漸層
-      const tableGrad = ctx.createRadialGradient(640, 455, 40, 640, 465, 520);
-      tableGrad.addColorStop(0, "#7c2628");
-      tableGrad.addColorStop(0.7, "#471419");
-      tableGrad.addColorStop(1, "#22090d");
-      ctx.fillStyle = tableGrad;
-      ctx.beginPath();
-      ctx.ellipse(640, 465, 505, 182, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 中心博弈環
-      ctx.strokeStyle = state.duel ? "rgba(255,59,48,0.85)" : "rgba(255,204,51,0.55)";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.ellipse(640, 468, 220, 72, 0, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // 中央骰盅與亮骰
-      ctx.fillStyle = "rgba(12, 6, 18, 0.78)";
-      ctx.beginPath();
-      ctx.roundRect(455, 424, 370, 78, 16);
-      ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,0.22)";
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-
-      state.dicePreview.forEach((d, i) => {
-        const dx = 492 + i * 64;
-        const dy = 442;
-        ctx.fillStyle = "#fff8eb";
-        ctx.beginPath();
-        ctx.roundRect(dx, dy, 44, 44, 8);
-        ctx.fill();
-        ctx.fillStyle = d === 1 ? "#e11d48" : "#1a1025";
-        ctx.font = "900 22px sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(String(d), dx + 22, dy + 23);
-      });
-
-      ctx.fillStyle = "#fde68a";
-      ctx.font = "bold 16px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(state.banner, 640, 526);
-    }
-
-    function drawFirstPersonHands(sway) {
-      // 左手（第一人稱視角）
-      ctx.save();
-      ctx.translate(310 + sway * 0.6, 655);
-      ctx.rotate(-0.24);
-      ctx.fillStyle = "#2b1628";
-      ctx.beginPath();
-      ctx.roundRect(-140, -35, 250, 120, 42);
-      ctx.fill();
-      ctx.strokeStyle = "rgba(0, 240, 255, 0.45)";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.restore();
-
-      // 右手（第一人稱視角）
-      ctx.save();
-      ctx.translate(970 - sway * 0.6, 655);
-      ctx.rotate(0.24);
-      ctx.fillStyle = "#2b1628";
-      ctx.beginPath();
-      ctx.roundRect(-110, -35, 250, 120, 42);
-      ctx.fill();
-      ctx.strokeStyle = "rgba(255, 77, 148, 0.45)";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    function render(now) {
-      const t = now * 0.001;
-      const sway = Math.sin(t * 1.8) * (state.drunk / 100) * 14;
-      const shakeX = state.shake > 0 ? (Math.random() - 0.5) * state.shake : 0;
-      const shakeY = state.shake > 0 ? (Math.random() - 0.5) * state.shake : 0;
-      state.shake = Math.max(0, state.shake - 1.4);
-
-      ctx.save();
-      ctx.translate(shakeX, shakeY);
-      drawBarBackground(t);
-
-      // 後排角色（可替換成你嘅 PixelLab 精靈圖）
-      drawNpcSilhouette(350, 275, 0.96, "#ff4d94", "IU", state.turn === "iu", state.duel, sway);
-      drawNpcSilhouette(930, 275, 1.02, "#00f0ff", "阿強", state.turn === "keung", false, -sway * 0.7);
-
-      drawRoundTable(t);
-      drawFirstPersonHands(sway);
-
-      // 暗角 Vignette + 開骰閃光
-      const vig = ctx.createRadialGradient(640, 360, 260, 640, 360, 740);
-      vig.addColorStop(0, "rgba(0,0,0,0)");
-      vig.addColorStop(1, "rgba(0,0,0,0.68)");
-      ctx.fillStyle = vig;
-      ctx.fillRect(0, 0, 1280, 720);
-
-      if (state.flash > 0) {
-        ctx.fillStyle = `rgba(255, 230, 200, ${Math.min(0.45, state.flash * 0.25)})`;
-        ctx.fillRect(0, 0, 1280, 720);
-        state.flash = Math.max(0, state.flash - 0.06);
-      }
-      ctx.restore();
-
-      requestAnimationFrame(render);
-    }
-
-    syncHud();
-    requestAnimationFrame(render);
-  </script>
-</body>
-</html>
+      grad.addColorStop(0, state.duel ? "#4a1118" : "#3
