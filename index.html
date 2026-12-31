@@ -38,7 +38,7 @@
     .screen-view { display: none; width: 100%; max-width: 1220px; }
     .screen-view.active { display: flex; flex-direction: column; align-items: center; }
 
-    .pixel-panel {
+     .pixel-panel {
       width: 100%; max-width: 780px;
       background: linear-gradient(180deg, rgba(38, 20, 26, 0.96) 0%, rgba(16, 9, 16, 0.98) 100%);
       border: 3px solid var(--panel-edge);
@@ -240,11 +240,14 @@
   <div id="penalty-toast" class="penalty-toast">🍺 開局唔講行邊面！自罰 10%！</div>
 
   <section id="view-title" class="screen-view active">
-    <div class="pixel-panel">
-      <div class="pixel-tag">DARK PIXEL GRUNGE · v4.6 DOCK v6</div>
-      <h1 class="pixel-title">夜蒲大話骰 3人局</h1>
-      <div class="pixel-scene-strip">🎧 🍸 🎲 💃 🧔</div>
-      <button type="button" class="btn-primary" style="padding:12px 24px;font-size:1rem;" onclick="switchView('bar_lobby')">▶ 進入酒吧</button>
+    <div class="hero-cover">
+      <div class="hero-header">
+        <div class="hero-subtitle">DRINK HER UNDER THE TABLE</div>
+        <h1 class="hero-title">你把她灌醉</h1>
+      </div>
+      <div class="hero-actions">
+        <button type="button" class="hero-enter-btn" onclick="switchView('bar_lobby')">▶ 進入酒吧</button>
+      </div>
     </div>
   </section>
 
@@ -1628,5 +1631,95 @@
       requestAnimationFrame(render);
     })();
   </script>
+<style id="hero-cover-fix">
+  #view-title.active {
+    width: 100%;
+    max-width: 1080px;
+  }
+  .hero-cover {
+    position: relative !important;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    min-height: 460px;
+    overflow: hidden;
+    border: 3px solid var(--panel-edge, #5a3530);
+    box-shadow: inset 1px 1px 0 var(--panel-hi, #8d5546), 0 20px 54px rgba(0, 0, 0, 0.88);
+    background: #140912 !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 28px 24px 34px;
+    text-align: center;
+  }
+  .hero-cover .hero-bg-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .hero-cover::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(8, 4, 11, 0.78) 0%, rgba(8, 4, 11, 0.18) 45%, rgba(8, 4, 11, 0.86) 100%);
+    pointer-events: none;
+    z-index: 1 !important;
+  }
+  .hero-header,
+  .hero-actions {
+    position: relative;
+    z-index: 2 !important;
+  }
+  .hero-subtitle {
+    display: inline-block;
+    font-size: clamp(0.72rem, 1.5vw, 0.92rem);
+    font-weight: 900;
+    letter-spacing: 3px;
+    color: var(--gold, #e5b842);
+    background: rgba(12, 6, 13, 0.78);
+    border: 1.5px solid rgba(229, 184, 66, 0.75);
+    padding: 5px 14px;
+    margin-bottom: 10px;
+  }
+  .hero-title {
+    margin: 0;
+    font-size: clamp(2rem, 5vw, 3.3rem);
+    font-weight: 900;
+    color: #fff5dc;
+    text-shadow: 0 3px 0 #1b0b12, 0 0 24px rgba(217, 74, 122, 0.55);
+    letter-spacing: 2px;
+  }
+  .hero-enter-btn {
+    padding: 13px 34px;
+    font-size: 1.05rem;
+    letter-spacing: 1px;
+    background: linear-gradient(180deg, #b8335d 0%, #681632 100%) !important;
+    border: 2px solid var(--gold, #e5b842) !important;
+    color: #fff8ea !important;
+    box-shadow: 0 6px 0 #1d0710, 0 0 24px rgba(229, 184, 66, 0.35);
+    cursor: pointer;
+  }
+</style>
+<script>
+  (function () {
+    const cover = document.querySelector("#view-title .hero-cover");
+    if (!cover || cover.querySelector(".hero-bg-img")) return;
+    const img = document.createElement("img");
+    img.className = "hero-bg-img";
+    img.alt = "";
+    img.src = "front-background.jpg";
+    img.onerror = () => {
+      cover.style.outline = "3px dashed #ff4d6d";
+    };
+    cover.prepend(img);
+  })();
+</script>
+
+
 </body>
 </html>
