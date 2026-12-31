@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>夜蒲大話骰 3人局 · v4.6 Grunge Dock v5</title>
+  <title>夜蒲大話骰 3人局 · v4.6 Grunge Dock v6</title>
   <style>
     :root {
       --bg: #07040a;
@@ -88,9 +88,7 @@
       box-shadow: inset 1px 1px 0 var(--panel-hi), 0 4px 0 rgba(0,0,0,0.78);
       padding: 6px 12px; font-size: 0.78rem; display: flex; flex-direction: column; justify-content: center;
     }
-    .hud-center {
-      text-align: center; border-color: #9e7128; position: relative; overflow: hidden;
-    }
+    .hud-center { text-align: center; border-color: #9e7128; position: relative; overflow: hidden; }
     .bid-big { font-size: 1.12rem; font-weight: 900; color: var(--gold); text-shadow: 2px 2px 0 #1b0d08; line-height: 1.2; }
     .hud-sub { font-size: 0.7rem; color: var(--muted); line-height: 1.25; }
     .v3-countdown-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(0,0,0,0.65); display: none; }
@@ -120,9 +118,7 @@
       padding: 2px 14px; font-size: 0.88rem; font-weight: 900; color: var(--gold);
       text-shadow: 1px 1px 0 #090408; letter-spacing: 0.5px;
     }
-    .table-dice-row {
-      display: flex; gap: 10px; justify-content: center; align-items: center;
-    }
+    .table-dice-row { display: flex; gap: 10px; justify-content: center; align-items: center; }
     .table-die {
       width: 48px; height: 48px; background: #f3e7d2; border: 2.5px solid #5c3f34;
       box-shadow: 0 3px 0 #261512, inset 0 1px 0 #fff;
@@ -132,6 +128,9 @@
     .table-die.one-point { color: #c93b32; }
     .table-die.hidden-die { background: #261620; color: #b69f96; }
     .table-die.drunk-blind { background: #1c0f19; color: #9c7d8c; filter: blur(6.5px) contrast(1.25); transform: scale(0.96); }
+    .table-die.eng-word { font-size: 0.85rem; background: #fff8e7; }
+    .table-die.match-die { border-color: var(--gold); box-shadow: 0 0 12px rgba(229,184,66,0.85); }
+
     .npc-dice-strip {
       position: absolute; z-index: 4; pointer-events: none;
       display: flex; flex-direction: column; align-items: center; gap: 3px;
@@ -152,8 +151,7 @@
     .npc-mini-die.hidden-die { background: #261620; color: #b69f96; }
     .npc-mini-die.one-point { color: #c93b32; }
     .npc-mini-die.match-die { border-color: #e5b842; box-shadow: 0 0 8px rgba(229,184,66,0.9); }
-    .table-die.eng-word { font-size: 0.85rem; background: #fff8e7; }
-    .table-die.match-die { border-color: var(--gold); box-shadow: 0 0 12px rgba(229,184,66,0.85); }
+
     .v3-countdown-pill {
       position: relative; width: 420px; max-width: 92%; height: 30px;
       background: rgba(15, 7, 14, 0.95); border: 1.5px solid var(--danger);
@@ -233,6 +231,8 @@
     .modal-card { background: var(--panel); border: 2px solid var(--gold); padding: 20px; max-width: 460px; width: 100%; text-align: center; }
     .modal-card h2 { margin: 0 0 8px; color: var(--gold); font-size: 1.2rem; }
     .modal-btn { width: 100%; padding: 10px; margin-top: 6px; }
+    .modal-btn.secondary { background: linear-gradient(180deg, #2b1d29 0%, #160e16 100%); border-color: #7c5c6b; }
+    .modal-btn.warn { background: linear-gradient(180deg, #8c203a 0%, #440e1c 100%); border-color: #de5675; }
     .compat-hidden { display: none !important; }
   </style>
 </head>
@@ -241,7 +241,7 @@
 
   <section id="view-title" class="screen-view active">
     <div class="pixel-panel">
-      <div class="pixel-tag">DARK PIXEL GRUNGE · v4.6 DOCK v5</div>
+      <div class="pixel-tag">DARK PIXEL GRUNGE · v4.6 DOCK v6</div>
       <h1 class="pixel-title">夜蒲大話骰 3人局</h1>
       <div class="pixel-scene-strip">🎧 🍸 🎲 💃 🧔</div>
       <button type="button" class="btn-primary" style="padding:12px 24px;font-size:1rem;" onclick="switchView('bar_lobby')">▶ 進入酒吧</button>
@@ -269,7 +269,7 @@
         <div>
           <div class="table-slot-badge">● 可入座</div>
           <div class="table-slot-name">🎲 枱 1：大話骰 3人局</div>
-          <div class="table-slot-desc">角色頭頂獨立牌、側邊對話氣泡、圓枱骰列分層。</div>
+          <div class="table-slot-desc">完整隨機事件、NPC 分排骰盅、重度醉酒模糊。</div>
         </div>
         <button type="button" class="btn-primary" onclick="enterDiceTable()">開始玩大話骰</button>
       </div>
@@ -411,6 +411,7 @@
       iuAffection: 0,
       roundsCompleted: 0,
       beerGirlCount: 0,
+      nextGameBeerGirlAffection: 0,
       toiletUsed: false,
       keungTauntUsed: false,
       keungTauntBoostActive: false,
@@ -468,13 +469,13 @@
       turnTimerId: null,
       turnDeadline: 0,
       turnDurationMs: 0,
-      currentView: 'title',
+      currentView: "title",
       lastSwappedIndices: [],
       v3Flash: 0,
       v3Shake: 0,
       v3DiceHop: 0,
       v3PeekOpen: true,
-      v3WinkBubble: { seat: null, text: '', until: 0 },
+      v3WinkBubble: { seat: null, text: "", until: 0 },
       bidHistory: [],
       playerHabits: {
         recentZhaiOrFei: 0,
@@ -808,7 +809,9 @@
       const brokeZhai = state.isGlobalZhai && state.wantBreakFei;
       const triggeredZhai = !state.isGlobalZhai && state.wantZhai;
       const finalIsZhai = state.isGlobalZhai ? !brokeZhai : state.wantZhai;
+      const prevBidSnapshot = state.currentBid ? { ...state.currentBid } : null;
       state.currentBid = { qty: state.selQty, face: state.selFace, isZhai: finalIsZhai, bidder: "player" };
+      updatePlayerHabitsOnBid(prevBidSnapshot, state.currentBid, triggeredZhai, brokeZhai);
       recordBidHistory("player", state.currentBid.qty, state.currentBid.face, finalIsZhai, brokeZhai ? "fei" : "bid");
       if (triggeredZhai) state.isGlobalZhai = true;
       if (brokeZhai) state.isGlobalZhai = false;
@@ -821,16 +824,189 @@
       setTimeout(() => npcTurn(nextSeat), 950);
     }
 
-    function attemptPlayerOpen(opener, isDouble) { resolveRound(opener, isDouble); }
-    function chooseCoverIu(cover) {
-      document.getElementById("cover-overlay").classList.remove("show"); state.coverPromptActive = false;
-      if (cover) { state.drunk.player = Math.min(100, state.drunk.player + 25); state.iuAffection += 14; }
-      else state.drunk.iu = Math.min(90, state.drunk.iu + 30);
-      updateDrunkUI(); startNewRound("player");
+    function attemptPlayerOpen(opener, isDouble) {
+      if (state.roundOver || !state.currentBid) return;
+      if (
+        !state.duelActive &&
+        !state.holdHandEventUsed &&
+        !state.pendingHoldHandCheck &&
+        state.currentBid.bidder === "keung" &&
+        state.drunk.iu >= 50 &&
+        Math.random() < 0.75
+      ) {
+        clearAllTimers();
+        state.holdHandEventUsed = true;
+        state.pendingHoldHandCheck = true;
+        state.eventPromptActive = true;
+        updateControlsState();
+        setNpcSpeech("iu", "「唔准開住……等我捉實你先！」");
+        openEventModal(
+          "✋ IU 突然捉實你隻手",
+          "IU 捉實你隻手細聲話：「唔准開住……跟住佢叫先啦。」",
+          [
+            {
+              label: "聽佢話收手跟叫",
+              cls: "modal-btn",
+              onClick: () => {
+                state.iuAffection += 10;
+                state.pendingHoldHandCheck = false;
+                updateDrunkUI();
+                openEventModal("💃 IU 偷笑", "「乖啦，聽我話實冇死嘅～」", [
+                  {
+                    label: "繼續跟叫",
+                    cls: "modal-btn",
+                    onClick: () => {
+                      closeEventModal();
+                      if (checkAffectionClearIfReady()) return;
+                      state.activeTurn = "player";
+                      highlightActiveCard("player");
+                      syncSelectorsToValidMinimum();
+                      updateBidBoard();
+                      updateControlsState();
+                      startPlayerTurnTimer();
+                    }
+                  }
+                ]);
+              }
+            },
+            {
+              label: "照開骰",
+              cls: "modal-btn warn",
+              onClick: () => {
+                closeEventModal();
+                state.iuAffection = Math.max(0, state.iuAffection - 10);
+                updateDrunkUI();
+                resolveRound(opener, isDouble);
+              }
+            }
+          ]
+        );
+        return;
+      }
+      resolveRound(opener, isDouble);
     }
-    function maybeTriggerWinkEvent() { return false; }
-    function maybeTriggerKeungTaunt() { return false; }
-    function maybeTriggerIuAskBeforePlayerBid() { return false; }
+
+    function openKeungSplitIuPrompt() {
+      clearAllTimers();
+      state.keungSplitIuUsed = true;
+      state.coverPromptActive = true;
+      updateControlsState();
+      const bid = state.currentBid;
+      document.getElementById("cover-desc").innerHTML = `阿強指住 IU 叫嘅 <b>${bid.qty} 個 ${bid.face}</b> 話吹水，劈佢兩杯！<br>你要幫 IU 頂定由得佢飲？`;
+      document.getElementById("cover-overlay").classList.add("show");
+    }
+
+    function chooseCoverIu(cover) {
+      if (!state.coverPromptActive) return;
+      document.getElementById("cover-overlay").classList.remove("show");
+      state.coverPromptActive = false;
+      if (cover) {
+        state.drunk.player = Math.min(100, state.drunk.player + 25);
+        state.iuAffection += 14;
+        updateDrunkUI();
+        setNpcSpeech("iu", "「嘩……你真係幫我頂咗兩杯呀？多謝你，我好鍾意你～」");
+        showPenaltyToast("💖 幫 IU 頂酒！");
+        if (checkAffectionClearIfReady()) return;
+        if (state.drunk.player >= 100) { triggerSelfDrinkOut("player", "你為咗幫 IU 頂酒直接飲爆嘔吐啦！"); return; }
+        state.starter = "player";
+        setTimeout(() => startNewRound("player"), 1100);
+      } else {
+        state.drunk.iu = Math.min(90, state.drunk.iu + 30);
+        updateDrunkUI();
+        setNpcSpeech("iu", "「嗚……頂住先，仲未醉爆，我繼續陪你哋玩！」");
+        showPenaltyToast("🍺 IU 頂住咗");
+        state.starter = "iu";
+        setTimeout(() => startNewRound("iu"), 1100);
+      }
+    }
+
+    function maybeTriggerWinkEvent() {
+      if (state.winkEventUsed || state.iuAffection < 30 || state.currentBid !== null) return false;
+      if (Math.random() > 0.55) return false;
+      state.winkEventUsed = true; state.eventPromptActive = true; updateControlsState();
+      setNpcSpeech("iu", "「喂……我啱啱偷望到你啲骰啦，遞眼色你明唔明？」");
+      openEventModal("😉 IU 偷望你手牌再遞眼色", "IU 望住你手牌再眨一眨眼，好似想同你玩啲嘢。", [
+        {
+          label: "順勢笑返佢", cls: "modal-btn",
+          onClick: () => {
+            state.iuAffection += 12; state.roundBlurAllPlayerDice = true; state.pendingNudgeQty = true;
+            state.playerHasBidThisRound = true; state.blindedDiceIndices = [0, 1, 2, 3, 4]; state.engDiceMap = {};
+            renderPlayerDice(false); updateDrunkUI();
+            openEventModal("💃 IU 遞眼色", "「甜到漏呀……今鋪你頂高少少陪我啦～」", [
+              { label: "繼續", cls: "modal-btn", onClick: () => { closeEventModal(); if (checkAffectionClearIfReady()) return; syncSelectorsToValidMinimum(); updateControlsState(); startPlayerTurnTimer(); } }
+            ]);
+          }
+        },
+        {
+          label: "扮冇見到", cls: "modal-btn secondary",
+          onClick: () => {
+            state.iuAffection = Math.max(0, state.iuAffection - 5); updateDrunkUI();
+            openEventModal("💃 IU 反應", "「哦……扮晒冷酷先係最難頂。」", [
+              { label: "繼續", cls: "modal-btn", onClick: () => { closeEventModal(); syncSelectorsToValidMinimum(); updateControlsState(); startPlayerTurnTimer(); } }
+            ]);
+          }
+        }
+      ]);
+      return true;
+    }
+
+    function maybeTriggerKeungTaunt() {
+      if (state.keungTauntUsed || state.drunk.keung < 65 || state.currentBid !== null) return false;
+      if (Math.random() > 0.65) return false;
+      state.keungTauntUsed = true; state.eventPromptActive = true; updateControlsState();
+      setNpcSpeech("keung", "「夠薑就劈酒開我！今鋪唔准縮！」");
+      openEventModal("🍻 阿強敬酒挑機！", "阿強舉起酒杯望實你：「夠薑就劈酒開我！」", [
+        {
+          label: "🔥 接招：劈酒開", cls: "modal-btn",
+          onClick: () => {
+            closeEventModal(); state.keungTauntBoostActive = true;
+            const next = getNextMinimalStep();
+            state.currentBid = { qty: next.qty, face: next.face, isZhai: state.isGlobalZhai, bidder: "keung" };
+            updateBidBoard(); resolveRound("player", true);
+          }
+        },
+        {
+          label: "🏳️ 投降輸一半", cls: "modal-btn warn",
+          onClick: () => {
+            closeEventModal();
+            state.drunk.player = state.drunk.player >= 80 ? Math.max(state.drunk.player, 95) : Math.min(95, state.drunk.player + 25);
+            updateDrunkUI(); showPenaltyToast("🏳️ 認低威飲咗一半，重洗骰"); startNewRound("player");
+          }
+        },
+        { label: "唔劈照跟", cls: "modal-btn secondary", onClick: () => { closeEventModal(); startPlayerTurnTimer(); } }
+      ]);
+      return true;
+    }
+
+    function maybeTriggerIuAskBeforePlayerBid() {
+      if (state.iuAskUsed || state.drunk.iu < 40) return false;
+      if (!state.currentBid || state.currentBid.bidder !== "iu" || state.currentBid.qty >= getMaxTotalDice()) return false;
+      if (Math.random() > 0.65) return false;
+      state.iuAskUsed = true; state.eventPromptActive = true; updateControlsState();
+      setNpcSpeech("iu", "「喂……你話我今鋪有冇吹水呀？」");
+      openEventModal("💃 IU 借意黐埋嚟問數", "IU 挨近你耳邊細聲問：「喂……你話我今鋪有冇吹水呀？」", [
+        {
+          label: "信佢／幫佢圓場", cls: "modal-btn",
+          onClick: () => {
+            state.iuAffection += 15; state.pendingNudgeQty = true; updateDrunkUI();
+            openEventModal("💃 IU 偷笑", "「嘻嘻，算你識做～等陣唔好縮呀。」", [
+              { label: "繼續", cls: "modal-btn", onClick: () => { closeEventModal(); if (checkAffectionClearIfReady()) return; syncSelectorsToValidMinimum(); updateControlsState(); startPlayerTurnTimer(); } }
+            ]);
+          }
+        },
+        {
+          label: "拆穿佢", cls: "modal-btn secondary",
+          onClick: () => {
+            state.iuAffection = Math.max(0, state.iuAffection - 10); updateDrunkUI();
+            openEventModal("💃 IU 嘟嘴", "「哼，咁冇情講嘅？你等住睇實我點開你！」", [
+              { label: "繼續", cls: "modal-btn", onClick: () => { closeEventModal(); syncSelectorsToValidMinimum(); updateControlsState(); startPlayerTurnTimer(); } }
+            ]);
+          }
+        }
+      ]);
+      return true;
+    }
+
     function openEventModal(title, desc, buttons) {
       document.getElementById("event-title").innerHTML = title; document.getElementById("event-desc").innerHTML = desc;
       const box = document.getElementById("event-actions"); box.innerHTML = "";
@@ -838,34 +1014,77 @@
       document.getElementById("event-overlay").classList.add("show");
     }
     function closeEventModal() { document.getElementById("event-overlay").classList.remove("show"); state.eventPromptActive = false; updateControlsState(); }
-    function canTriggerWinkAtIu() { return !state.duelActive && !state.roundOver && state.currentBid && state.currentBid.bidder === "keung" && !state.winkAtIuUsedThisRound && state.winkAtIuCooldown <= 0; }
+
+    function canTriggerWinkAtIu() {
+      return !state.duelActive && !state.roundOver && !state.coverPromptActive && !state.eventPromptActive &&
+        state.currentBid !== null && state.currentBid.bidder === "keung" &&
+        !state.winkAtIuUsedThisRound && state.winkAtIuCooldown <= 0 && !state.npcMutualOpenUsedThisRound;
+    }
+
     function winkAtIuToOpenKeung() {
       if (!canTriggerWinkAtIu() || !state.interceptActive) return;
-      clearInterceptTimers(); state.interceptActive = false; state.winkAtIuUsedThisRound = true; state.winkAtIuCooldown = 1;
-      if (Math.random() < 0.4) {
-        state.iuAffection += 10; updateDrunkUI();
+      clearInterceptTimers(); state.interceptActive = false; state.winkAtIuUsedThisRound = true; state.winkAtIuCooldown = 1; updateControlsState();
+      const finalProb = Math.min(0.45, 0.35 + (state.iuAffection >= 20 ? 0.05 : 0));
+      if (Math.random() < finalProb) {
+        state.npcMutualOpenUsedThisRound = true; state.iuAffection += 10; updateDrunkUI();
+        setNpcSpeech("iu", "「收到你眼色……阿強你吹大咗啦，開！」");
         if (typeof triggerV3Wink === "function") triggerV3Wink("iu", "😉 收到眼色！");
-        setTimeout(() => resolveRound("iu", false), 600);
+        showPenaltyToast(`😉 IU 收到眼色幫你開阿強！（${Math.round(finalProb * 100)}%）`);
+        setTimeout(() => { if (!state.roundOver && !state.gameOver && state.currentBid) resolveRound("iu", false); }, 650);
       } else {
+        setNpcSpeech("iu", "「做咩呀？唔好叫我做醜人先啦。」");
         if (typeof triggerV3Wink === "function") triggerV3Wink("iu", "😒 唔制！");
-        const nextSeat = getNextSeat("keung"); state.activeTurn = nextSeat; updateControlsState();
-        if (nextSeat === "player") startPlayerTurnTimer(); else setTimeout(() => npcTurn(nextSeat), 600);
+        showPenaltyToast("😉 IU 唔制冇開阿強");
+        const nextSeat = getNextSeat("keung"); state.activeTurn = nextSeat; highlightActiveCard(nextSeat); updateBidBoard(); updateControlsState();
+        if (nextSeat === "player") { syncSelectorsToValidMinimum(); startPlayerTurnTimer(); }
+        else setTimeout(() => npcTurn(nextSeat), 650);
       }
     }
 
+    function triggerKeungDirtyTrickEvent() {
+      clearPlayerTurnTimer(); state.keungDirtyTrickUsedCount += 1; state.eventPromptActive = true;
+      state.pendingForceZhaiNextRound = true; state.keungPressuredNextRound = true;
+      setNpcSpeech("keung", "「喂喂，你哋兩個喺度眉來眼去當我透明？今鋪我改規矩！」");
+      openEventModal("🧔 阿強插隊改規矩！", "下一局強制<b>只可以叫齋（1點唔計）</b>，阿強仲放話主場壓制！", [
+        {
+          label: "💪 硬頂反制（+8% 醉度，IU 好感 +8）", cls: "modal-btn warn",
+          onClick: () => {
+            state.drunk.player = Math.min(95, state.drunk.player + 8); state.iuAffection += 8; updateDrunkUI();
+            closeEventModal(); if (!checkAffectionClearIfReady()) { showPenaltyToast("🔥 硬頂阿強！下一局齋局開波"); startNewRound(state.starter); }
+          }
+        },
+        {
+          label: "🍺 吞聲飲半杯（+15% 醉度）", cls: "modal-btn secondary",
+          onClick: () => {
+            state.drunk.player = Math.min(95, state.drunk.player + 15); state.keungPressuredNextRound = false; updateDrunkUI();
+            closeEventModal(); showPenaltyToast("🍺 吞聲讓步，下一局齋局開波"); startNewRound(state.starter);
+          }
+        }
+      ]);
+    }
+
     function npcTurn(seat) {
-      if (state.roundOver || state.gameOver || state.activeTurn !== seat) return;
-      const prev = state.currentBid, myDice = state.dice[seat], maxDice = getMaxTotalDice();
+      if (state.roundOver || state.gameOver || state.coverPromptActive || state.eventPromptActive || state.activeTurn !== seat) return;
+      const prev = state.currentBid, myDice = state.dice[seat], myDrunk = state.drunk[seat], maxDice = getMaxTotalDice();
       if (!prev) {
         state.direction = Math.random() < 0.5 ? "left" : "right";
-        state.currentBid = { qty: 3, face: 2, isZhai: false, bidder: seat };
-        recordBidHistory(seat, 3, 2, false, "bid");
-        setNpcSpeech(seat, `「我開局！3 個 2！」`);
+        const counts = countDiceFaces(myDice, false);
+        let bestFace = 2, maxC = 0;
+        for (let f = 2; f <= 6; f++) if (counts[f] >= maxC) { maxC = counts[f]; bestFace = f; }
+        const startQty = Math.max(3, Math.min(maxDice - 2, maxC + 1));
+        state.currentBid = { qty: startQty, face: bestFace, isZhai: false, bidder: seat };
+        recordBidHistory(seat, startQty, bestFace, false, "bid");
+        setNpcSpeech(seat, `「我開局！${startQty} 個 ${bestFace}！」`);
         afterNpcBid(seat); return;
+      }
+      if (seat === "keung" && prev.bidder === "iu" && !state.keungSplitIuUsed && state.drunk.iu >= 40 && state.drunk.iu <= 75 && prev.qty >= 6) {
+        setNpcSpeech("keung", "「IU 你吹大咗！我劈你兩杯！」");
+        setTimeout(() => openKeungSplitIuPrompt(), 750); return;
       }
       const ownMatch = myDice.filter(d => isMatchingDie(d, prev.face, state.isGlobalZhai)).length;
       const bluffGap = prev.qty - (ownMatch + (state.duelActive ? 1.5 : 2.5));
-      if (bluffGap >= 1.4 && Math.random() < 0.65) {
+      const openChance = bluffGap >= 2.2 ? 0.82 : (bluffGap >= 1.3 ? 0.45 : (myDrunk >= 65 ? 0.25 : 0.1));
+      if (Math.random() < openChance) {
         setNpcSpeech(seat, `「開 ${NAMES[prev.bidder]}！」`);
         setTimeout(() => resolveRound(seat, false), 750); return;
       }
@@ -892,8 +1111,10 @@
       state.interceptTimer = setTimeout(() => {
         clearInterceptTimers(); state.interceptActive = false; state.activeTurn = nextSeat;
         highlightActiveCard(nextSeat); updateBidBoard();
-        if (nextSeat === "player") { syncSelectorsToValidMinimum(); updateControlsState(); startPlayerTurnTimer(); }
-        else { updateControlsState(); npcTurn(nextSeat); }
+        if (nextSeat === "player") {
+          if (!state.duelActive && bidderSeat === "iu" && maybeTriggerIuAskBeforePlayerBid()) return;
+          syncSelectorsToValidMinimum(); updateControlsState(); startPlayerTurnTimer();
+        } else { updateControlsState(); npcTurn(nextSeat); }
       }, duration);
     }
 
@@ -901,6 +1122,12 @@
       if (state.interceptTimer) { clearTimeout(state.interceptTimer); state.interceptTimer = null; }
       if (state.interceptAnim) { clearInterval(state.interceptAnim); state.interceptAnim = null; }
       document.getElementById("intercept-bar-wrap").classList.remove("active");
+    }
+
+    function countDiceFaces(diceArr, isZhai) {
+      const counts = [0, 0, 0, 0, 0, 0, 0];
+      for (let f = 1; f <= 6; f++) counts[f] = diceArr.filter(d => isMatchingDie(d, f, isZhai)).length;
+      return counts;
     }
 
     function recordBidHistory(bidder, qty, face, isZhai, actionType) {
@@ -921,6 +1148,13 @@
       });
     }
 
+    function updatePlayerHabitsOnBid(prevBid, nextBid, triggeredZhai, brokeZhai) {
+      const h = state.playerHabits;
+      h.recentZhaiOrFei = (triggeredZhai || brokeZhai) ? Math.min(3, h.recentZhaiOrFei + 1) : Math.max(0, h.recentZhaiOrFei - 1);
+      const isFollow = prevBid && nextBid.qty === prevBid.qty + 1 && nextBid.face === prevBid.face;
+      h.recentFollowCar = isFollow ? Math.min(3, h.recentFollowCar + 1) : Math.max(0, h.recentFollowCar - 1);
+    }
+
     function updateBidBoard(triggeredZhai = false, brokeZhai = false) {
       const turnText = document.getElementById("turn-indicator"), mainText = document.getElementById("current-bid-text"), subText = document.getElementById("rule-hint-text");
       if (!state.currentBid) {
@@ -934,30 +1168,159 @@
       subText.textContent = state.isGlobalZhai ? "【齋】局進行中（1點唔計）" : "1點可當任何點數";
     }
 
+    function checkAffectionClearIfReady() {
+      if (state.iuAffection < 100) return false;
+      clearAllTimers(); state.roundOver = true; state.clearedStage = true; state.clearRoute = "iu_affection"; state.pendingNextGameRoute = "iu_afterparty";
+      document.getElementById("modal-title").innerHTML = "💖 IU 好感滿 100！浪漫破關！";
+      document.getElementById("modal-desc").innerHTML = `IU 挨住你耳仔話：「夠啦，我哋轉場去下一隻酒 Game 玩～」<br>目前醉度：<b>${state.drunk.player}%</b>`;
+      document.getElementById("modal-btn").textContent = "轉去下一隻酒 Game（保留醉度）";
+      document.getElementById("result-overlay").classList.add("show");
+      return true;
+    }
+
     function resolveRound(opener, isDouble) {
       if (state.roundOver || !state.currentBid) return;
-      clearAllTimers(); state.roundOver = true; state.roundBlurAllPlayerDice = false; state.blindedDiceIndices = []; state.engDiceMap = {};
+      clearAllTimers(); state.roundOver = true; state.pendingHoldHandCheck = false; state.roundBlurAllPlayerDice = false; state.blindedDiceIndices = []; state.engDiceMap = {};
       const bid = state.currentBid, wasDuel = state.duelActive;
       state.v3Flash = isDouble ? 1.4 : 0.9; state.v3Shake = isDouble ? 20 : 12;
       renderPlayerDice(true, bid.face, bid.isZhai); renderNpcDice("iu", true, bid.face, bid.isZhai); renderNpcDice("keung", true, bid.face, bid.isZhai);
       const allDice = wasDuel ? [...state.dice.player, ...state.dice.keung] : [...state.dice.player, ...state.dice.iu, ...state.dice.keung];
       const actualCount = allDice.filter(d => isMatchingDie(d, bid.face, bid.isZhai)).length;
       const loser = actualCount >= bid.qty ? opener : bid.bidder;
-      const penalty = isDouble ? 40 : 20;
-      state.drunk[loser] = Math.min(100, state.drunk[loser] + penalty);
-      updateDrunkUI(); state.starter = loser; state.roundsCompleted += 1; state.duelActive = false;
+      let penalty = isDouble ? 45 : 25;
+      if (loser === "keung") penalty = isDouble ? 30 : 15;
+      const isNpcMutual = opener !== "player" && bid.bidder !== "player";
+      let nextDrunk = Math.min(100, state.drunk[loser] + penalty);
+      if (isNpcMutual && nextDrunk >= 100) nextDrunk = Math.max(state.drunk[loser], 90);
+      state.drunk[loser] = nextDrunk;
+      updateDrunkUI(); state.starter = loser; state.roundsCompleted += 1;
+      if (state.eventCooldownRounds > 0) state.eventCooldownRounds -= 1;
+      state.duelActive = false;
       document.getElementById("turn-indicator").textContent = `亮牌核對：共有 ${actualCount} 個 ${bid.face}`;
       document.getElementById("btn-reopen-result").classList.add("show");
-      document.getElementById("modal-title").innerHTML = loser === "player" ? "🍻 你輸咗！罰飲！" : `🎉 ${NAMES[loser]} 輸咗罰飲！`;
-      document.getElementById("modal-desc").innerHTML = `${NAMES[bid.bidder]} 叫 <b>${bid.qty} 個 ${bid.face}</b>，實際 <b>${actualCount} 個</b>。<b>${NAMES[loser]}</b> +${penalty}% 醉度！`;
+
+      let title = loser === "player" ? "🍻 你輸咗！罰飲！" : `🎉 ${NAMES[loser]} 輸咗罰飲！`;
+      let desc = `${NAMES[bid.bidder]} 叫 <b>${bid.qty} 個 ${bid.face}</b>，實際 <b>${actualCount} 個</b>。<b>${NAMES[loser]}</b> +${penalty}% 醉度！`;
+      if (state.iuAffection >= 100) { state.clearedStage = true; state.clearRoute = "iu_affection"; title = "💖 IU 好感滿 100！浪漫破關！"; }
+      else if (state.drunk.player >= 100) { state.gameOver = true; title = "🤮 你飲爆嘔吐啦！"; }
+      else if (state.drunk.keung >= 100) { state.clearedStage = true; state.clearRoute = "keung_drunk"; title = "🏆 贏咗阿強！大話骰過關！"; }
+      document.getElementById("modal-title").innerHTML = title;
+      document.getElementById("modal-desc").innerHTML = desc;
+      document.getElementById("modal-btn").textContent = state.gameOver ? "再玩一晚" : (state.clearedStage ? "轉去下一隻酒 Game（保留醉度）" : `下一局（由 ${NAMES[state.starter]} 開局）`);
       state.resultModalReady = true;
-      state.revealTimeoutId = setTimeout(() => { if (state.resultModalReady) document.getElementById("result-overlay").classList.add("show"); }, 1800);
+      state.revealTimeoutId = setTimeout(() => { if (state.resultModalReady) document.getElementById("result-overlay").classList.add("show"); }, 2000);
     }
 
-    function hideResultToInspectDice() { document.getElementById("result-overlay").classList.remove("show"); }
+    function hideResultToInspectDice() { document.getElementById("result-overlay").classList.remove("show"); showPenaltyToast("👀 睇緊枱面骰面！"); }
     function openResultModalNow() { if (state.resultModalReady) document.getElementById("result-overlay").classList.add("show"); }
     function triggerSelfDrinkOut(seat, text) { clearAllTimers(); state.roundOver = true; state.gameOver = true; document.getElementById("modal-title").innerHTML = "🤮 飲爆！"; document.getElementById("modal-desc").innerHTML = text; document.getElementById("result-overlay").classList.add("show"); }
-    function handleModalNext() { document.getElementById("result-overlay").classList.remove("show"); state.resultModalReady = false; if (state.gameOver) initGame(false); else startNewRound(state.starter); }
+
+    function handleModalNext() {
+      document.getElementById("result-overlay").classList.remove("show");
+      state.resultModalReady = false;
+      document.getElementById("btn-reopen-result").classList.remove("show");
+      if (state.gameOver) { initGame(false); return; }
+      if (state.clearedStage) {
+        const bonusAff = state.clearRoute === "iu_affection" ? 10 : 5;
+        state.nextGameBeerGirlAffection = (state.nextGameBeerGirlAffection || 0) + bonusAff;
+        showPenaltyToast(`🥂 轉場！下隻 Game 預留 +${bonusAff} 好感`);
+        initGame(true); return;
+      }
+      if (tryTriggerOnePostRoundEvent()) return;
+      startNewRound(state.starter);
+    }
+
+    function tryTriggerOnePostRoundEvent() {
+      if (state.roundEventTriggered || state.eventCooldownRounds > 0) return false;
+      clearPlayerTurnTimer();
+      if (!state.toiletUsed && state.drunk.player >= 50) {
+        state.toiletUsed = true; state.roundEventTriggered = true; state.eventCooldownRounds = 1; state.eventPromptActive = true;
+        openEventModal("🚻 申請去廁所？", "你醉度已經上到一半，要唔要去申請去廁所？", [
+          { label: "去", cls: "modal-btn", onClick: () => { state.drunk.player = Math.max(0, state.drunk.player - 5); state.iuAffection = Math.max(0, state.iuAffection - 10); updateDrunkUI(); closeEventModal(); startNewRound(state.starter); } },
+          { label: "唔去", cls: "modal-btn secondary", onClick: () => { state.drunk.player = Math.min(90, state.drunk.player + 5); state.iuAffection += 10; updateDrunkUI(); closeEventModal(); if (!checkAffectionClearIfReady()) startNewRound(state.starter); } }
+        ]);
+        return true;
+      }
+      const pool = [];
+      if (!state.karaokeUsed && state.drunk.player >= 60 && Math.random() < 0.65) pool.push({ w: 2.2, fn: triggerKaraokeEvent });
+      if (!state.duelUsed && state.drunk.keung >= 60 && Math.random() < 0.55) pool.push({ w: 2.6, fn: triggerDuelEvent });
+      if (!state.iuMoveTableUsed && state.iuAffection >= 70 && Math.random() < 0.7) pool.push({ w: 2.0, fn: triggerMoveTableEvent });
+      if (state.keungTeaseIuCount < 2 && (state.drunk.iu >= 50 || state.roundsCompleted % 3 === 0) && Math.random() < 0.5) pool.push({ w: 1.8, fn: triggerTeaseIuEvent });
+      if (state.beerGirlCount < 2 && state.roundsCompleted % 2 === 0 && Math.random() < 0.48) pool.push({ w: 2.0, fn: triggerBeerGirlEvent });
+      if (state.mysteryShotUsedCount < 2 && state.roundsCompleted % 2 === 0 && Math.random() < 0.45) pool.push({ w: 1.9, fn: triggerMysteryShotEvent });
+      if (state.djDropUsedCount < 2 && state.roundsCompleted > 0 && state.roundsCompleted % 3 === 0 && Math.random() < 0.42) pool.push({ w: 1.7, fn: triggerDjDropEvent });
+      if (state.keungDirtyTrickUsedCount < 2 && state.drunk.keung >= 40 && state.iuAffection >= 20 && Math.random() < 0.55) pool.push({ w: 2.3, fn: triggerKeungDirtyTrickEvent });
+      if (!pool.length) return false;
+      const total = pool.reduce((s, x) => s + x.w, 0);
+      let r = Math.random() * total, picked = pool[pool.length - 1];
+      for (const x of pool) { r -= x.w; if (r <= 0) { picked = x; break; } }
+      state.roundEventTriggered = true; state.eventCooldownRounds = 1; picked.fn();
+      return true;
+    }
+
+    function triggerKaraokeEvent() {
+      state.karaokeUsed = true; state.eventPromptActive = true;
+      openEventModal("🎤 去唱 K 回氣？", "隔離房有得唱 K，去唔去抖啖氣？", [
+        { label: "去唱 K", cls: "modal-btn", onClick: () => { state.drunk.player = Math.max(0, state.drunk.player - 15); state.iuAffection = Math.max(0, state.iuAffection - 15); updateDrunkUI(); closeEventModal(); startNewRound(state.starter); } },
+        { label: "留低飲", cls: "modal-btn secondary", onClick: () => { closeEventModal(); startNewRound(state.starter); } }
+      ]);
+    }
+    function triggerDuelEvent() {
+      state.duelUsed = true; state.eventPromptActive = true;
+      openEventModal("⚔️ 阿強挑機：1v1 隻揪！", "10 粒骰單挑 ONE ON ONE，敢唔敢？", [
+        { label: "⚔️ 接招單挑", cls: "modal-btn warn", onClick: () => { closeEventModal(); state.duelActive = true; startNewRound("keung"); } },
+        { label: "縮沙免問", cls: "modal-btn secondary", onClick: () => { closeEventModal(); state.iuAffection = Math.max(0, state.iuAffection - 5); updateDrunkUI(); startNewRound(state.starter); } }
+      ]);
+    }
+    function triggerMoveTableEvent() {
+      state.iuMoveTableUsed = true; state.eventPromptActive = true;
+      openEventModal("💬 IU 細聲問你", "IU 問：「轉唔轉枱去下一場玩？」", [
+        { label: "陪佢去", cls: "modal-btn", onClick: () => { state.iuAffection += 15; updateDrunkUI(); closeEventModal(); if (!checkAffectionClearIfReady()) startNewRound(state.starter); } },
+        { label: "留低", cls: "modal-btn secondary", onClick: () => { closeEventModal(); startNewRound(state.starter); } }
+      ]);
+    }
+    function triggerTeaseIuEvent() {
+      state.keungTeaseIuCount += 1; state.eventPromptActive = true;
+      openEventModal("🍻 阿強起哄灌 IU", "阿強叫 IU 乾杯，幫唔幫佢擋？", [
+        { label: "擋酒", cls: "modal-btn", onClick: () => { state.iuAffection += 15; state.drunk.player = Math.min(90, state.drunk.player + 10); updateDrunkUI(); closeEventModal(); if (!checkAffectionClearIfReady()) startNewRound(state.starter); } },
+        { label: "食花生", cls: "modal-btn secondary", onClick: () => { state.iuAffection = Math.max(0, state.iuAffection - 10); updateDrunkUI(); closeEventModal(); startNewRound(state.starter); } }
+      ]);
+    }
+    function triggerBeerGirlEvent() {
+      state.beerGirlCount += 1; state.eventPromptActive = true;
+      openEventModal("🍺 啤酒妹埋嚟斟酒！", "「加多 Set 先？」", [
+        { label: "多謝美女", cls: "modal-btn secondary", onClick: () => { applyBeerGirlPour(0); closeEventModal(); startNewRound(state.starter); } },
+        { label: "望實 IU 示意唔飲", cls: "modal-btn", onClick: () => { applyBeerGirlPour(5); closeEventModal(); if (!checkAffectionClearIfReady()) startNewRound(state.starter); } }
+      ]);
+    }
+    function triggerMysteryShotEvent() {
+      state.mysteryShotUsedCount += 1; state.eventPromptActive = true;
+      openEventModal("🥃 神秘 Shot 盤埋枱！", "三杯唔同色 Shot，隊一杯定請 IU？", [
+        {
+          label: "自己隊一杯", cls: "modal-btn warn",
+          onClick: () => {
+            if (Math.random() < 0.5) { state.drunk.player = Math.max(0, state.drunk.player - 10); state.iuAffection += 8; }
+            else state.drunk.player = Math.min(95, state.drunk.player + 18);
+            updateDrunkUI(); closeEventModal(); if (!checkAffectionClearIfReady()) startNewRound(state.starter);
+          }
+        },
+        { label: "請 IU 試一口", cls: "modal-btn", onClick: () => { state.iuAffection += 12; state.drunk.iu = Math.min(90, state.drunk.iu + 12); updateDrunkUI(); closeEventModal(); if (!checkAffectionClearIfReady()) startNewRound(state.starter); } }
+      ]);
+    }
+    function triggerDjDropEvent() {
+      state.djDropUsedCount += 1; state.eventPromptActive = true;
+      openEventModal("🎧 DJ 轉燈 Drop！", "跟住 Beat 嚟一啖！", [
+        { label: "舉杯跟 Beat", cls: "modal-btn", onClick: () => { state.drunk.player = Math.min(92, state.drunk.player + 8); state.drunk.keung = Math.min(95, state.drunk.keung + 12); state.pendingNudgeQty = true; updateDrunkUI(); closeEventModal(); startNewRound(state.starter); } },
+        { label: "借位扮飲", cls: "modal-btn secondary", onClick: () => { state.iuAffection = Math.max(0, state.iuAffection - 6); updateDrunkUI(); closeEventModal(); startNewRound(state.starter); } }
+      ]);
+    }
+    function applyBeerGirlPour(affBonus) {
+      state.drunk.player = Math.min(90, state.drunk.player + 5);
+      state.drunk.iu = Math.min(90, state.drunk.iu + 5);
+      state.drunk.keung = Math.min(90, state.drunk.keung + 5);
+      state.iuAffection += affBonus; updateDrunkUI(); showPenaltyToast("🍻 啤酒妹斟酒！");
+    }
+
     function updateDrunkUI() {
       document.getElementById("player-drunk-text").textContent = `${state.drunk.player}%`;
       document.getElementById("player-drunk-bar").style.width = `${state.drunk.player}%`;
@@ -967,12 +1330,17 @@
     }
     function setNpcSpeech(seat, text) { document.getElementById(`speech-${seat}`).textContent = text; }
     function closeAllOverlays() { ["cover-overlay", "event-overlay", "result-overlay"].forEach(id => document.getElementById(id).classList.remove("show")); }
-    function updateLobbyHUD() { const el = document.getElementById("lobby-stats-text"); if (el) el.textContent = `醉度: ${state.drunk.player}% | IU好感: ${state.iuAffection} | 局數: ${state.roundsCompleted}`; }
+    function updateLobbyHUD() {
+      const el = document.getElementById("lobby-stats-text");
+      if (el) el.textContent = `醉度: ${state.drunk.player}% | IU好感: ${state.iuAffection} | 局數: ${state.roundsCompleted}`;
+      const barEl = document.getElementById("lobby-bar-status");
+      if (barEl) barEl.textContent = `下隻 Game 預留好感：${state.nextGameBeerGirlAffection || 0}｜斟酒已用：${state.beerGirlCount}/2`;
+    }
     function switchView(v) { state.currentView = v; document.getElementById("view-title").classList.toggle("active", v === "title"); document.getElementById("view-bar-lobby").classList.toggle("active", v === "bar_lobby"); document.getElementById("view-dice-table").classList.toggle("active", v === "dice_table"); }
-    function interactLobbyZone(z) { document.getElementById("lobby-bubble").textContent = z === "dj" ? "🎧 DJ 燈光待命" : "🍸 吧枱預留好感就緒"; }
-    function enterDiceTable() { closeAllOverlays(); switchView("dice_table"); if (state.roundOver || state.gameOver || state.dice.player.length === 0) initGame(false); else if (state.activeTurn === "player") startPlayerTurnTimer(); }
+    function interactLobbyZone(z) { document.getElementById("lobby-bubble").textContent = z === "dj" ? "🎧 DJ 燈光待命" : `🍸 吧枱預留好感：${state.nextGameBeerGirlAffection || 0}`; }
+    function enterDiceTable() { closeAllOverlays(); switchView("dice_table"); if (state.roundOver || state.gameOver || state.dice.player.length === 0) initGame(state.clearedStage); else if (state.activeTurn === "player") startPlayerTurnTimer(); }
     function returnToBarLobby() { clearAllTimers(); closeAllOverlays(); state.interceptActive = false; state.roundOver = true; switchView("bar_lobby"); }
-    updateLobbyHUD(); switchView('title');
+    updateLobbyHUD(); switchView("title");
     // === v4 Canvas Grunge Stage: Fixed Head Plates, Side Bubbles & Layered Center Dice ===
     (function initV4Stage() {
       const canvas = document.getElementById("scene");
@@ -1132,23 +1500,13 @@
 
         if (state.interceptActive && icWrap.classList.contains("active")) {
           const pct = icFill.style.width || "100%";
-          cdBar.classList.add("active");
-          cdFill.style.width = pct;
-          if (cdPill) {
-            cdPill.classList.add("active");
-            cdPillFill.style.width = pct;
-            cdPillText.textContent = icText.textContent || "⚡ 截停倒數中";
-          }
+          cdBar.classList.add("active"); cdFill.style.width = pct;
+          if (cdPill) { cdPill.classList.add("active"); cdPillFill.style.width = pct; cdPillText.textContent = icText.textContent || "⚡ 截停倒數中"; }
         } else if (!state.roundOver && state.activeTurn === "player" && state.turnDurationMs > 0 && state.turnDeadline > Date.now()) {
           const pct = Math.max(0, Math.min(100, ((state.turnDeadline - Date.now()) / state.turnDurationMs) * 100));
           const secLeft = Math.max(0, (state.turnDeadline - Date.now()) / 1000).toFixed(1);
-          cdBar.classList.add("active");
-          cdFill.style.width = `${pct}%`;
-          if (cdPill) {
-            cdPill.classList.add("active");
-            cdPillFill.style.width = `${pct}%`;
-            cdPillText.textContent = `⏱️ 叫數倒數 ${secLeft}s`;
-          }
+          cdBar.classList.add("active"); cdFill.style.width = `${pct}%`;
+          if (cdPill) { cdPill.classList.add("active"); cdPillFill.style.width = `${pct}%`; cdPillText.textContent = `⏱️ 叫數倒數 ${secLeft}s`; }
         } else {
           cdBar.classList.remove("active");
           if (cdPill) cdPill.classList.remove("active");
@@ -1170,23 +1528,13 @@
 
         if (state.interceptActive && icWrap && icWrap.classList.contains("active")) {
           const pct = icFill.style.width || "100%";
-          cdBar.classList.add("active");
-          cdFill.style.width = pct;
-          if (cdPill) {
-            cdPill.classList.add("active");
-            cdPillFill.style.width = pct;
-            cdPillText.textContent = icText.textContent || "⚡ 截停倒數中";
-          }
+          cdBar.classList.add("active"); cdFill.style.width = pct;
+          if (cdPill) { cdPill.classList.add("active"); cdPillFill.style.width = pct; cdPillText.textContent = icText.textContent || "⚡ 截停倒數中"; }
         } else if (!state.roundOver && state.activeTurn === "player" && state.turnDurationMs > 0 && state.turnDeadline > Date.now()) {
           const pct = Math.max(0, Math.min(100, ((state.turnDeadline - Date.now()) / state.turnDurationMs) * 100));
           const secLeft = Math.max(0, (state.turnDeadline - Date.now()) / 1000).toFixed(1);
-          cdBar.classList.add("active");
-          cdFill.style.width = `${pct}%`;
-          if (cdPill) {
-            cdPill.classList.add("active");
-            cdPillFill.style.width = `${pct}%`;
-            cdPillText.textContent = `⏱️ 叫數倒數 ${secLeft}s`;
-          }
+          cdBar.classList.add("active"); cdFill.style.width = `${pct}%`;
+          if (cdPill) { cdPill.classList.add("active"); cdPillFill.style.width = `${pct}%`; cdPillText.textContent = `⏱️ 叫數倒數 ${secLeft}s`; }
         } else {
           cdBar.classList.remove("active");
           if (cdPill) cdPill.classList.remove("active");
