@@ -3,15 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>夜蒲大話骰 · 偽3D圓枱構圖原型（IU + 像素雙手）</title>
+  <title>夜蒲大話骰 · 偽3D圓枱構圖原型（零黑屏修復版）</title>
   <style>
     :root {
       --bg: #09050c;
       --panel: rgba(20, 11, 28, 0.88);
       --gold: #ffcc33;
-      --neon: #ff4d94;
-      --cyan: #00f0ff;
-      --danger: #ff3b30;
       --text: #f8f2ff;
     }
     * { box-sizing: border-box; font-family: "PingFang HK", "Microsoft JhengHei", system-ui, sans-serif; }
@@ -96,15 +93,27 @@
       font-size: 0.8rem;
       border: 1px solid rgba(255, 255, 255, 0.14);
     }
+    #err-badge {
+      position: absolute;
+      left: 16px;
+      bottom: 58px;
+      font-size: 0.75rem;
+      color: #fda4af;
+      background: rgba(40, 8, 18, 0.85);
+      padding: 4px 8px;
+      border-radius: 6px;
+      display: none;
+    }
   </style>
 </head>
 <body>
   <div class="stage-shell">
     <canvas id="scene" width="1280" height="720"></canvas>
+    <div id="err-badge"></div>
 
     <div class="hud-top">
       <div class="hud-card">
-        <div style="color:#ff9ec7;font-weight:900;">IU（左後 · 像素精靈）</div>
+        <div style="color:#ff9ec7;font-weight:900;">IU（左後）</div>
         <div id="iu-hud">醉度 25% · 好感 45</div>
       </div>
       <div class="hud-card hud-center">
@@ -135,8 +144,8 @@
   <script>
     const canvas = document.getElementById("scene");
     const ctx = canvas.getContext("2d");
+    const errBadge = document.getElementById("err-badge");
 
-    // 改動點：抽走 base64，改用外部 PNG（可按需要換成 data:image/png;base64,...）
     const ASSETS = {
       iuFront: "./south.png",
       iuSide: "./south-west.png",
@@ -146,10 +155,16 @@
     };
 
     const imgs = {};
+    let missingCount = 0;
     Object.entries(ASSETS).forEach(([k, src]) => {
       const im = new Image();
+      im.onload = () => { imgs[k] = im; };
+      im.onerror = () => {
+        missingCount += 1;
+        errBadge.style.display = "block";
+        errBadge.textContent = `未偵測到外部 PNG（${missingCount} 個），已自動改用內置佔位畫法`;
+      };
       im.src = src;
-      imgs[k] = im;
     });
 
     const state = {
@@ -202,4 +217,167 @@
 
     function drawBarBackground() {
       const grad = ctx.createRadialGradient(640, 260, 60, 640, 360, 760);
-      grad.addColorStop(0, state.duel ? "#4a1118" : "#3
+      grad.addColorStop(0, state.duel ? "#4a1118" : "#3a142c");
+      grad.addColorStop(0.55, "#160a1c");
+      grad.addColorStop(1, "#050208");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1280, 720);
+      ctx.fillStyle = "rgba(255, 77, 148, 0.16)";
+      ctx.fillRect(140, 110, 1000, 8);
+      ctx.fillStyle = "rgba(0, 240, 255, 0.12)";
+      ctx.fillRect(260, 145, 760, 4);
+    }
+
+    function drawSilhouette(x, y, sway, accent, label, active, dimmed, imgKey) {
+      ctx.save();
+      ctx.translate(x + sway, y);
+      if (dimmed) {
+        ctx.globalAlpha = 0.28;
+        ctx.scale(0.84, 0.84);
+      }
+      ctx.fillStyle = active ? "rgba(255, 204, 51, 0.24)" : "rgba(255, 255, 255, 0.08)";
+      ctx.beginPath();
+      ctx.ellipse(0, 10, 92, 124, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const im = imgs[imgKey];
+      if (im && im.complete && im.naturalWidth > 0) {
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(im, -93, -85, 186, 186);
+      } else {
+        ctx.fillStyle = "#1c1028";
+        ctx.beginPath();
+        ctx.moveTo(-88, 155);
+        ctx.quadraticCurveTo(-72, 50, 0, 42);
+        ctx.quadraticCurveTo(72, 50, 88, 155);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(0, -18, 46, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = active ? "#ffcc33" : accent;
+        ctx.lineWidth = active ? 4 : 2;
+        ctx.stroke();
+      }
+
+      ctx.globalAlpha = dimmed ? 0.5 : 1;
+      ctx.fillStyle = active ? "#ffcc33" : accent;
+      ctx.font = "bold 18px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(label, 0, -96);
+      ctx.restore();
+    }
+
+    function drawRoundTable() {
+      ctx.fillStyle = "#2b1116";
+      ctx.beginPath();
+      ctx.ellipse(640, 486, 515, 192, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const tableGrad = ctx.createRadialGradient(640, 455, 40, 640, 465, 520);
+      tableGrad.addColorStop(0, "#7c2628");
+      tableGrad.addColorStop(0.7, "#471419");
+      tableGrad.addColorStop(1, "#22090d");
+      ctx.fillStyle = tableGrad;
+      ctx.beginPath();
+      ctx.ellipse(640, 465, 505, 182, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = state.duel ? "rgba(255,59,48,0.85)" : "rgba(255,204,51,0.55)";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.ellipse(640, 468, 220, 72, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(12, 6, 18, 0.82)";
+      ctx.beginPath();
+      ctx.roundRect(455, 424, 370, 78, 16);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.22)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      state.dicePreview.forEach((d, i) => {
+        const dx = 492 + i * 64;
+        const dy = 442;
+        ctx.fillStyle = "#fff8eb";
+        ctx.beginPath();
+        ctx.roundRect(dx, dy, 44, 44, 8);
+        ctx.fill();
+        ctx.fillStyle = d === 1 ? "#e11d48" : "#1a1025";
+        ctx.font = "900 22px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(String(d), dx + 22, dy + 23);
+      });
+
+      ctx.fillStyle = "#fde68a";
+      ctx.font = "bold 16px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(state.banner, 640, 526);
+    }
+
+    function drawHandSlot(x, y, flipX, angle, imgKey, color) {
+      ctx.save();
+      ctx.translate(x, y);
+      if (flipX) ctx.scale(-1, 1);
+      ctx.rotate(angle);
+      const im = imgs[imgKey];
+      if (im && im.complete && im.naturalWidth > 0) {
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(im, -110, -115, 220, 220);
+      } else {
+        ctx.fillStyle = "#2b1628";
+        ctx.beginPath();
+        ctx.roundRect(-125, -38, 250, 110, 38);
+        ctx.fill();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function render(now) {
+      try {
+        const t = now * 0.001;
+        const sway = Math.sin(t * 1.8) * (state.drunk / 100) * 14;
+        const shakeX = state.shake > 0 ? (Math.random() - 0.5) * state.shake : 0;
+        const shakeY = state.shake > 0 ? (Math.random() - 0.5) * state.shake : 0;
+        state.shake = Math.max(0, state.shake - 1.4);
+        const thrustOffset = Math.sin(state.thrust * Math.PI) * 34;
+        state.thrust = Math.max(0, state.thrust - 0.045);
+
+        ctx.save();
+        ctx.translate(shakeX, shakeY);
+        drawBarBackground();
+        drawSilhouette(350, 265, sway, "#ff4d94", "IU", state.turn === "iu", state.duel, (state.turn === "iu") ? "iuFront" : "iuSide");
+        drawSilhouette(930, 275, -sway * 0.7, "#00f0ff", "阿強（佔位）", state.turn === "keung", false, null);
+        drawRoundTable();
+        drawHandSlot(310 + sway * 0.6, 650 - thrustOffset, true, -0.22, state.mode === "bid" ? "handBid" : "handOpen", "rgba(0,240,255,0.55)");
+        drawHandSlot(970 - sway * 0.6, 650 - thrustOffset * 1.15, false, 0.22, state.mode === "double" ? "handDouble" : "handOpen", "rgba(255,77,148,0.55)");
+
+        const vig = ctx.createRadialGradient(640, 360, 260, 640, 360, 740);
+        vig.addColorStop(0, "rgba(0,0,0,0)");
+        vig.addColorStop(1, "rgba(0,0,0,0.68)");
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, 1280, 720);
+
+        if (state.flash > 0) {
+          ctx.fillStyle = `rgba(255, 230, 200, ${Math.min(0.45, state.flash * 0.25)})`;
+          ctx.fillRect(0, 0, 1280, 720);
+          state.flash = Math.max(0, state.flash - 0.06);
+        }
+        ctx.restore();
+      } catch (e) {
+        errBadge.style.display = "block";
+        errBadge.textContent = "Render error: " + e.message;
+      }
+      requestAnimationFrame(render);
+    }
+
+    syncHud();
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>
