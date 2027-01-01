@@ -3,14 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>夜蒲大話骰 3人局 · v4.6 Grunge Dock v6</title>
+  <title>夜蒲大話骰 3人局 · v4.9.2 假面 Shot + 第4回合十二碼</title>
   <style>
     :root {
       --bg: #07040a;
       --panel: #150c17;
+      --panel-glass: rgba(24, 11, 22, 0.88);
       --panel-edge: #5a3530;
       --panel-hi: #8d5546;
       --gold: #e5b842;
+      --gold-soft: rgba(229, 184, 66, 0.55);
       --neon: #d94a7a;
       --cyan: #48b8c8;
       --danger: #c93b32;
@@ -35,70 +37,184 @@
       padding: 6px;
       overflow-x: hidden;
     }
-    .screen-view { display: none; width: 100%; max-width: 1220px; }
+    .screen-view { display: none; width: 100%; max-width: 1180px; }
     .screen-view.active { display: flex; flex-direction: column; align-items: center; }
 
-     .pixel-panel {
-      width: 100%; max-width: 780px;
-      background: linear-gradient(180deg, rgba(38, 20, 26, 0.96) 0%, rgba(16, 9, 16, 0.98) 100%);
-      border: 3px solid var(--panel-edge);
-      box-shadow: inset 1px 1px 0 var(--panel-hi), 0 18px 48px rgba(0,0,0,0.85);
-      padding: 28px 24px; text-align: center; display: flex; flex-direction: column; gap: 16px;
+    .lounge-pill-btn {
+      background: rgba(34, 16, 36, 0.86);
+      color: #f6e7b8;
+      border: 1.5px solid rgba(229, 184, 66, 0.72);
+      border-radius: 8px;
+      padding: 6px 13px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
     }
-    .pixel-tag { align-self: center; font-size: 0.78rem; font-weight: 900; letter-spacing: 2px; color: var(--gold); border: 2px solid #8f6524; padding: 4px 12px; background: rgba(0,0,0,0.4); }
-    .pixel-title { margin: 0; font-size: clamp(1.8rem, 4vw, 2.6rem); color: var(--gold); text-shadow: 2px 2px 0 #1b0d08; }
-    .pixel-scene-strip { display: flex; justify-content: center; gap: 14px; font-size: 1.8rem; padding: 10px; border: 2px dashed rgba(229,184,66,0.35); }
-    .lobby-topbar { width: 100%; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; background: var(--panel); border: 2px solid var(--panel-edge); padding: 10px 14px; margin-bottom: 10px; }
-    .lobby-stats { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.85rem; font-weight: 800; }
-    .lobby-zones-top { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
-    .lobby-tables-grid { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px; }
-    .pixel-zone, .table-slot { background: var(--panel); border: 2px solid var(--panel-edge); padding: 14px; color: var(--text); text-align: left; display: flex; flex-direction: column; gap: 8px; }
-    .pixel-zone-title, .table-slot-name { font-weight: 900; color: var(--gold); }
-    .pixel-zone-sub, .table-slot-desc { font-size: 0.82rem; color: var(--muted); }
-    .table-slot.playable { border-color: #8f6524; }
-    .table-slot.locked { opacity: 0.6; border-style: dashed; }
-    .table-slot-badge { font-size: 0.74rem; font-weight: 900; color: #7ad39c; }
-    .table-slot.locked .table-slot-badge { color: var(--muted); }
-    .lobby-bubble { width: 100%; background: rgba(0,0,0,0.55); border-left: 4px solid var(--gold); padding: 10px 14px; font-size: 0.86rem; }
+    .lounge-pill-btn:hover {
+      border-color: #ffe38e;
+      background: rgba(58, 24, 54, 0.94);
+      color: #fff8e2;
+    }
 
-    .table-topbar-strip {
-      width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px;
-    }
-    .stage-shell {
+    /* 封面 */
+    #view-title.active { width: 100%; max-width: 1080px; }
+    .hero-cover {
+      position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
-      position: relative;
+      min-height: 460px;
+      border-radius: 14px;
       overflow: hidden;
-      border: 3px solid #4c2b26;
-      outline: 2px solid #12080c;
-      box-shadow: 0 0 0 1px rgba(229,184,66,0.18), 0 24px 68px rgba(0,0,0,0.92);
-      background: #09050e;
+      border: 2px solid rgba(229, 184, 66, 0.52);
+      box-shadow: inset 1px 1px 0 var(--panel-hi), 0 22px 58px rgba(0, 0, 0, 0.9);
+      background: #140912;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 28px 24px 34px;
+      text-align: center;
+    }
+    .hero-cover .hero-bg-img {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; object-position: center; z-index: 0; pointer-events: none;
+    }
+    .hero-cover::before {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(8, 4, 11, 0.78) 0%, rgba(8, 4, 11, 0.18) 45%, rgba(8, 4, 11, 0.86) 100%);
+      pointer-events: none; z-index: 1;
+    }
+    .hero-header, .hero-actions { position: relative; z-index: 2; }
+    .hero-subtitle {
+      display: inline-block; font-size: clamp(0.72rem, 1.5vw, 0.92rem); font-weight: 900;
+      letter-spacing: 3px; color: var(--gold); background: rgba(12, 6, 13, 0.78);
+      border: 1.5px solid rgba(229, 184, 66, 0.75); border-radius: 999px; padding: 5px 16px; margin-bottom: 10px;
+    }
+    .hero-title {
+      margin: 0; font-size: clamp(2rem, 5vw, 3.3rem); font-weight: 900; color: #fff5dc;
+      text-shadow: 0 3px 0 #1b0b12, 0 0 24px rgba(217, 74, 122, 0.55); letter-spacing: 2px;
+    }
+    .hero-enter-btn {
+      padding: 13px 34px; font-size: 1.05rem; letter-spacing: 1px; border-radius: 10px;
+      background: linear-gradient(180deg, #b8335d 0%, #681632 100%);
+      border: 2px solid var(--gold); color: #fff8ea;
+      box-shadow: 0 6px 0 #1d0710, 0 0 24px rgba(229, 184, 66, 0.35); cursor: pointer;
+    }
+
+    /* 酒吧大廳 */
+    .lobby-stage {
+      position: relative; width: 100%; aspect-ratio: 16 / 9; min-height: 500px;
+      border-radius: 14px; overflow: hidden;
+      background: url("inside-bg.jpeg") center / cover no-repeat, #140912;
+      border: 2px solid rgba(229, 184, 66, 0.52); box-shadow: 0 22px 58px rgba(0, 0, 0, 0.9);
+      transition: transform 0.38s ease, opacity 0.38s ease;
+    }
+    .lobby-stage::before {
+      content: ""; position: absolute; inset: 0;
+      background: radial-gradient(circle at 22% 66%, rgba(255, 196, 64, 0.2), transparent 34%),
+        linear-gradient(180deg, rgba(14, 8, 18, 0.78) 0%, rgba(14, 8, 18, 0.24) 48%, rgba(14, 8, 18, 0.82) 100%);
+      pointer-events: none; z-index: 1;
+    }
+    .lobby-stage.entering-dice { transform: scale(1.06); opacity: 0; }
+    .lobby-topbar {
+      position: relative; z-index: 3; width: 100%; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 10px;
+      background: rgba(18, 10, 24, 0.78); backdrop-filter: blur(8px);
+      border-bottom: 1.5px solid rgba(229, 184, 66, 0.38); padding: 10px 16px;
+    }
+    .lobby-stats { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.85rem; font-weight: 800; color: var(--text); }
+    .dice-seat-trigger {
+      position: absolute; z-index: 3; left: 19%; bottom: 32%;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      background: transparent; border: 0; box-shadow: none; cursor: pointer; color: #fff3cc;
+    }
+    .dice-cup-orb {
+      width: 78px; height: 78px; border-radius: 50%; display: grid; place-items: center;
+      background: radial-gradient(circle, rgba(255, 210, 90, 0.3), rgba(20, 10, 26, 0.82));
+      border: 2px solid rgba(255, 210, 90, 0.92); box-shadow: 0 0 24px rgba(255, 196, 64, 0.5);
+      animation: cupPulse 2.4s ease-in-out infinite;
+    }
+    .dice-seat-label {
+      padding: 4px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 800;
+      background: rgba(18, 10, 24, 0.88); border: 1.5px solid rgba(255, 210, 90, 0.78);
+      white-space: nowrap; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+    }
+    .booth-locks { position: absolute; z-index: 3; left: 55%; bottom: 40%; display: flex; gap: 8px; }
+    .booth-lock-card {
+      background: rgba(16, 10, 22, 0.82); border: 1px solid rgba(229, 184, 66, 0.35);
+      border-radius: 10px; padding: 6px 11px; color: rgba(243, 232, 220, 0.84);
+      font-size: 0.76rem; font-weight: 700; cursor: pointer; backdrop-filter: blur(5px);
+    }
+    .lobby-bubble {
+      position: absolute; z-index: 4; left: 50%; bottom: 64px; transform: translateX(-50%);
+      max-width: 90%; background: rgba(16, 10, 22, 0.92); border-left: 4px solid var(--gold);
+      border: 1px solid rgba(229, 184, 66, 0.42); border-radius: 999px; padding: 7px 16px;
+      font-size: 0.84rem; color: #ffe8a3; opacity: 0; pointer-events: none;
+      transition: opacity 0.25s ease; white-space: nowrap;
+    }
+    .lobby-bubble.show { opacity: 1; }
+    @keyframes cupPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+    /* 對戰畫面 */
+    .table-topbar-strip {
+      width: 100%; display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; margin-bottom: 6px; padding: 0 2px;
+    }
+    .stage-shell {
+      width: 100%; aspect-ratio: 16 / 9; position: relative; overflow: hidden;
+      border-radius: 14px; border: 2px solid rgba(229, 184, 66, 0.52);
+      box-shadow: 0 0 0 1px rgba(229, 184, 66, 0.16), 0 24px 68px rgba(0, 0, 0, 0.92); background: #120815;
     }
     .stage-shell.duel-mode { border-color: var(--danger); }
-    #scene { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+    #scene { width: 100%; height: 100%; display: block; }
 
     .hud-top {
-      position: absolute; inset: 10px 14px auto;
-      display: grid; grid-template-columns: 1fr 1.35fr 1fr; gap: 10px; align-items: stretch;
-      pointer-events: none; z-index: 4;
+      position: absolute; inset: 10px 14px auto; display: grid; grid-template-columns: 1fr 1.35fr 1fr;
+      gap: 10px; align-items: stretch; pointer-events: none; z-index: 4;
     }
     .hud-card {
-      background: linear-gradient(180deg, rgba(42,22,29,0.96) 0%, rgba(18,10,18,0.97) 100%);
-      border: 2px solid var(--panel-edge);
-      box-shadow: inset 1px 1px 0 var(--panel-hi), 0 4px 0 rgba(0,0,0,0.78);
+      background: var(--panel-glass); backdrop-filter: blur(6px);
+      border: 1.5px solid rgba(229, 184, 66, 0.38); border-radius: 10px;
+      box-shadow: inset 1px 1px 0 rgba(255, 224, 178, 0.12), 0 4px 12px rgba(0, 0, 0, 0.65);
       padding: 6px 12px; font-size: 0.78rem; display: flex; flex-direction: column; justify-content: center;
     }
-    .hud-center { text-align: center; border-color: #9e7128; position: relative; overflow: hidden; }
+    .hud-center { text-align: center; border-color: rgba(229, 184, 66, 0.75); position: relative; overflow: hidden; }
     .bid-big { font-size: 1.12rem; font-weight: 900; color: var(--gold); text-shadow: 2px 2px 0 #1b0d08; line-height: 1.2; }
     .hud-sub { font-size: 0.7rem; color: var(--muted); line-height: 1.25; }
     .v3-countdown-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(0,0,0,0.65); display: none; }
     .v3-countdown-bar.active { display: block; }
     .v3-countdown-fill { height: 100%; width: 100%; background: linear-gradient(90deg, var(--gold), var(--danger)); transition: width 0.06s linear; }
 
+    /* IU 好感度心心棒形條 */
+    .aff-line {
+      display: flex; align-items: center; gap: 5px; margin-top: 4px; font-size: 0.68rem; color: #fbcfe8;
+    }
+    .aff-heart {
+      display: inline-block; font-size: 0.85rem; line-height: 1;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.25s ease;
+    }
+    .aff-heart.pop { transform: scale(1.42); filter: drop-shadow(0 0 8px rgba(255, 105, 180, 0.95)); }
+    .aff-heart.maxed { animation: heartBeat 1.2s ease-in-out infinite; }
+    @keyframes heartBeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.22); } }
+    .aff-track {
+      flex: 1; height: 8px; background: #26101e; border: 1px solid rgba(240, 163, 194, 0.55);
+      border-radius: 999px; overflow: hidden;
+    }
+    .aff-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #ff7eb3, #ff3b8d, #ffd166);
+      transition: width 0.35s ease;
+    }
+    .bar-danger-alert { box-shadow: 0 0 12px rgba(201, 59, 50, 0.95); animation: alertPulse 0.9s ease-in-out infinite; }
+    @keyframes alertPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+
     .side-speech {
-      position: absolute; top: 38%; z-index: 4; pointer-events: none;
-      max-width: 225px; background: rgba(18, 9, 17, 0.92);
-      border: 1.5px solid var(--panel-edge); box-shadow: 0 3px 0 rgba(0,0,0,0.75);
+      position: absolute; top: 38%; z-index: 4; pointer-events: none; max-width: 225px;
+      background: rgba(20, 9, 19, 0.9); backdrop-filter: blur(5px);
+      border: 1.5px solid rgba(229, 184, 66, 0.32); border-radius: 8px;
       padding: 5px 9px; font-size: 0.74rem; line-height: 1.3; color: var(--text);
     }
     .side-speech.iu { left: 14px; border-left: 3px solid #f0a3c2; text-align: left; }
@@ -109,20 +225,20 @@
 
     .table-center-stack {
       position: absolute; left: 50%; top: 63%; transform: translate(-50%, -50%);
-      z-index: 4; pointer-events: none;
-      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      z-index: 4; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 6px;
       width: 640px; max-width: 92%;
     }
     .table-status-pill {
-      background: rgba(12, 6, 12, 0.9); border: 1.5px solid rgba(229,184,66,0.65);
-      padding: 2px 14px; font-size: 0.88rem; font-weight: 900; color: var(--gold);
-      text-shadow: 1px 1px 0 #090408; letter-spacing: 0.5px;
+      background: rgba(16, 8, 16, 0.9); border: 1.5px solid rgba(229, 184, 66, 0.72); border-radius: 999px;
+      padding: 2px 16px; font-size: 0.86rem; font-weight: 900; color: var(--gold);
     }
-    .table-dice-row { display: flex; gap: 10px; justify-content: center; align-items: center; }
+    .table-dice-row {
+      display: flex; gap: 10px; justify-content: center; align-items: center;
+      padding: 6px 12px; border-radius: 12px; background: rgba(16, 8, 16, 0.72); backdrop-filter: blur(4px);
+    }
     .table-die {
-      width: 48px; height: 48px; background: #f3e7d2; border: 2.5px solid #5c3f34;
-      box-shadow: 0 3px 0 #261512, inset 0 1px 0 #fff;
-      color: #18101c; font-weight: 900; font-size: 1.3rem;
+      width: 48px; height: 48px; background: #f3e7d2; border: 2.5px solid #5c3f34; border-radius: 6px;
+      box-shadow: 0 3px 0 #261512, inset 0 1px 0 #fff; color: #18101c; font-weight: 900; font-size: 1.3rem;
       display: flex; align-items: center; justify-content: center;
     }
     .table-die.one-point { color: #c93b32; }
@@ -132,108 +248,188 @@
     .table-die.match-die { border-color: var(--gold); box-shadow: 0 0 12px rgba(229,184,66,0.85); }
 
     .npc-dice-strip {
-      position: absolute; z-index: 4; pointer-events: none;
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-      background: rgba(14, 7, 14, 0.88); border: 1.5px solid rgba(229,184,66,0.45);
-      padding: 4px 8px; box-shadow: 0 3px 0 rgba(0,0,0,0.75);
+      position: absolute; z-index: 4; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 3px;
+      background: rgba(18, 9, 18, 0.9); border: 1.5px solid rgba(229, 184, 66, 0.45); border-radius: 8px; padding: 4px 8px;
     }
     .npc-dice-strip.iu { left: 22%; top: 47%; transform: translateX(-50%); border-color: rgba(240,163,194,0.65); }
     .npc-dice-strip.keung { right: 22%; top: 47%; transform: translateX(50%); border-color: rgba(140,211,224,0.65); }
-    .npc-dice-label { font-size: 0.65rem; font-weight: 900; letter-spacing: 0.5px; }
+    .npc-dice-label { font-size: 0.65rem; font-weight: 900; }
     .npc-dice-strip.iu .npc-dice-label { color: #f0a3c2; }
     .npc-dice-strip.keung .npc-dice-label { color: #8cd3e0; }
     .npc-dice-row { display: flex; gap: 4px; align-items: center; }
     .npc-mini-die {
-      width: 28px; height: 28px; background: #f3e7d2; border: 2px solid #5c3f34;
-      color: #18101c; font-weight: 900; font-size: 0.88rem;
-      display: flex; align-items: center; justify-content: center;
+      width: 28px; height: 28px; background: #f3e7d2; border: 2px solid #5c3f34; border-radius: 4px;
+      color: #18101c; font-weight: 900; font-size: 0.88rem; display: flex; align-items: center; justify-content: center;
     }
     .npc-mini-die.hidden-die { background: #261620; color: #b69f96; }
     .npc-mini-die.one-point { color: #c93b32; }
     .npc-mini-die.match-die { border-color: #e5b842; box-shadow: 0 0 8px rgba(229,184,66,0.9); }
 
     .v3-countdown-pill {
-      position: relative; width: 420px; max-width: 92%; height: 30px;
-      background: rgba(15, 7, 14, 0.95); border: 1.5px solid var(--danger);
-      overflow: hidden; display: none; align-items: center; justify-content: center;
-      padding: 0 10px;
+      position: relative; width: 420px; max-width: 92%; height: 30px; background: rgba(15, 7, 14, 0.94);
+      border: 1.5px solid var(--danger); border-radius: 999px; overflow: hidden; display: none;
+      align-items: center; justify-content: center; padding: 0 10px;
     }
     .v3-countdown-pill.active { display: flex; }
     .v3-countdown-pill-fill {
       position: absolute; left: 0; top: 0; bottom: 0; width: 100%;
-      background: linear-gradient(90deg, rgba(229,184,66,0.55), rgba(201,59,50,0.85));
-      transition: width 0.06s linear;
+      background: linear-gradient(90deg, rgba(229,184,66,0.55), rgba(201,59,50,0.85)); transition: width 0.06s linear;
     }
-    .v3-countdown-pill-text {
-      position: relative; z-index: 1; font-size: 0.76rem; font-weight: 900; color: #fff6dc;
-      text-shadow: 1px 1px 0 #090408; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
-    }
+    .v3-countdown-pill-text { position: relative; z-index: 1; font-size: 0.76rem; font-weight: 900; color: #fff6dc; }
     .history-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; pointer-events: auto; min-height: 18px; }
-    .history-chip { font-size: 0.68rem; font-weight: 800; padding: 1px 7px; background: rgba(18,10,18,0.92); border: 1px solid var(--panel-edge); color: #e9d5ff; }
+    .history-chip { font-size: 0.68rem; font-weight: 800; padding: 1px 8px; border-radius: 999px; background: rgba(18,10,18,0.92); border: 1px solid rgba(229, 184, 66, 0.35); color: #e9d5ff; }
     .history-chip.player { border-color: var(--cyan); color: #a5f3fc; }
     .history-chip.iu { border-color: var(--neon); color: #fbcfe8; }
     .history-chip.keung { border-color: var(--gold); color: #fde68a; }
-    .reveal-banner-btn { pointer-events: auto; padding: 3px 12px; border: 1.5px solid var(--gold); background: rgba(143,101,36,0.42); color: var(--gold); font-weight: 900; font-size: 0.74rem; cursor: pointer; display: none; }
+    .reveal-banner-btn { pointer-events: auto; padding: 3px 12px; border-radius: 999px; border: 1.5px solid var(--gold); background: rgba(143,101,36,0.5); color: var(--gold); font-weight: 900; font-size: 0.74rem; cursor: pointer; display: none; }
     .reveal-banner-btn.show { display: inline-block; }
 
     .player-dock {
-      position: absolute; inset: auto 14px 10px;
-      display: grid; grid-template-columns: 242px 1fr 232px; gap: 10px; align-items: stretch; z-index: 4;
+      position: absolute; inset: auto 14px 10px; display: grid; grid-template-columns: 242px 1fr 232px; gap: 10px; align-items: stretch; z-index: 4;
     }
     .dock-box {
-      background: linear-gradient(180deg, rgba(38,20,27,0.97) 0%, rgba(15,8,15,0.99) 100%);
-      border: 2px solid var(--panel-edge);
-      box-shadow: inset 1px 1px 0 var(--panel-hi), 0 4px 0 rgba(0,0,0,0.84);
+      background: var(--panel-glass); backdrop-filter: blur(8px); border: 1.5px solid rgba(229, 184, 66, 0.38); border-radius: 10px;
       padding: 7px 9px; display: flex; flex-direction: column; justify-content: space-between; gap: 5px;
     }
-    .box-title { font-size: 0.72rem; color: var(--muted); display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(141,85,70,0.4); padding-bottom: 3px; }
+    .box-title { font-size: 0.72rem; color: var(--muted); display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(229, 184, 66, 0.25); padding-bottom: 3px; }
     .my-dice-row { display: flex; gap: 5px; justify-content: space-between; align-items: center; }
     .mini-die {
-      width: 36px; height: 36px; background: #f3e7d2; border: 2px solid #5c3f34; box-shadow: 0 2px 0 #2e1b17;
+      width: 36px; height: 36px; background: #f3e7d2; border: 2px solid #5c3f34; border-radius: 5px;
       color: #18101c; font-weight: 900; font-size: 1rem; display: flex; align-items: center; justify-content: center;
     }
     .mini-die.one-point { color: #c93b32; }
     .mini-die.eng-word { font-size: 0.64rem; background: #fff8e7; }
     .mini-die.drunk-blind { background: #1c0f19; color: #9c7d8c; filter: blur(6.5px) contrast(1.25); }
-
     .picker-strip { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
-    .stepper { display: flex; align-items: center; gap: 4px; background: #0e070d; border: 1px solid #6b433b; padding: 2px 6px; }
+    .stepper { display: flex; align-items: center; gap: 4px; background: rgba(14, 7, 13, 0.85); border: 1px solid rgba(229, 184, 66, 0.35); border-radius: 6px; padding: 2px 6px; }
     .stepper span { min-width: 36px; text-align: center; font-weight: 900; color: var(--gold); font-size: 0.84rem; }
     .face-pills { display: flex; gap: 3px; }
-    .face-btn { width: 30px; height: 27px; padding: 0; font-size: 0.8rem; }
+    .face-btn { width: 30px; height: 27px; padding: 0; font-size: 0.8rem; border-radius: 5px; }
     .face-btn.active { background: linear-gradient(180deg, #a67629 0%, #593b0e 100%); border-color: var(--gold); color: #fff6dc; }
     .mode-mini-row { display: flex; gap: 5px; }
-    .mode-mini-btn { flex: 1; padding: 3px 8px; font-size: 0.72rem; }
+    .mode-mini-btn { flex: 1; padding: 3px 8px; font-size: 0.72rem; border-radius: 6px; }
     .mode-mini-btn.selected { border-color: var(--gold); background: #6b433b; color: #fff6dc; }
     .action-strip { display: grid; grid-template-columns: 1.35fr 1fr 1.15fr 0.95fr; gap: 6px; }
     .skill-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
-    .skill-btn { padding: 4px 6px; font-size: 0.72rem; }
+    .skill-btn { padding: 4px 6px; font-size: 0.72rem; border-radius: 6px; }
     .drunk-line { display: flex; align-items: center; gap: 6px; font-size: 0.72rem; color: var(--text); }
-    .bar-track { flex: 1; height: 8px; background: #24141d; border: 1px solid #754a40; overflow: hidden; }
+    .bar-track { flex: 1; height: 8px; background: #24141d; border: 1px solid rgba(229, 184, 66, 0.35); border-radius: 999px; overflow: hidden; }
     .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #38d36c, var(--gold), var(--danger)); transition: width 0.35s ease; }
 
     button {
-      border: 2px solid #6b433b; background: linear-gradient(180deg, #331e28 0%, #190e16 100%);
+      border: 1.5px solid #6b433b; border-radius: 7px; background: linear-gradient(180deg, #331e28 0%, #190e16 100%);
       color: var(--text); padding: 6px 8px; font-weight: 800; font-size: 0.78rem; cursor: pointer;
-      box-shadow: inset 1px 1px 0 rgba(255,235,215,0.18), 0 2px 0 #070307;
     }
     button:hover:not(:disabled) { border-color: var(--gold); color: #fff6dc; }
-    button:disabled { opacity: 0.42; cursor: not-allowed; background: linear-gradient(180deg, #1d1319 0%, #110a0f 100%); }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
     .btn-primary { background: linear-gradient(180deg, #276480 0%, #133245 100%); border-color: #54b2cf; }
     .btn-open { background: linear-gradient(180deg, #9c4f1e 0%, #52230d 100%); border-color: #e08d3e; }
     .btn-double { background: linear-gradient(180deg, #8c203a 0%, #440e1c 100%); border-color: #de5675; }
     .selected { border-color: var(--gold) !important; background: linear-gradient(180deg, #6e4422 0%, #3b2210 100%) !important; color: #fff6dc !important; }
 
-    .penalty-toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-80px); background: #7d1d34; border: 2px solid var(--gold); color: #fff; padding: 8px 16px; font-weight: 900; font-size: 0.86rem; z-index: 200; transition: transform 0.3s ease; }
+    .penalty-toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-80px); background: #7d1d34; border: 2px solid var(--gold); border-radius: 999px; color: #fff; padding: 8px 18px; font-weight: 900; font-size: 0.86rem; z-index: 320; transition: transform 0.3s ease; }
     .penalty-toast.show { transform: translateX(-50%) translateY(0); }
     .overlay { position: fixed; inset: 0; background: rgba(8,4,14,0.84); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
     .overlay.show { display: flex; }
-    .modal-card { background: var(--panel); border: 2px solid var(--gold); padding: 20px; max-width: 460px; width: 100%; text-align: center; }
+    .modal-card { background: rgba(24, 11, 22, 0.96); border: 2px solid var(--gold); border-radius: 14px; padding: 20px; max-width: 460px; width: 100%; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.85); }
     .modal-card h2 { margin: 0 0 8px; color: var(--gold); font-size: 1.2rem; }
     .modal-btn { width: 100%; padding: 10px; margin-top: 6px; }
     .modal-btn.secondary { background: linear-gradient(180deg, #2b1d29 0%, #160e16 100%); border-color: #7c5c6b; }
     .modal-btn.warn { background: linear-gradient(180deg, #8c203a 0%, #440e1c 100%); border-color: #de5675; }
     .compat-hidden { display: none !important; }
+
+    /* 互動調酒「假面 Shot」Emoji 液體杯 */
+    .cocktail-card { max-width: 580px; }
+    .cocktail-cups-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 12px 0; }
+    .cocktail-cup-box {
+      background: rgba(16, 8, 18, 0.85); border: 2px solid rgba(229, 184, 66, 0.35);
+      border-radius: 12px; padding: 10px; cursor: pointer; transition: border-color 0.2s, transform 0.15s;
+    }
+    .cocktail-cup-box.active-target { border-color: var(--gold); box-shadow: 0 0 18px rgba(229, 184, 66, 0.35); transform: translateY(-2px); }
+    .cup-glass {
+      position: relative; width: 88px; height: 96px; margin: 6px auto;
+      border: 3px solid rgba(255, 245, 220, 0.72); border-top: 0; border-radius: 0 0 22px 22px;
+      overflow: hidden; background: rgba(255, 255, 255, 0.05); display: flex; align-items: flex-end; justify-content: center;
+    }
+    .cup-liquid {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 0%;
+      transition: height 0.3s ease, background 0.3s ease;
+    }
+    .cup-emoji-badge { position: relative; z-index: 2; font-size: 1.6rem; margin-bottom: 6px; text-shadow: 0 2px 6px rgba(0,0,0,0.7); }
+    .cup-tags { font-size: 0.75rem; color: var(--muted); min-height: 32px; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px; }
+    .ing-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin: 10px 0; text-align: left; }
+    .ing-btn { display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; font-size: 0.78rem; }
+    .ing-badge { font-size: 0.68rem; padding: 1px 6px; border-radius: 999px; background: rgba(0,0,0,0.35); border: 1px solid rgba(229,184,66,0.35); }
+    .cocktail-footer { display: grid; grid-template-columns: 1fr 1.5fr; gap: 8px; margin-top: 10px; }
+
+    /* 獨立第 4 回合：電視足球賽事十二碼（VAR 兩射） */
+    #penalty-overlay { z-index: 250; }
+    .penalty-card {
+      width: 100%; max-width: 820px;
+      background: rgba(25, 14, 29, 0.98); border: 2px solid var(--gold);
+      border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.95);
+    }
+    .penalty-topbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 0.86rem; font-weight: 900; }
+    .penalty-pill { background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(229, 184, 66, 0.45); border-radius: 999px; padding: 4px 12px; }
+    .penalty-stage {
+      position: relative; width: 100%; aspect-ratio: 16 / 9;
+      border-radius: 10px; overflow: hidden; border: 2px solid rgba(229, 184, 66, 0.45); background: #0d1612;
+    }
+    #penalty-canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+    .penalty-call-strip {
+      position: absolute; left: 14px; top: 12px; z-index: 4; display: none;
+      background: rgba(16, 8, 20, 0.88); border: 1.5px solid var(--cyan);
+      border-radius: 999px; padding: 5px 14px; font-size: 0.84rem; font-weight: 900; color: #aef3ff;
+    }
+    .penalty-call-strip.show { display: inline-block; }
+    .penalty-var-overlay {
+      position: absolute; inset: 0; z-index: 6; display: none;
+      flex-direction: column; align-items: center; justify-content: center;
+      background: rgba(12, 2, 8, 0.74); padding: 16px; text-align: center;
+    }
+    .penalty-var-overlay.show { display: flex; }
+    .penalty-var-banner {
+      background: linear-gradient(135deg, #b80f2b 0%, #5c0616 100%);
+      border: 4px solid #ffe66d; border-radius: 14px; padding: 14px 28px;
+      box-shadow: 0 0 36px rgba(255, 59, 78, 0.9), 0 8px 0 #240209;
+      animation: penaltyVarPulse 0.45s ease-in-out infinite alternate;
+    }
+    .penalty-var-title { font-size: clamp(2rem, 6vw, 3.5rem); font-weight: 900; letter-spacing: 4px; color: #fff6a8; text-shadow: 0 4px 0 #29030b; line-height: 1.05; }
+    .penalty-var-sub { margin-top: 6px; font-size: clamp(0.95rem, 2.3vw, 1.25rem); font-weight: 900; color: #fff; }
+    @keyframes penaltyVarPulse { from { transform: scale(0.98) rotate(-1deg); } to { transform: scale(1.04) rotate(1deg); } }
+    .penalty-caption {
+      position: absolute; left: 14px; right: 14px; bottom: 12px; z-index: 5;
+      background: rgba(14, 7, 16, 0.9); border: 1.5px solid rgba(229, 184, 66, 0.7);
+      border-radius: 10px; padding: 10px 14px; font-size: 0.92rem; line-height: 1.4; text-align: left;
+    }
+    .p-who { font-weight: 900; margin-right: 6px; }
+    .p-who.keung { color: var(--cyan); }
+    .p-who.iu { color: #ff5ca8; }
+    .p-who.tv { color: var(--gold); }
+    .p-who.ref { color: #ff808b; }
+    .penalty-dir-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .penalty-meter-wrap { display: none; flex-direction: column; align-items: center; gap: 6px; }
+    .penalty-meter-wrap.show { display: flex; }
+    .penalty-meter-track {
+      position: relative; width: 66%; min-width: 280px; height: 26px; border-radius: 999px;
+      background: linear-gradient(90deg, #3a2630 0%, #5c2a2a 18%, #1f7a4c 33%, #38d36c 44%, #ffe66d 50%, #38d36c 56%, #1f7a4c 67%, #5c2a2a 82%, #3a2630 100%);
+      border: 2px solid var(--gold); overflow: hidden;
+    }
+    .penalty-meter-sweet {
+      position: absolute; top: 0; bottom: 0; left: 33%; width: 34%;
+      border-left: 2px dashed rgba(255,255,255,0.68); border-right: 2px dashed rgba(255,255,255,0.68); pointer-events: none;
+    }
+    .penalty-meter-top {
+      position: absolute; top: 0; bottom: 0; left: 44%; width: 12%;
+      background: rgba(255,248,160,0.25); border-left: 1px solid #fff7a8; border-right: 1px solid #fff7a8; pointer-events: none;
+    }
+    .penalty-meter-marker {
+      position: absolute; top: -2px; bottom: -2px; width: 10px; left: 50%;
+      background: #fff8dc; border: 2px solid #140810; border-radius: 4px;
+    }
+    .penalty-btn-shoot { background: linear-gradient(180deg, #c2365e 0%, #6b1531 100%); border-color: var(--gold); color: #fff8dc; padding: 12px; font-size: 0.96rem; }
+    .penalty-btn-var { background: linear-gradient(180deg, #d91c3a 0%, #73081a 100%); border-color: #ffe66d; color: #fff8dc; padding: 12px; font-size: 0.96rem; }
   </style>
 </head>
 <body>
@@ -252,50 +448,46 @@
   </section>
 
   <section id="view-bar-lobby" class="screen-view">
-    <div class="lobby-topbar">
-      <div style="font-weight:900;color:var(--gold);">🍺 酒吧大廳</div>
-      <div class="lobby-stats" id="lobby-stats-text">醉度: 0% | IU好感: 0 | 局數: 0</div>
-      <button type="button" onclick="switchView('title')">⬅ 返封面</button>
-    </div>
-    <div class="lobby-zones-top">
-      <button type="button" class="pixel-zone" onclick="interactLobbyZone('dj')">
-        <div class="pixel-zone-title">🎧 DJ 控制台</div>
-        <div class="pixel-zone-sub" id="lobby-dj-status">燈光待命</div>
-      </button>
-      <button type="button" class="pixel-zone" onclick="interactLobbyZone('bar')">
-        <div class="pixel-zone-title">🍸 吧枱 &amp; 啤酒妹伏筆</div>
-        <div class="pixel-zone-sub" id="lobby-bar-status">下隻 Game 預留好感：0</div>
-      </button>
-    </div>
-    <div class="lobby-tables-grid">
-      <div class="table-slot playable">
-        <div>
-          <div class="table-slot-badge">● 可入座</div>
-          <div class="table-slot-name">🎲 枱 1：大話骰 3人局</div>
-          <div class="table-slot-desc">完整隨機事件、NPC 分排骰盅、重度醉酒模糊。</div>
-        </div>
-        <button type="button" class="btn-primary" onclick="enterDiceTable()">開始玩大話骰</button>
+    <div class="lobby-stage" id="lobbyStage">
+      <div class="lobby-topbar">
+        <div style="font-weight:900;color:var(--gold);">🍻 酒吧大廳</div>
+        <div class="lobby-stats" id="lobby-stats-text">醉度: 0% | IU好感: 0 | 局數: 0</div>
+        <button type="button" class="lounge-pill-btn" onclick="switchView('title')">← 返封面</button>
       </div>
-      <div class="table-slot locked"><div><div class="table-slot-badge">🔒 預留中</div><div class="table-slot-name">🥂 枱 2：未開放</div></div><button type="button" disabled>敬請期待</button></div>
-      <div class="table-slot locked"><div><div class="table-slot-badge">🔒 預留中</div><div class="table-slot-name">🃏 枱 3：未開放</div></div><button type="button" disabled>敬請期待</button></div>
+      <button class="dice-seat-trigger" type="button" onclick="enterTableOneByDice()">
+        <span class="dice-cup-orb">
+          <svg width="42" height="42" viewBox="0 0 48 48" fill="none">
+            <path d="M15 11h18l3 21H12l3-21Z" fill="#3b1d4a" stroke="#ffd25a" stroke-width="2.5" stroke-linejoin="round"/>
+            <ellipse cx="24" cy="32" rx="14" ry="4.5" fill="#24112e" stroke="#ffd25a" stroke-width="2.5"/>
+          </svg>
+        </span>
+        <span class="dice-seat-label">🎲 枱 1・L 吧枱入局</span>
+      </button>
+      <div class="booth-locks">
+        <button class="booth-lock-card" type="button" onclick="showLobbyBubble('🔒 枱 2 仲執緊枱，IU 話聽日先開。')">🔒 枱 2・未開放</button>
+        <button class="booth-lock-card" type="button" onclick="showLobbyBubble('🔒 枱 3 留定畀下次聚舊，暫未入座。')">🔒 枱 3・未開放</button>
+      </div>
+      <div class="lobby-bubble" id="lobby-bubble">歡迎入夜蒲酒吧！</div>
     </div>
-    <div class="lobby-bubble" id="lobby-bubble">歡迎入夜蒲酒吧！</div>
   </section>
 
   <section id="view-dice-table" class="screen-view">
     <div class="table-topbar-strip">
-      <button type="button" onclick="returnToBarLobby()">⬅ 返大廳</button>
+      <button type="button" class="lounge-pill-btn" onclick="returnToBarLobby()">← 返大廳</button>
       <div style="font-size:0.78rem;color:var(--muted);" id="table-habit-indicator">習慣微調：開啟</div>
     </div>
-
     <div class="stage-shell" id="game-wrapper">
       <canvas id="scene" width="1280" height="720"></canvas>
-
       <div class="hud-top">
         <div class="hud-card" id="iu-status-box">
           <div style="color:#f0a3c2;font-weight:900;">IU（左後）</div>
           <div class="hud-sub" id="iu-hud-text">醉度 0% · 好感 0</div>
           <div class="bar-track" style="margin-top:4px;"><div id="iu-drunk-bar" class="bar-fill"></div></div>
+          <div class="aff-line">
+            <span id="iu-aff-heart" class="aff-heart">💖</span>
+            <div class="aff-track"><div id="iu-aff-bar" class="aff-fill"></div></div>
+            <span id="iu-aff-num">0</span>
+          </div>
         </div>
         <div class="hud-card hud-center">
           <div class="hud-sub" id="turn-indicator">全場共 15 粒骰｜輪到你開局叫數</div>
@@ -310,8 +502,8 @@
         </div>
       </div>
 
-      <div class="side-speech iu"><span class="who">IU</span><span id="speech-iu">「今晚三人局呀？」</span></div>
-      <div class="side-speech keung"><span class="who">阿強</span><span id="speech-keung">「快手開局！」</span></div>
+      <div class="side-speech iu"><span class="who">IU</span><span id="speech-iu">「喂酒保，今晚唔准偏心呀！」</span></div>
+      <div class="side-speech keung"><span class="who">阿強</span><span id="speech-keung">「阿保，快手開局等睇牌！」</span></div>
 
       <div class="npc-dice-strip iu" id="v3-iu-dice-strip">
         <div class="npc-dice-label" id="v3-iu-dice-label">IU 骰盅</div>
@@ -342,10 +534,9 @@
           <div class="my-dice-row" id="v3-my-dice"></div>
           <div style="font-size:0.68rem;color:var(--muted);display:flex;justify-content:space-between;">
             <span id="v3-dir-mini">方向：未定</span>
-            <span id="v3-aff-mini">好感 0</span>
+            <span id="v3-aff-mini">💖 0</span>
           </div>
         </div>
-
         <div class="dock-box">
           <div class="picker-strip">
             <div class="stepper">
@@ -366,7 +557,6 @@
             <button type="button" id="btn-follow-car" onclick="quickFollowCar()" disabled>跟車</button>
           </div>
         </div>
-
         <div class="dock-box">
           <div class="box-title">
             <span>開局方向 / 手段</span>
@@ -400,116 +590,158 @@
     </div>
   </section>
 
+  <!-- 互動調酒「假面 Shot」彈窗 -->
+  <div id="cocktail-overlay" class="overlay">
+    <div class="modal-card cocktail-card">
+      <h2>🎭 酒保特調「假面 Shot」</h2>
+      <div style="font-size:0.84rem;color:var(--muted);">阿強：「阿保，溝兩杯唔同底嘅 Shot 嚟試下！唔准講邊杯有酒！」（每杯最多 2 份）</div>
+      <div class="cocktail-cups-row">
+        <div id="cup-box-iu" class="cocktail-cup-box active-target" onclick="selectCocktailTarget('iu')">
+          <div style="font-weight:900;color:#f0a3c2;">左杯 · IU</div>
+          <div class="cup-glass"><div id="cup-liquid-iu" class="cup-liquid"></div><div id="cup-badge-iu" class="cup-emoji-badge">🥤</div></div>
+          <div id="cup-tags-iu" class="cup-tags">未加料</div>
+        </div>
+        <div id="cup-box-keung" class="cocktail-cup-box" onclick="selectCocktailTarget('keung')">
+          <div style="font-weight:900;color:#8cd3e0;">右杯 · 阿強</div>
+          <div class="cup-glass"><div id="cup-liquid-keung" class="cup-liquid"></div><div id="cup-badge-keung" class="cup-emoji-badge">🥃</div></div>
+          <div id="cup-tags-keung" class="cup-tags">未加料</div>
+        </div>
+      </div>
+      <div class="ing-grid" id="cocktail-ing-grid"></div>
+      <div class="cocktail-footer">
+        <button type="button" class="modal-btn secondary" style="margin-top:0;" onclick="resetCocktailDraft()">🔄 倒掉重調</button>
+        <button type="button" id="btn-submit-cocktail" class="modal-btn btn-primary" style="margin-top:0;" onclick="submitCocktailGame()" disabled>🍸 遞出兩杯 Shot</button>
+      </div>
+    </div>
+  </div>
+
   <div id="cover-overlay" class="overlay"><div class="modal-card"><h2>⚡ 阿強劈 IU 兩杯！</h2><p id="cover-desc"></p><button type="button" class="modal-btn btn-primary" onclick="chooseCoverIu(true)">🍺 幫 IU 頂</button><button type="button" class="modal-btn" onclick="chooseCoverIu(false)">由得 IU 飲</button></div></div>
   <div id="event-overlay" class="overlay"><div class="modal-card"><h2 id="event-title">酒吧事件</h2><p id="event-desc"></p><div id="event-actions"></div></div></div>
   <div id="result-overlay" class="overlay"><div class="modal-card"><h2 id="modal-title">開骰結果</h2><p id="modal-desc"></p><button type="button" id="modal-btn" class="modal-btn btn-primary" onclick="handleModalNext()">下一局</button><button type="button" class="modal-btn" onclick="hideResultToInspectDice()">👀 睇返枱面骰面</button></div></div>
+
+  <!-- 獨立第 4 回合：電視足球賽事十二碼（VAR 兩射） -->
+  <div id="penalty-overlay" class="overlay">
+    <div class="penalty-card">
+      <div class="penalty-topbar">
+        <div class="penalty-pill" id="penalty-hud-attempt">⚽ 第 4 回合破冰 · 十二碼（第 1 / 2 球）</div>
+        <div class="penalty-pill" id="penalty-hud-aff">💖 IU 好感：0</div>
+      </div>
+      <div class="penalty-stage">
+        <canvas id="penalty-canvas" width="960" height="540"></canvas>
+        <div class="penalty-call-strip" id="penalty-call-strip">📣 阿強報料：左邊！</div>
+        <div class="penalty-var-overlay" id="penalty-var-overlay">
+          <div class="penalty-var-banner">
+            <div class="penalty-var-title">🚨 VAR 介入！重射！！</div>
+            <div class="penalty-var-sub">裁判：VAR 話頭先球十二碼有問題！要重射！！</div>
+          </div>
+        </div>
+        <div class="penalty-caption" id="penalty-caption">
+          <span class="p-who tv">[電視廣播]</span>電視播緊足球賽事聲，全場起哄：十二碼！！！
+        </div>
+      </div>
+
+      <div id="penalty-phase-intro">
+        <button type="button" class="modal-btn btn-primary" style="margin-top:0;padding:12px;" onclick="penaltyStartAttemptAim(1)">⚽ 埋位睇十二碼（阿強：咁都判我愛隊輸十二碼！？呢球唔方會入啦～）</button>
+      </div>
+      <div id="penalty-phase-aim" style="display:none;flex-direction:column;gap:8px;">
+        <div class="penalty-dir-row">
+          <button type="button" id="p-dir-left" onclick="penaltyPickDir('left')">⬅️ 射左角</button>
+          <button type="button" id="p-dir-center" onclick="penaltyPickDir('center')">⬆️ 射中路</button>
+          <button type="button" id="p-dir-right" onclick="penaltyPickDir('right')">➡️ 射右角</button>
+        </div>
+        <button type="button" class="penalty-btn-shoot" id="p-btn-start-meter" onclick="penaltyStartMeter()" disabled>先揀射門方向</button>
+      </div>
+      <div id="penalty-phase-meter" class="penalty-meter-wrap">
+        <div class="penalty-meter-track">
+          <div class="penalty-meter-sweet"></div>
+          <div class="penalty-meter-top"></div>
+          <div class="penalty-meter-marker" id="penalty-meter-marker"></div>
+        </div>
+        <div style="font-size:0.82rem;color:var(--muted);">力度定中靶！正中金格（±0.06）入波額外 +3 好感</div>
+        <button type="button" class="penalty-btn-shoot" id="p-btn-lock" style="width:66%;min-width:280px;" onclick="penaltyLockShot()">🔥 停條起腳！</button>
+      </div>
+      <div id="penalty-phase-var" style="display:none;">
+        <button type="button" class="penalty-btn-var" style="width:100%;margin-top:0;" onclick="penaltyStartAttemptAim(2)">🚨 接受 VAR！重射第 2 球</button>
+      </div>
+      <div id="penalty-phase-result" style="display:none;">
+        <button type="button" class="modal-btn btn-primary" style="margin-top:0;padding:12px;" onclick="finishPenaltyMiniGame()">返回酒局繼續</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     const NAMES = { player: "你", iu: "IU", keung: "阿強" };
     const DRUNK_NUM_MAP = { 1: "ONE", 2: "TWO", 4: "IV", 6: "VI" };
 
+    const COCKTAIL_INGREDIENTS = [
+      { id: "soda", name: "氣泡梳打", emoji: "🧊", alcohol: false, hard: false, color: "#8be9fd" },
+      { id: "peach", name: "蜜桃果露", emoji: "🍑", alcohol: false, hard: false, color: "#ff9e80" },
+      { id: "lime", name: "鮮榨青檸汁", emoji: "🍋", alcohol: false, hard: false, color: "#a7f3d0" },
+      { id: "milk", name: "牛奶", emoji: "🥛", alcohol: false, hard: false, color: "#f8fafc" },
+      { id: "vodka", name: "伏特加", emoji: "🍸", alcohol: true, hard: true, color: "#e2e8f0" },
+      { id: "whisky", name: "威士忌", emoji: "🥃", alcohol: true, hard: true, color: "#d97706" },
+      { id: "tequila", name: "龍舌蘭", emoji: "🌵", alcohol: true, hard: true, color: "#84cc16" }
+    ];
+
     const state = {
       dice: { player: [], iu: [], keung: [] },
       drunk: { player: 0, iu: 0, keung: 0 },
-      iuAffection: 0,
-      roundsCompleted: 0,
-      beerGirlCount: 0,
-      nextGameBeerGirlAffection: 0,
-      toiletUsed: false,
-      keungTauntUsed: false,
-      keungTauntBoostActive: false,
-      keungLockedIn: false,
-      iuAskUsed: false,
-      keungTeaseIuCount: 0,
-      iuMoveTableUsed: false,
-      karaokeUsed: false,
-      winkEventUsed: false,
-      holdHandEventUsed: false,
-      duelUsed: false,
-      duelActive: false,
-      duelPendingStart: false,
-      mysteryShotUsedCount: 0,
-      djDropUsedCount: 0,
-      eventCooldownRounds: 0,
-      roundEventTriggered: false,
-      pendingHoldHandCheck: false,
-      roundBlurAllPlayerDice: false,
-      pendingNudgeQty: false,
-      pendingNextGameRoute: null,
-      starter: "player",
-      direction: null,
-      selectedStartDir: null,
-      activeTurn: "player",
-      currentBid: null,
-      isGlobalZhai: false,
-      selQty: 3,
-      selFace: 2,
-      wantZhai: false,
-      wantBreakFei: false,
-      roundOver: false,
-      gameOver: false,
-      clearedStage: false,
-      clearRoute: null,
-      npcMutualOpenUsedThisRound: false,
-      keungSplitIuUsed: false,
-      winkAtIuUsedThisRound: false,
-      winkAtIuCooldown: 0,
-      keungDirtyTrickUsedCount: 0,
-      pendingForceZhaiNextRound: false,
-      keungPressuredNextRound: false,
-      coverPromptActive: false,
-      eventPromptActive: false,
-      resultModalReady: false,
-      revealTimeoutId: null,
-      interceptActive: false,
-      interceptTimer: null,
-      interceptAnim: null,
-      playerHasBidThisRound: false,
-      blindedDiceIndices: [],
-      displayOrder: [0, 1, 2, 3, 4],
-      engDiceMap: {},
-      swapInterval: null,
-      turnTimerId: null,
-      turnDeadline: 0,
-      turnDurationMs: 0,
-      currentView: "title",
-      lastSwappedIndices: [],
-      v3Flash: 0,
-      v3Shake: 0,
-      v3DiceHop: 0,
-      v3PeekOpen: true,
-      v3WinkBubble: { seat: null, text: "", until: 0 },
-      bidHistory: [],
-      playerHabits: {
-        recentZhaiOrFei: 0,
-        recentFollowCar: 0,
-        caughtBluffCount: 0,
-        habitTuningEnabled: true
-      }
+      iuAffection: 0, lastRenderedAffection: 0, roundsCompleted: 0, beerGirlCount: 0, nextGameBeerGirlAffection: 0,
+      toiletUsed: false, keungTauntUsed: false, keungTauntBoostActive: false, keungLockedIn: false,
+      iuAskUsed: false, keungTeaseIuCount: 0, iuMoveTableUsed: false, karaokeUsed: false,
+      winkEventUsed: false, holdHandEventUsed: false, duelUsed: false, duelActive: false,
+      duelPendingStart: false, mysteryShotUsedCount: 0, djDropUsedCount: 0, eventCooldownRounds: 0,
+      roundEventTriggered: false, pendingHoldHandCheck: false, roundBlurAllPlayerDice: false,
+      pendingNudgeQty: false, pendingNextGameRoute: null, starter: "player", direction: null,
+      selectedStartDir: null, activeTurn: "player", currentBid: null, isGlobalZhai: false,
+      selQty: 3, selFace: 2, wantZhai: false, wantBreakFei: false, roundOver: false,
+      gameOver: false, gameOverReason: null, clearedStage: false, clearRoute: null, npcMutualOpenUsedThisRound: false,
+      keungSplitIuUsed: false, winkAtIuUsedThisRound: false, winkAtIuCooldown: 0,
+      keungDirtyTrickUsedCount: 0, pendingForceZhaiNextRound: false, keungPressuredNextRound: false,
+      coverPromptActive: false, eventPromptActive: false, resultModalReady: false,
+      cocktailGameDone: false, penaltyGameDone: false, penaltyActive: false, keungMustWinNextRound: false,
+      cocktailDraft: { target: "iu", iu: [], keung: [] },
+      revealTimeoutId: null, interceptActive: false, interceptTimer: null, interceptAnim: null,
+      playerHasBidThisRound: false, blindedDiceIndices: [], displayOrder: [0, 1, 2, 3, 4],
+      engDiceMap: {}, swapInterval: null, turnTimerId: null, turnDeadline: 0, turnDurationMs: 0,
+      currentView: "title", lastSwappedIndices: [], v3Flash: 0, v3Shake: 0, v3DiceHop: 0,
+      v3PeekOpen: true, v3WinkBubble: { seat: null, text: "", until: 0 }, bidHistory: [],
+      playerHabits: { recentZhaiOrFei: 0, recentFollowCar: 0, caughtBluffCount: 0, habitTuningEnabled: true }
     };
 
     function getMaxTotalDice() { return state.duelActive ? 10 : 15; }
 
+    function clearDirectionButtons() {
+      state.selectedStartDir = null;
+      const l = document.getElementById("btn-dir-left");
+      const r = document.getElementById("btn-dir-right");
+      if (l) l.classList.remove("selected");
+      if (r) r.classList.remove("selected");
+    }
+
     function initGame(preserveDrunk = false) {
+      stopPenaltyLoop();
+      state.penaltyActive = false;
+      document.getElementById("penalty-overlay").classList.remove("show");
       if (!preserveDrunk) {
         state.drunk = { player: 0, iu: 0, keung: 0 };
-        state.iuAffection = 0; state.roundsCompleted = 0; state.beerGirlCount = 0;
+        state.iuAffection = 0; state.lastRenderedAffection = 0; state.roundsCompleted = 0; state.beerGirlCount = 0;
         state.toiletUsed = false; state.keungTauntUsed = false; state.keungLockedIn = false;
         state.iuAskUsed = false; state.keungTeaseIuCount = 0; state.iuMoveTableUsed = false;
         state.karaokeUsed = false; state.winkEventUsed = false; state.holdHandEventUsed = false;
         state.duelUsed = false; state.mysteryShotUsedCount = 0; state.keungDirtyTrickUsedCount = 0;
         state.winkAtIuCooldown = 0; state.djDropUsedCount = 0; state.eventCooldownRounds = 0;
         state.roundEventTriggered = false; state.pendingNextGameRoute = null; state.nextGameBeerGirlAffection = 0;
+        state.cocktailGameDone = false; state.penaltyGameDone = false; state.keungMustWinNextRound = false;
         state.playerHabits = { recentZhaiOrFei: 0, recentFollowCar: 0, caughtBluffCount: 0, habitTuningEnabled: true };
       } else {
-        state.drunk.iu = Math.min(80, state.drunk.iu);
         state.drunk.keung = 0;
         if (state.clearRoute === "iu_affection") { state.iuAffection = 70; state.iuMoveTableUsed = false; }
       }
       state.duelActive = false; state.keungPressuredNextRound = false; state.duelPendingStart = false;
       state.pendingHoldHandCheck = false; state.roundBlurAllPlayerDice = false; state.keungTauntBoostActive = false;
       state.keungLockedIn = false; state.pendingNudgeQty = false; state.starter = "player";
-      state.gameOver = false; state.clearedStage = false; state.clearRoute = null;
+      state.gameOver = false; state.gameOverReason = null; state.clearedStage = false; state.clearRoute = null;
       state.keungSplitIuUsed = false; state.pendingForceZhaiNextRound = false; state.resultModalReady = false;
       document.getElementById("btn-reopen-result").classList.remove("show");
       syncDuelVisuals();
@@ -532,10 +764,9 @@
       clearAllTimers();
       state.resultModalReady = false;
       document.getElementById("btn-reopen-result").classList.remove("show");
-      state.dice.player = rollFiveDice();
-      state.dice.iu = rollFiveDice();
-      state.dice.keung = rollFiveDice();
-      state.starter = starterSeat; state.direction = null; state.selectedStartDir = null;
+      state.dice.player = rollFiveDice(); state.dice.iu = rollFiveDice(); state.dice.keung = rollFiveDice();
+      state.starter = starterSeat; state.direction = null;
+      clearDirectionButtons();
       state.activeTurn = starterSeat; state.currentBid = null;
       state.isGlobalZhai = !!state.pendingForceZhaiNextRound; state.pendingForceZhaiNextRound = false;
       state.winkAtIuUsedThisRound = false;
@@ -546,6 +777,24 @@
       state.playerHasBidThisRound = false; state.roundBlurAllPlayerDice = false; state.pendingHoldHandCheck = false;
       state.blindedDiceIndices = []; state.displayOrder = [0, 1, 2, 3, 4]; state.engDiceMap = {};
       state.lastSwappedIndices = []; state.bidHistory = [];
+
+      if (!state.duelActive && state.keungMustWinNextRound) {
+        state.starter = "keung";
+        state.isGlobalZhai = true;
+        state.direction = "right";
+        const faces = [4, 5, 6];
+        const face = faces[Math.floor(Math.random() * faces.length)];
+        const qty = 3 + Math.floor(Math.random() * 3);
+        state.currentBid = { qty, face, isZhai: true, bidder: "keung" };
+        recordBidHistory("keung", qty, face, true, "bid");
+        setNpcSpeech("keung", `「飲完你嗰杯烈酒仲想hea？齋局 ${qty} 個 ${face}，夠薑就跟！」`);
+        state.activeTurn = "player";
+        syncDuelVisuals();
+        renderNpcDice("iu", false); renderNpcDice("keung", false); renderPlayerDice(false);
+        highlightActiveCard("player"); updateBidBoard(); renderBidHistoryStrip(); updateDrunkUI();
+        syncSelectorsToValidMinimum(); updateControlsState(); startPlayerTurnTimer();
+        return;
+      }
 
       syncDuelVisuals();
       renderNpcDice("iu", false); renderNpcDice("keung", false); renderPlayerDice(false);
@@ -560,8 +809,8 @@
       }
       if (starterSeat !== "player") setTimeout(() => npcTurn(starterSeat), 1000);
       else {
-        setNpcSpeech("iu", "「到你開局啦，記得揀行我呢邊定阿強嗰邊呀！」");
-        setNpcSpeech("keung", "「快手啦，唔講方向陣間又罰飲！」");
+        setNpcSpeech("iu", "「喂酒保，到你開局啦，揀行我呢邊定阿強嗰邊呀！」");
+        setNpcSpeech("keung", "「阿保快手啦，唔講方向陣間又罰飲！」");
         startPlayerTurnTimer();
         if (!maybeTriggerKeungTaunt()) maybeTriggerWinkEvent();
       }
@@ -585,13 +834,13 @@
       clearPlayerTurnTimer();
       const wrap = document.getElementById("turn-timer-wrap"), fill = document.getElementById("turn-timer-fill"), text = document.getElementById("turn-timer-text");
       const sec = getPlayerTurnLimitSeconds();
-      if (sec <= 0 || state.roundOver || state.gameOver || state.coverPromptActive || state.eventPromptActive || state.activeTurn !== "player") {
+      if (sec <= 0 || state.roundOver || state.gameOver || state.penaltyActive || state.coverPromptActive || state.eventPromptActive || state.activeTurn !== "player") {
         wrap.classList.remove("active"); return;
       }
       state.turnDurationMs = sec * 1000; state.turnDeadline = Date.now() + state.turnDurationMs;
       wrap.classList.add("active");
       const tick = () => {
-        if (state.roundOver || state.gameOver || state.coverPromptActive || state.eventPromptActive || state.activeTurn !== "player") { clearPlayerTurnTimer(); return; }
+        if (state.roundOver || state.gameOver || state.penaltyActive || state.coverPromptActive || state.eventPromptActive || state.activeTurn !== "player") { clearPlayerTurnTimer(); return; }
         const remainMs = Math.max(0, state.turnDeadline - Date.now());
         fill.style.width = `${(remainMs / state.turnDurationMs) * 100}%`;
         text.textContent = `⏱️ 叫數限時：${(remainMs / 1000).toFixed(1)}s（醉度 ${state.drunk.player}%）`;
@@ -607,14 +856,14 @@
     }
 
     function handlePlayerTurnTimeout() {
-      if (state.roundOver || state.gameOver || state.coverPromptActive || state.eventPromptActive || state.activeTurn !== "player") return;
+      if (state.roundOver || state.gameOver || state.penaltyActive || state.coverPromptActive || state.eventPromptActive || state.activeTurn !== "player") return;
       const d = state.drunk.player;
       const penalty = d >= 75 ? 15 : (d >= 50 ? 10 : (d >= 30 ? 5 : 0));
       if (penalty > 0) {
         state.drunk.player = Math.min(100, state.drunk.player + penalty);
         updateDrunkUI();
         showPenaltyToast(`⏱️ 叫數逾時！自罰 +${penalty}% 醉酒度！`);
-        if (state.drunk.player >= 100) { triggerSelfDrinkOut("player", `你叫數逾時自罰 +${penalty}%，飲爆嘔吐啦！`); return; }
+        if (checkDrunkGameOver()) return;
       }
       if (state.currentBid === null) {
         state.selectedStartDir = Math.random() < 0.5 ? "left" : "right";
@@ -763,7 +1012,7 @@
     function updateControlsState() {
       document.getElementById("sel-qty").textContent = state.selQty;
       document.getElementById("sel-face").textContent = state.selFace;
-      const isMyTurn = state.activeTurn === "player" && !state.roundOver && !state.coverPromptActive && !state.eventPromptActive;
+      const isMyTurn = state.activeTurn === "player" && !state.roundOver && !state.penaltyActive && !state.coverPromptActive && !state.eventPromptActive;
       const maxDice = getMaxTotalDice();
       const zhaiBtn = document.getElementById("btn-zhai"), feiBtn = document.getElementById("btn-fei");
       if (!state.isGlobalZhai) {
@@ -783,7 +1032,11 @@
       const valid = isMyTurn && isValidBid(state.selQty, state.selFace);
       const bidBtn = document.getElementById("btn-bid");
       bidBtn.disabled = !valid; bidBtn.textContent = `叫 ${state.selQty}個${state.selFace}`;
-      const canOpen = !state.roundOver && !state.coverPromptActive && !state.eventPromptActive && state.currentBid !== null && state.currentBid.bidder !== "player" && (isMyTurn || state.interceptActive);
+      const forcedKeungOpen = !state.duelActive && state.keungMustWinNextRound &&
+        state.currentBid !== null && state.currentBid.bidder === "keung";
+      const canOpen = !state.roundOver && !state.penaltyActive && !state.coverPromptActive && !state.eventPromptActive &&
+        state.currentBid !== null && state.currentBid.bidder !== "player" &&
+        (isMyTurn || state.interceptActive || forcedKeungOpen);
       document.getElementById("btn-open").disabled = !canOpen;
       document.getElementById("btn-double").disabled = !canOpen;
       const winkBtn = document.getElementById("btn-wink-iu");
@@ -806,7 +1059,7 @@
           state.drunk.player = Math.min(100, state.drunk.player + 10);
           updateDrunkUI();
           showPenaltyToast("🍺 開局唔講行邊面！自罰 10%");
-          if (state.drunk.player >= 100) { triggerSelfDrinkOut("player", "你開局唔記得講方向，自罰 10% 飲爆嘔吐啦！"); return; }
+          if (checkDrunkGameOver()) return;
         } else state.direction = state.selectedStartDir;
       }
       const brokeZhai = state.isGlobalZhai && state.wantBreakFei;
@@ -822,65 +1075,669 @@
       applyPostBidMemoryInterference();
       renderPlayerDice(false); updateDrunkUI();
       state.wantZhai = false; state.wantBreakFei = false;
+      clearDirectionButtons();
+
+      if (!state.duelActive && state.keungMustWinNextRound) {
+        state.activeTurn = "keung"; highlightActiveCard("keung"); updateBidBoard(triggeredZhai, brokeZhai); updateControlsState();
+        setNpcSpeech("keung", "「唔使再兜圈！開你！」");
+        setTimeout(() => resolveRound("keung", false), 750);
+        return;
+      }
+
       const nextSeat = getNextSeat("player");
       state.activeTurn = nextSeat; highlightActiveCard(nextSeat); updateBidBoard(triggeredZhai, brokeZhai); updateControlsState();
       setTimeout(() => npcTurn(nextSeat), 950);
     }
 
+    // === 假面 Shot 引子彈窗 ＋ 互動調酒 ===
+    function openCocktailIntroModal() {
+      clearAllTimers();
+      state.eventPromptActive = true;
+      updateControlsState();
+      setNpcSpeech("keung", "「喂，聽講你調酒有一手，出名古惑嘅酒喎，整兩杯我哋試下？」");
+      openEventModal(
+        "🎭 阿強點名調酒",
+        "阿強：「喂，聽講你調酒有一手，出名古惑嘅酒喎，整兩杯我哋試下？」",
+        [
+          {
+            label: "🍸 埋吧枱調酒",
+            cls: "modal-btn btn-primary",
+            onClick: () => {
+              document.getElementById("event-overlay").classList.remove("show");
+              openCocktailGameModal();
+            }
+          }
+        ]
+      );
+    }
+
+    function openCocktailGameModal() {
+      clearAllTimers();
+      state.eventPromptActive = true;
+      state.cocktailDraft = { target: "iu", iu: [], keung: [] };
+      updateControlsState();
+      renderCocktailModal();
+      document.getElementById("cocktail-overlay").classList.add("show");
+    }
+
+    function selectCocktailTarget(target) {
+      state.cocktailDraft.target = target;
+      renderCocktailModal();
+    }
+
+    function addCocktailIngredient(ingId) {
+      const target = state.cocktailDraft.target;
+      const cupArr = state.cocktailDraft[target];
+      if (!cupArr || cupArr.length >= 2) {
+        showPenaltyToast("每杯最多 2 份！撳「倒掉重調」可重來");
+        return;
+      }
+      cupArr.push(ingId);
+      renderCocktailModal();
+    }
+
+    function resetCocktailDraft() {
+      state.cocktailDraft.iu = [];
+      state.cocktailDraft.keung = [];
+      renderCocktailModal();
+    }
+
+    function getCupVisual(cupArr) {
+      if (!cupArr.length) return { height: "0%", bg: "transparent", tags: "未加料", hasAlcohol: false, allHardAlcohol: false };
+      const defs = cupArr.map(id => COCKTAIL_INGREDIENTS.find(x => x.id === id)).filter(Boolean);
+      const hasAlcohol = defs.some(d => d.alcohol);
+      const allHardAlcohol = defs.length === 2 && defs.every(d => d.hard);
+      const height = `${defs.length * 50}%`;
+      const bg = defs.length === 1
+        ? `linear-gradient(180deg, ${defs[0].color}cc, ${defs[0].color})`
+        : `linear-gradient(180deg, ${defs[0].color}dd 0%, ${defs[1].color}ee 100%)`;
+      const tags = defs.map(d => `${d.emoji}${d.name}`).join(" + ");
+      return { height, bg, tags, hasAlcohol, allHardAlcohol, defs };
+    }
+
+    function renderCocktailModal() {
+      const iuVis = getCupVisual(state.cocktailDraft.iu);
+      const keungVis = getCupVisual(state.cocktailDraft.keung);
+
+      document.getElementById("cup-box-iu").classList.toggle("active-target", state.cocktailDraft.target === "iu");
+      document.getElementById("cup-box-keung").classList.toggle("active-target", state.cocktailDraft.target === "keung");
+
+      const liu = document.getElementById("cup-liquid-iu");
+      liu.style.height = iuVis.height; liu.style.background = iuVis.bg;
+      document.getElementById("cup-tags-iu").textContent = iuVis.tags;
+      document.getElementById("cup-badge-iu").textContent = iuVis.hasAlcohol ? "🍸" : "🥤";
+
+      const lkeung = document.getElementById("cup-liquid-keung");
+      lkeung.style.height = keungVis.height; lkeung.style.background = keungVis.bg;
+      document.getElementById("cup-tags-keung").textContent = keungVis.tags;
+      document.getElementById("cup-badge-keung").textContent = keungVis.hasAlcohol ? "🥃" : "🧊";
+
+      const grid = document.getElementById("cocktail-ing-grid");
+      grid.innerHTML = "";
+      const activeCup = state.cocktailDraft[state.cocktailDraft.target];
+      COCKTAIL_INGREDIENTS.forEach(ing => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ing-btn";
+        btn.disabled = activeCup.length >= 2;
+        btn.innerHTML = `<span>${ing.emoji} ${ing.name}</span><span class="ing-badge">${ing.alcohol ? "酒" : "無醇"}</span>`;
+        btn.onclick = () => addCocktailIngredient(ing.id);
+        grid.appendChild(btn);
+      });
+
+      const canSubmit = state.cocktailDraft.iu.length >= 1 && state.cocktailDraft.keung.length >= 1;
+      document.getElementById("btn-submit-cocktail").disabled = !canSubmit;
+    }
+
+    function hasPeachMilkEasterEgg(cupArr) {
+      return cupArr.includes("peach") && cupArr.includes("milk");
+    }
+
+    function submitCocktailGame() {
+      const iuArr = state.cocktailDraft.iu.slice();
+      const keungArr = state.cocktailDraft.keung.slice();
+      if (!iuArr.length || !keungArr.length) return;
+
+      document.getElementById("cocktail-overlay").classList.remove("show");
+      state.cocktailGameDone = true;
+
+      const iuVis = getCupVisual(iuArr);
+      const keungVis = getCupVisual(keungArr);
+      const easterEgg = hasPeachMilkEasterEgg(iuArr);
+
+      let title = "";
+      let speaker = "iu";
+      let quote = "";
+      let notes = [];
+
+      if (!iuVis.hasAlcohol && keungVis.hasAlcohol) {
+        const addKeung = 10 + (keungVis.allHardAlcohol ? 5 : 0);
+        state.drunk.keung = Math.min(95, state.drunk.keung + addKeung);
+        state.keungMustWinNextRound = true;
+        speaker = "keung";
+        title = "💘 偏心護花（IU 無醇 ＋ 阿強有酒）";
+        quote = "「咳咳……好嘢呀阿保，陰我飲烈酒？下局我一定開硬你，睇你點死！」";
+        notes.push(`阿強醉度 +${addKeung}%`, "下局阿強必叫齋起手兼硬開你（完局即清）");
+        if (easterEgg) {
+          state.iuAffection += 5;
+          notes.push("🍑🥛 蜜桃奶奶彩蛋！IU 好感 +5");
+        }
+      } else if (!iuVis.hasAlcohol && !keungVis.hasAlcohol) {
+        title = "🥤 兩杯都無酒精";
+        if (easterEgg) {
+          state.iuAffection += 5;
+          speaker = "iu";
+          quote = "「嘩，呢杯特調好似外面賣百幾蚊嗰啲呀！」";
+          notes.push("🍑🥛 蜜桃奶奶彩蛋優先！IU 好感 +5（免扣 -5）");
+        } else {
+          state.iuAffection = Math.max(0, state.iuAffection - 5);
+          speaker = "iu";
+          quote = "「喂酒保，兩杯都係果汁糖水嚟嘅？你唔係咁冇料呀嘛～」";
+          notes.push("全場醉度 +0%", "IU 好感 -5（下限 0）");
+        }
+      } else if (iuVis.hasAlcohol && keungVis.hasAlcohol) {
+        state.drunk.iu = Math.min(100, state.drunk.iu + 12);
+        state.drunk.keung = Math.min(95, state.drunk.keung + 12);
+        state.iuAffection += 5 + (easterEgg ? 5 : 0);
+        speaker = "keung";
+        title = "🍻 兩杯都落酒";
+        quote = easterEgg
+          ? "「爽快！兩杯都足料——IU：嘩，呢杯蜜桃奶奶好似外面賣百幾蚊嗰啲呀！」"
+          : "「爽快！兩杯都足料，呢個先似樣！」";
+        notes.push("IU/阿強醉度 +12%", easterEgg ? "🍑🥛 彩蛋！IU 好感 +10" : "IU 好感 +5");
+      } else {
+        state.drunk.iu = Math.min(100, state.drunk.iu + 18);
+        state.iuAffection = Math.max(0, state.iuAffection - 8);
+        speaker = "iu";
+        title = "😵 灌醉 IU";
+        quote = "「喂……點解我嗰杯咁烈，阿強嗰杯係水嚟嘅？！」";
+        notes.push("IU 醉度 +18%", "IU 好感 -8（下限 0）");
+      }
+
+      updateDrunkUI();
+      openNpcReplyModal(title, speaker, quote, notes.join(" · "), () => {
+        if (checkDrunkGameOver()) return;
+        finishEventWithAffectionCheck(() => startNewRound(state.keungMustWinNextRound ? "keung" : state.starter));
+      });
+    }
+
+    function openEventModal(title, desc, buttons) {
+      document.getElementById("event-title").innerHTML = title; document.getElementById("event-desc").innerHTML = desc;
+      const box = document.getElementById("event-actions"); box.innerHTML = "";
+      buttons.forEach(b => { const btn = document.createElement("button"); btn.type = "button"; btn.className = b.cls; btn.textContent = b.label; btn.onclick = b.onClick; box.appendChild(btn); });
+      document.getElementById("event-overlay").classList.add("show");
+    }
+    function closeEventModal() { document.getElementById("event-overlay").classList.remove("show"); state.eventPromptActive = false; updateControlsState(); }
+
+    function openNpcReplyModal(title, speaker, quote, subNote, onContinue) {
+      clearAllTimers();
+      state.eventPromptActive = true;
+      updateControlsState();
+      setNpcSpeech(speaker, quote);
+      if (typeof triggerV3Wink === "function") {
+        triggerV3Wink(speaker, speaker === "iu" ? "💬" : "🔥");
+      }
+      const whoLabel = speaker === "iu" ? "IU" : "阿強";
+      const noteHtml = subNote ? `<div style="font-size:0.85rem;opacity:0.85;">${subNote}</div>` : "";
+      openEventModal(
+        title,
+        `<div style="font-weight:800;margin-bottom:6px;">${whoLabel}：${quote}</div>${noteHtml}`,
+        [
+          {
+            label: "繼續",
+            cls: "modal-btn btn-primary",
+            onClick: () => {
+              closeEventModal();
+              if (typeof onContinue === "function") onContinue();
+            }
+          }
+        ]
+      );
+    }
+
+    function finishEventWithAffectionCheck(nextFn) {
+      if (checkDrunkGameOver()) return;
+      if (typeof checkAffectionClearIfReady === "function" && checkAffectionClearIfReady()) return;
+      if (typeof nextFn === "function") nextFn();
+    }
+
+    /* ================= 第 4 回合：電視足球賽事十二碼（VAR 兩射） ================= */
+    function openPenaltyIntroModal() {
+      clearAllTimers();
+      state.eventPromptActive = true;
+      updateControlsState();
+      setNpcSpeech("keung", "「咁都判我愛隊輸十二碼！？呢球唔方會入啦～」");
+      openEventModal(
+        "📺 電視播緊足球賽事聲，全場起哄：十二碼！！！",
+        "阿強：「咁都判我愛隊輸十二碼！？呢球唔方會入啦～」",
+        [
+          {
+            label: "⚽ 埋位睇十二碼",
+            cls: "modal-btn btn-primary",
+            onClick: () => {
+              document.getElementById("event-overlay").classList.remove("show");
+              state.eventPromptActive = false;
+              openPenaltyMiniGame();
+            }
+          }
+        ]
+      );
+    }
+
+    const PENALTY_BG_CANDIDATES = ["goal.jpg", "goal.png", "goal.webp", "./assets/goal.jpg", "./images/goal.jpg"];
+    const pImgs = { bg: null, keeper: new Image(), ball: new Image() };
+    const pReady = { bg: false, keeper: false, ball: false };
+    (function loadPenaltyBg(idx = 0) {
+      if (idx >= PENALTY_BG_CANDIDATES.length) return;
+      const img = new Image();
+      img.onload = () => { pImgs.bg = img; pReady.bg = true; };
+      img.onerror = () => loadPenaltyBg(idx + 1);
+      img.src = PENALTY_BG_CANDIDATES[idx];
+    })();
+    pImgs.keeper.onload = () => { pReady.keeper = true; };
+    pImgs.keeper.src = "goalkeeper.png";
+    pImgs.ball.onload = () => { pReady.ball = true; };
+    pImgs.ball.src = "football.png";
+
+    const pCanvas = document.getElementById("penalty-canvas");
+    const pCtx = pCanvas.getContext("2d");
+    const P_DIR_LABEL = { left: "左邊", center: "中路", right: "右邊" };
+
+    const penaltyState = {
+      rafId: null,
+      phase: "intro",
+      attempt: 1,
+      aimDir: null,
+      keungCallDir: "left",
+      keeperDir: "center",
+      meterPos: 0.5,
+      meterDir: 1,
+      meterSpeed: 0.62,
+      phaseStart: 0,
+      windupDuration: 300,
+      animDuration: 660,
+      missPauseDuration: 1000,
+      attempt1ViewDuration: 1150,
+      attempt1WaitDuration: 1050,
+      shotResult: null,
+      isTopCorner: false,
+      affectionDelta: 0,
+      ballStart: { x: 480, y: 472, size: 68 },
+      ballEnd: { x: 480, y: 265, size: 34 },
+      keeperOffsetX: 0,
+      keeperTilt: 0,
+      flashAlpha: 0,
+      shake: 0,
+      netShake: 0,
+      sparks: []
+    };
+
+    function stopPenaltyLoop() {
+      if (penaltyState.rafId) {
+        cancelAnimationFrame(penaltyState.rafId);
+        penaltyState.rafId = null;
+      }
+    }
+
+    function penaltySetCaption(who, cls, text) {
+      document.getElementById("penalty-caption").innerHTML = `<span class="p-who ${cls}">${who}</span>${text}`;
+    }
+
+    function penaltySetPhase(phase) {
+      penaltyState.phase = phase;
+      document.getElementById("penalty-phase-intro").style.display = phase === "intro" ? "block" : "none";
+      document.getElementById("penalty-phase-aim").style.display = phase === "aim" ? "flex" : "none";
+      document.getElementById("penalty-phase-meter").classList.toggle("show", phase === "meter" || phase === "windup");
+      document.getElementById("p-btn-lock").disabled = (phase === "windup");
+      document.getElementById("penalty-phase-var").style.display = phase === "var_wait" ? "block" : "none";
+      document.getElementById("penalty-phase-result").style.display = phase === "result" ? "block" : "none";
+      document.getElementById("penalty-var-overlay").classList.toggle("show", phase === "var_wait");
+    }
+
+    function penaltyClearEffects() {
+      penaltyState.aimDir = null;
+      penaltyState.shotResult = null;
+      penaltyState.isTopCorner = false;
+      penaltyState.ballStart = { x: 480, y: 472, size: 68 };
+      penaltyState.ballEnd = { x: 480, y: 265, size: 34 };
+      penaltyState.keeperOffsetX = 0;
+      penaltyState.keeperTilt = 0;
+      penaltyState.flashAlpha = 0;
+      penaltyState.shake = 0;
+      penaltyState.netShake = 0;
+      penaltyState.sparks = [];
+    }
+
+    function penaltyUpdateHud() {
+      document.getElementById("penalty-hud-attempt").textContent = `⚽ 第 4 回合破冰 · 十二碼（第 ${penaltyState.attempt} / 2 球）`;
+      document.getElementById("penalty-hud-aff").textContent = `💖 IU 好感：${state.iuAffection}`;
+    }
+
+    function openPenaltyMiniGame() {
+      clearAllTimers();
+      stopPenaltyLoop();
+      state.penaltyActive = true;
+      penaltyState.attempt = 1;
+      penaltyState.affectionDelta = 0;
+      penaltyClearEffects();
+      document.getElementById("penalty-call-strip").classList.remove("show");
+      penaltyUpdateHud();
+      penaltySetPhase("intro");
+      penaltySetCaption("[電視廣播]", "tv", "電視播緊足球賽事聲，全場起哄：十二碼！！！");
+      document.getElementById("penalty-overlay").classList.add("show");
+      penaltyState.rafId = requestAnimationFrame(penaltyRender);
+    }
+
+    function penaltyStartAttemptAim(attemptNum) {
+      penaltyState.attempt = attemptNum;
+      penaltyClearEffects();
+      const dirs = ["left", "center", "right"];
+      penaltyState.keungCallDir = dirs[Math.floor(Math.random() * dirs.length)];
+      if (attemptNum === 2 && penaltyState.keungCallDir === "left") {
+        penaltyState.keungCallDir = Math.random() < 0.5 ? "right" : "center";
+      }
+      ["left", "center", "right"].forEach(d => document.getElementById(`p-dir-${d}`).classList.remove("active"));
+      const startBtn = document.getElementById("p-btn-start-meter");
+      startBtn.disabled = true;
+      startBtn.textContent = "先揀射門方向";
+
+      const strip = document.getElementById("penalty-call-strip");
+      strip.textContent = `📣 阿強報料：${P_DIR_LABEL[penaltyState.keungCallDir]}！`;
+      strip.classList.add("show");
+      penaltyUpdateHud();
+      penaltySetPhase("aim");
+      penaltySetCaption(
+        "[阿強]",
+        "keung",
+        attemptNum === 1
+          ? `「今鋪佢實撲${P_DIR_LABEL[penaltyState.keungCallDir]}！」`
+          : `「VAR 重射都要睇實！今次佢實撲${P_DIR_LABEL[penaltyState.keungCallDir]}！」`
+      );
+    }
+
+    function penaltyPickDir(dir) {
+      penaltyState.aimDir = dir;
+      ["left", "center", "right"].forEach(d => document.getElementById(`p-dir-${d}`).classList.toggle("active", d === dir));
+      const startBtn = document.getElementById("p-btn-start-meter");
+      startBtn.disabled = false;
+      startBtn.textContent = `🎯 鎖定「${P_DIR_LABEL[dir]}」→ 開力度條`;
+    }
+
+    function penaltyStartMeter() {
+      if (!penaltyState.aimDir) return;
+      penaltyState.meterSpeed = 0.62 + (state.drunk.player / 100) * 0.95;
+      penaltyState.meterPos = 0.14;
+      penaltyState.meterDir = 1;
+      penaltySetPhase("meter");
+      penaltySetCaption("[你]", "tv", `第 ${penaltyState.attempt} 球！力度定中靶，龍門實撲${P_DIR_LABEL[penaltyState.keungCallDir]}。`);
+    }
+
+    function penaltySpawnSparks(x, y) {
+      penaltyState.sparks = Array.from({ length: 14 }, () => {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 2.5 + Math.random() * 5.5;
+        return {
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.5,
+          life: 1,
+          size: 5 + Math.floor(Math.random() * 6),
+          color: Math.random() < 0.5 ? "#ffe66d" : "#58d5e8"
+        };
+      });
+    }
+
+    function penaltyLockShot() {
+      if (penaltyState.phase !== "meter") return;
+      const dist = Math.abs(penaltyState.meterPos - 0.5);
+      const jitter = (state.drunk.player / 100) * 0.05;
+      const hitTarget = (dist + (Math.random() - 0.5) * jitter) <= 0.17;
+      penaltyState.isTopCorner = hitTarget && dist <= 0.06;
+
+      penaltyState.keeperDir = penaltyState.keungCallDir;
+      const blocked = penaltyState.keeperDir === penaltyState.aimDir;
+
+      const goalSpot = {
+        left:   { x: 315, y: penaltyState.isTopCorner ? 225 : 285 },
+        center: { x: 480, y: penaltyState.isTopCorner ? 215 : 285 },
+        right:  { x: 645, y: penaltyState.isTopCorner ? 225 : 285 }
+      }[penaltyState.aimDir];
+
+      const keeperSpot = {
+        left:   { x: 335, y: 315, tilt: -0.45 },
+        center: { x: 480, y: 300, tilt: 0 },
+        right:  { x: 625, y: 315, tilt: 0.45 }
+      }[penaltyState.keeperDir];
+
+      penaltyState.keeperOffsetX = keeperSpot.x - 480;
+      penaltyState.keeperTilt = keeperSpot.tilt;
+
+      if (!hitTarget) {
+        penaltyState.shotResult = "miss";
+        penaltyState.ballEnd = { x: penaltyState.meterPos < 0.5 ? 125 : 835, y: 118, size: 28 };
+      } else if (blocked) {
+        penaltyState.shotResult = "saved";
+        penaltyState.ballEnd = { x: keeperSpot.x, y: keeperSpot.y - 6, size: 36 };
+      } else {
+        penaltyState.shotResult = "goal";
+        penaltyState.ballEnd = { x: goalSpot.x, y: goalSpot.y, size: 32 };
+      }
+
+      penaltyState.flashAlpha = 0.55;
+      penaltyState.shake = 7;
+      penaltyState.phaseStart = performance.now();
+      penaltySetPhase("windup");
+      penaltySetCaption("[全場]", "tv", "⚡ 準備起腳……");
+    }
+
+    function penaltyFinishShot() {
+      if (penaltyState.attempt === 1) {
+        if (penaltyState.shotResult === "goal") {
+          penaltyState.flashAlpha = 0.35;
+          penaltyState.netShake = 14;
+          penaltySetCaption("[第 1 球]", "tv", penaltyState.isTopCorner ? "死角入咗！(GOAL!! TOP CORNER)" : "入咗！(GOAL!!)");
+        } else if (penaltyState.shotResult === "saved") {
+          penaltyState.shake = 9;
+          penaltySpawnSparks(penaltyState.ballEnd.x, penaltyState.ballEnd.y);
+          penaltySetCaption("[第 1 球]", "tv", "被龍門撲出！(SAVED!)");
+        } else {
+          penaltyState.shake = 10;
+          penaltySetCaption("[第 1 球]", "tv", "射失／炒飛機！(MISS!)");
+        }
+        penaltyState.phaseStart = performance.now();
+        penaltySetPhase("attempt1_view");
+        return;
+      }
+
+      if (penaltyState.shotResult === "goal") {
+        penaltyState.affectionDelta = penaltyState.isTopCorner ? 13 : 10;
+        penaltyState.flashAlpha = 0.38;
+        penaltyState.netShake = 16;
+        penaltySetPhase("result");
+        penaltySetCaption(
+          "[IU]",
+          "iu",
+          penaltyState.isTopCorner
+            ? `「嘩～VAR 之後仲夠膽射死角波！！阿強你隊波今晚出黎搞笑呀～哈哈」（好感 +${penaltyState.affectionDelta}）`
+            : `「嘩～入咗！！睇到我好緊張呀～」（好感 +${penaltyState.affectionDelta}）`
+        );
+      } else if (penaltyState.shotResult === "saved") {
+        penaltyState.affectionDelta = -8;
+        penaltyState.shake = 10;
+        penaltySpawnSparks(penaltyState.ballEnd.x, penaltyState.ballEnd.y);
+        penaltySetPhase("result");
+        penaltySetCaption("[阿強]", "keung", "「哈哈！條友射波冇力到妳都撲到呀！」（IU 好感 -8）");
+      } else {
+        penaltyState.phaseStart = performance.now();
+        penaltySetPhase("miss_pause");
+        penaltySetCaption("[全場]", "tv", "……（全場靜咗一秒）");
+      }
+    }
+
+    function finishPenaltyMiniGame() {
+      const prev = state.iuAffection;
+      state.iuAffection = Math.max(0, Math.min(100, state.iuAffection + penaltyState.affectionDelta));
+      const actualDelta = state.iuAffection - prev;
+      state.penaltyGameDone = true;
+      state.penaltyActive = false;
+
+      stopPenaltyLoop();
+      penaltyClearEffects();
+      penaltySetPhase("intro");
+      document.getElementById("penalty-overlay").classList.remove("show");
+      updateDrunkUI();
+      showPenaltyToast(`⚽ 十二碼完局！IU 好感 ${actualDelta >= 0 ? "+" : ""}${actualDelta}`);
+
+      finishEventWithAffectionCheck(() => startNewRound(state.starter));
+    }
+
+    function penaltyRender(now) {
+      if (!state.penaltyActive) return;
+      const t = now * 0.001;
+
+      if (penaltyState.phase === "meter") {
+        penaltyState.meterPos += penaltyState.meterDir * penaltyState.meterSpeed * 0.016;
+        if (penaltyState.meterPos >= 1) { penaltyState.meterPos = 1; penaltyState.meterDir = -1; }
+        if (penaltyState.meterPos <= 0) { penaltyState.meterPos = 0; penaltyState.meterDir = 1; }
+        document.getElementById("penalty-meter-marker").style.left = `calc(${penaltyState.meterPos * 100}% - 5px)`;
+      } else if (penaltyState.phase === "windup") {
+        if (now - penaltyState.phaseStart >= penaltyState.windupDuration) {
+          penaltyState.phaseStart = now;
+          penaltySetPhase("anim");
+          penaltySetCaption("[全場]", "tv", `嘭！！第 ${penaltyState.attempt} 球飛出嚟啦——！`);
+        }
+      } else if (penaltyState.phase === "attempt1_view") {
+        if (now - penaltyState.phaseStart >= penaltyState.attempt1ViewDuration) {
+          penaltyState.phaseStart = now;
+          penaltySetPhase("attempt1_wait");
+          penaltySetCaption("[裁判]", "ref", "等等……");
+        }
+      } else if (penaltyState.phase === "attempt1_wait") {
+        if (now - penaltyState.phaseStart >= penaltyState.attempt1WaitDuration) {
+          penaltyState.flashAlpha = 0.45;
+          penaltyState.shake = 10;
+          penaltySetPhase("var_wait");
+          penaltySetCaption("[裁判]", "ref", "VAR 話頭先球十二碼有問題！要重射！！");
+        }
+      } else if (penaltyState.phase === "miss_pause") {
+        if (now - penaltyState.phaseStart >= penaltyState.missPauseDuration) {
+          penaltyState.affectionDelta = -8;
+          penaltyState.shake = 12;
+          penaltySetPhase("result");
+          penaltySetCaption("[阿強]", "keung", "「炒上月球啦！搵IU去射可能仲好呀！哈哈哈!」（IU 好感 -8）");
+        }
+      }
+
+      pCtx.save();
+      if (penaltyState.shake > 0) {
+        pCtx.translate((Math.random() - 0.5) * penaltyState.shake, (Math.random() - 0.5) * penaltyState.shake);
+        penaltyState.shake *= 0.85;
+      }
+      const netDx = penaltyState.netShake > 0 ? Math.sin(t * 55) * penaltyState.netShake : 0;
+      if (penaltyState.netShake > 0) penaltyState.netShake *= 0.88;
+
+      pCtx.imageSmoothingEnabled = false;
+      if (pReady.bg) pCtx.drawImage(pImgs.bg, netDx, 0, 960, 540);
+      else { pCtx.fillStyle = "#16261d"; pCtx.fillRect(0, 0, 960, 540); }
+
+      let progress = 0;
+      if (penaltyState.phase === "anim") {
+        progress = Math.min(1, (now - penaltyState.phaseStart) / penaltyState.animDuration);
+        if (progress >= 1) penaltyFinishShot();
+      } else if (["miss_pause", "attempt1_view", "attempt1_wait", "var_wait", "result"].includes(penaltyState.phase)) {
+        progress = 1;
+      }
+
+      const ease = 1 - Math.pow(1 - progress, 3);
+      const kx = 480 + penaltyState.keeperOffsetX * ease;
+      const ky = 304 + (penaltyState.keeperDir === "center" ? 0 : 14 * ease) + (["aim", "meter"].includes(penaltyState.phase) ? Math.sin(t * 5) * 3 : 0);
+      pCtx.save();
+      pCtx.translate(kx, ky);
+      pCtx.rotate(penaltyState.keeperTilt * ease);
+      if (pReady.keeper) pCtx.drawImage(pImgs.keeper, -74, -74, 148, 148);
+      else { pCtx.fillStyle = "#ff5ca8"; pCtx.fillRect(-32, -32, 64, 64); }
+      pCtx.restore();
+
+      const bx = penaltyState.ballStart.x + (penaltyState.ballEnd.x - penaltyState.ballStart.x) * progress;
+      const by = penaltyState.ballStart.y + (penaltyState.ballEnd.y - penaltyState.ballStart.y) * progress - Math.sin(progress * Math.PI) * 68;
+      const bSize = penaltyState.ballStart.size + (penaltyState.ballEnd.size - penaltyState.ballStart.size) * progress;
+      pCtx.save();
+      pCtx.translate(bx, by);
+      pCtx.rotate(progress * Math.PI * 3.5);
+      if (pReady.ball) pCtx.drawImage(pImgs.ball, -bSize / 2, -bSize / 2, bSize, bSize);
+      else { pCtx.beginPath(); pCtx.arc(0, 0, bSize * 0.4, 0, Math.PI * 2); pCtx.fillStyle = "#fff"; pCtx.fill(); }
+      pCtx.restore();
+
+      if (penaltyState.sparks.length > 0) {
+        penaltyState.sparks.forEach(s => {
+          s.x += s.vx; s.y += s.vy; s.vy += 0.22; s.life -= 0.04;
+          if (s.life > 0) {
+            pCtx.globalAlpha = s.life;
+            pCtx.fillStyle = s.color;
+            pCtx.fillRect(s.x - s.size / 2, s.y - s.size / 2, s.size, s.size);
+          }
+        });
+        pCtx.globalAlpha = 1;
+        penaltyState.sparks = penaltyState.sparks.filter(s => s.life > 0);
+      }
+
+      if (["result", "attempt1_view", "attempt1_wait"].includes(penaltyState.phase)) {
+        pCtx.font = "900 54px monospace";
+        pCtx.textAlign = "center";
+        if (penaltyState.shotResult === "goal") {
+          pCtx.fillStyle = penaltyState.isTopCorner ? "#ffe66d" : "#38d36c";
+          pCtx.fillText(penaltyState.isTopCorner ? "GOAL!! TOP CORNER" : "GOAL!!", 480, 92);
+        } else {
+          pCtx.fillStyle = "#ff5c5c";
+          pCtx.fillText(penaltyState.shotResult === "saved" ? "SAVED!" : "MISS!", 480, 92);
+        }
+      }
+
+      if (penaltyState.flashAlpha > 0) {
+        pCtx.fillStyle = `rgba(255, 248, 220, ${penaltyState.flashAlpha})`;
+        pCtx.fillRect(0, 0, 960, 540);
+        penaltyState.flashAlpha = Math.max(0, penaltyState.flashAlpha - 0.045);
+      }
+
+      pCtx.restore();
+      penaltyState.rafId = requestAnimationFrame(penaltyRender);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && state.penaltyActive) {
+        penaltyClearEffects();
+        penaltySetPhase("intro");
+        document.getElementById("penalty-call-strip").classList.remove("show");
+        penaltySetCaption("[電視廣播]", "tv", "電視播緊足球賽事聲，全場起哄：十二碼！！！");
+      }
+    });
+
     function attemptPlayerOpen(opener, isDouble) {
       if (state.roundOver || !state.currentBid) return;
       if (
-        !state.duelActive &&
-        !state.holdHandEventUsed &&
-        !state.pendingHoldHandCheck &&
-        state.currentBid.bidder === "keung" &&
-        state.drunk.iu >= 50 &&
-        Math.random() < 0.75
+        !state.duelActive && !state.holdHandEventUsed && !state.pendingHoldHandCheck &&
+        state.currentBid.bidder === "keung" && state.drunk.iu >= 50 && Math.random() < 0.75
       ) {
-        clearAllTimers();
-        state.holdHandEventUsed = true;
-        state.pendingHoldHandCheck = true;
-        state.eventPromptActive = true;
-        updateControlsState();
-        setNpcSpeech("iu", "「唔准開住……等我捉實你先！」");
+        clearAllTimers(); state.holdHandEventUsed = true; state.pendingHoldHandCheck = true; state.eventPromptActive = true; updateControlsState();
+        setNpcSpeech("iu", "「唔准開住……慢慢玩下先啦。」");
         openEventModal(
           "✋ IU 突然捉實你隻手",
-          "IU 捉實你隻手細聲話：「唔准開住……跟住佢叫先啦。」",
+          "IU 捉實你隻手細聲話：「唔准開住……慢慢玩下先啦。」",
           [
             {
               label: "聽佢話收手跟叫",
               cls: "modal-btn",
               onClick: () => {
-                state.iuAffection += 10;
-                state.pendingHoldHandCheck = false;
-                updateDrunkUI();
-                openEventModal("💃 IU 偷笑", "「乖啦，聽我話實冇死嘅～」", [
-                  {
-                    label: "繼續跟叫",
-                    cls: "modal-btn",
-                    onClick: () => {
-                      closeEventModal();
-                      if (checkAffectionClearIfReady()) return;
-                      state.activeTurn = "player";
-                      highlightActiveCard("player");
-                      syncSelectorsToValidMinimum();
-                      updateBidBoard();
-                      updateControlsState();
-                      startPlayerTurnTimer();
-                    }
-                  }
-                ]);
+                state.iuAffection += 10; state.pendingHoldHandCheck = false; updateDrunkUI();
+                openNpcReplyModal("💃 IU 偷笑", "iu", "「乖啦，今晚就聽曬我話啦～」", "IU 好感 +10", () => finishEventWithAffectionCheck(() => {
+                  state.activeTurn = "player"; highlightActiveCard("player"); syncSelectorsToValidMinimum(); updateBidBoard(); updateControlsState(); startPlayerTurnTimer();
+                }));
               }
             },
             {
               label: "照開骰",
               cls: "modal-btn warn",
-              onClick: () => {
-                closeEventModal();
-                state.iuAffection = Math.max(0, state.iuAffection - 10);
-                updateDrunkUI();
-                resolveRound(opener, isDouble);
-              }
+              onClick: () => { closeEventModal(); state.pendingHoldHandCheck = false; state.iuAffection = Math.max(0, state.iuAffection - 10); updateDrunkUI(); resolveRound(opener, isDouble); }
             }
           ]
         );
@@ -890,36 +1747,26 @@
     }
 
     function openKeungSplitIuPrompt() {
-      clearAllTimers();
-      state.keungSplitIuUsed = true;
-      state.coverPromptActive = true;
-      updateControlsState();
-      const bid = state.currentBid;
-      document.getElementById("cover-desc").innerHTML = `阿強指住 IU 叫嘅 <b>${bid.qty} 個 ${bid.face}</b> 話吹水，劈佢兩杯！<br>你要幫 IU 頂定由得佢飲？`;
+      clearAllTimers(); state.keungSplitIuUsed = true; state.coverPromptActive = true; updateControlsState();
+      document.getElementById("cover-desc").innerHTML = "阿強指住 IU 話吹水，劈佢兩杯！<br>你要幫 IU 頂定由得佢飲？";
       document.getElementById("cover-overlay").classList.add("show");
     }
 
     function chooseCoverIu(cover) {
       if (!state.coverPromptActive) return;
-      document.getElementById("cover-overlay").classList.remove("show");
-      state.coverPromptActive = false;
+      document.getElementById("cover-overlay").classList.remove("show"); state.coverPromptActive = false;
       if (cover) {
-        state.drunk.player = Math.min(100, state.drunk.player + 25);
-        state.iuAffection += 14;
-        updateDrunkUI();
-        setNpcSpeech("iu", "「嘩……你真係幫我頂咗兩杯呀？多謝你，我好鍾意你～」");
+        state.drunk.player = Math.min(100, state.drunk.player + 25); state.iuAffection += 14; updateDrunkUI();
         showPenaltyToast("💖 幫 IU 頂酒！");
-        if (checkAffectionClearIfReady()) return;
-        if (state.drunk.player >= 100) { triggerSelfDrinkOut("player", "你為咗幫 IU 頂酒直接飲爆嘔吐啦！"); return; }
+        if (checkDrunkGameOver()) return;
         state.starter = "player";
-        setTimeout(() => startNewRound("player"), 1100);
+        openNpcReplyModal("💖 IU 回應", "iu", "「嘩……你真係幫我頂咗兩杯呀？多謝你，你好飲得呀～」", "你醉度 +25% · IU 好感 +14", () => finishEventWithAffectionCheck(() => startNewRound("player")));
       } else {
-        state.drunk.iu = Math.min(90, state.drunk.iu + 30);
-        updateDrunkUI();
-        setNpcSpeech("iu", "「嗚……頂住先，仲未醉爆，我繼續陪你哋玩！」");
+        state.drunk.iu = Math.min(100, state.drunk.iu + 30); updateDrunkUI();
         showPenaltyToast("🍺 IU 頂住咗");
+        if (checkDrunkGameOver()) return;
         state.starter = "iu";
-        setTimeout(() => startNewRound("iu"), 1100);
+        openNpcReplyModal("🍺 IU 回應", "iu", "「嗚……頂住先，仲未醉爆，我繼續陪你哋玩！」", "IU 醉度 +30%", () => startNewRound("iu"));
       }
     }
 
@@ -930,23 +1777,20 @@
       setNpcSpeech("iu", "「喂……我啱啱偷望到你啲骰啦，遞眼色你明唔明？」");
       openEventModal("😉 IU 偷望你手牌再遞眼色", "IU 望住你手牌再眨一眨眼，好似想同你玩啲嘢。", [
         {
-          label: "順勢笑返佢", cls: "modal-btn",
+          label: "順勢笑返佢",
+          cls: "modal-btn",
           onClick: () => {
-            state.iuAffection += 12; state.roundBlurAllPlayerDice = true; state.pendingNudgeQty = true;
-            state.playerHasBidThisRound = true; state.blindedDiceIndices = [0, 1, 2, 3, 4]; state.engDiceMap = {};
-            renderPlayerDice(false); updateDrunkUI();
-            openEventModal("💃 IU 遞眼色", "「甜到漏呀……今鋪你頂高少少陪我啦～」", [
-              { label: "繼續", cls: "modal-btn", onClick: () => { closeEventModal(); if (checkAffectionClearIfReady()) return; syncSelectorsToValidMinimum(); updateControlsState(); startPlayerTurnTimer(); } }
-            ]);
+            state.iuAffection += 12; state.roundBlurAllPlayerDice = true; state.pendingNudgeQty = true; state.playerHasBidThisRound = true;
+            state.blindedDiceIndices = [0, 1, 2, 3, 4]; state.engDiceMap = {}; renderPlayerDice(false); updateDrunkUI();
+            openNpcReplyModal("💃 向IU 打眼色", "iu", "「喂呀……今鋪你頂高少少陪我啦～」", "IU 好感 +12", () => finishEventWithAffectionCheck(() => { syncSelectorsToValidMinimum(); updateControlsState(); startPlayerTurnTimer(); }));
           }
         },
         {
-          label: "扮冇見到", cls: "modal-btn secondary",
+          label: "扮冇見到",
+          cls: "modal-btn secondary",
           onClick: () => {
             state.iuAffection = Math.max(0, state.iuAffection - 5); updateDrunkUI();
-            openEventModal("💃 IU 反應", "「哦……扮晒冷酷先係最難頂。」", [
-              { label: "繼續", cls: "modal-btn", onClick: () => { closeEventModal(); syncSelectorsToValidMinimum(); updateControlsState(); startPlayerTurnTimer(); } }
-            ]);
+            openNpcReplyModal("💃 IU 反應", "iu", "「哦……扮晒冷酷先係最難頂。」", "IU 好感 -5", () => { syncSelectorsToValidMinimum(); updateControlsState(); startPlayerTurnTimer(); });
           }
         }
       ]);
@@ -960,7 +1804,8 @@
       setNpcSpeech("keung", "「夠薑就劈酒開我！今鋪唔准縮！」");
       openEventModal("🍻 阿強敬酒挑機！", "阿強舉起酒杯望實你：「夠薑就劈酒開我！」", [
         {
-          label: "🔥 接招：劈酒開", cls: "modal-btn",
+          label: "🔥 接招：劈酒開",
+          cls: "modal-btn",
           onClick: () => {
             closeEventModal(); state.keungTauntBoostActive = true;
             const next = getNextMinimalStep();
@@ -969,14 +1814,18 @@
           }
         },
         {
-          label: "🏳️ 投降輸一半", cls: "modal-btn warn",
+          label: "🏳️ 投降輸一半",
+          cls: "modal-btn warn",
           onClick: () => {
-            closeEventModal();
-            state.drunk.player = state.drunk.player >= 80 ? Math.max(state.drunk.player, 95) : Math.min(95, state.drunk.player + 25);
-            updateDrunkUI(); showPenaltyToast("🏳️ 認低威飲咗一半，重洗骰"); startNewRound("player");
+            state.drunk.player = state.drunk.player >= 80 ? Math.max(state.drunk.player, 95) : Math.min(95, state.drunk.player + 25); updateDrunkUI();
+            openNpcReplyModal("🍻 阿強回應", "keung", "「哈哈，認低威就飲返半杯先！」", "認低威飲咗一半，重洗骰", () => startNewRound("player"));
           }
         },
-        { label: "唔劈照跟", cls: "modal-btn secondary", onClick: () => { closeEventModal(); startPlayerTurnTimer(); } }
+        {
+          label: "唔劈照跟",
+          cls: "modal-btn secondary",
+          onClick: () => openNpcReplyModal("🍻 阿強回應", "keung", "「算你識做，快啲叫數！」", "", () => startPlayerTurnTimer())
+        }
       ]);
       return true;
     }
@@ -987,36 +1836,26 @@
       if (Math.random() > 0.65) return false;
       state.iuAskUsed = true; state.eventPromptActive = true; updateControlsState();
       setNpcSpeech("iu", "「喂……你話我今鋪有冇吹水呀？」");
-      openEventModal("💃 IU 借意黐埋嚟問數", "IU 挨近你耳邊細聲問：「喂……你話我今鋪有冇吹水呀？」", [
+      openEventModal("💃 IU 借意黐埋嚟索料", "IU 挨近你耳邊細聲問：「喂……你話我今鋪有冇吹水呀？」", [
         {
-          label: "信佢／幫佢圓場", cls: "modal-btn",
+          label: "信佢／幫佢圓場",
+          cls: "modal-btn",
           onClick: () => {
             state.iuAffection += 15; state.pendingNudgeQty = true; updateDrunkUI();
-            openEventModal("💃 IU 偷笑", "「嘻嘻，算你識做～等陣唔好縮呀。」", [
-              { label: "繼續", cls: "modal-btn", onClick: () => { closeEventModal(); if (checkAffectionClearIfReady()) return; syncSelectorsToValidMinimum(); updateControlsState(); startPlayerTurnTimer(); } }
-            ]);
+            openNpcReplyModal("💃 IU 偷笑", "iu", "「嘻嘻，算你識做～等陣唔好縮呀。」", "IU 好感 +15", () => finishEventWithAffectionCheck(() => { syncSelectorsToValidMinimum(); updateControlsState(); startPlayerTurnTimer(); }));
           }
         },
         {
-          label: "拆穿佢", cls: "modal-btn secondary",
+          label: "拆穿佢",
+          cls: "modal-btn secondary",
           onClick: () => {
             state.iuAffection = Math.max(0, state.iuAffection - 10); updateDrunkUI();
-            openEventModal("💃 IU 嘟嘴", "「哼，咁冇情講嘅？你等住睇實我點開你！」", [
-              { label: "繼續", cls: "modal-btn", onClick: () => { closeEventModal(); syncSelectorsToValidMinimum(); updateControlsState(); startPlayerTurnTimer(); } }
-            ]);
+            openNpcReplyModal("💃 IU 嘟嘴", "iu", "「哼，咁冇情講嘅？你等住睇實我點開你！」", "IU 好感 -10", () => { syncSelectorsToValidMinimum(); updateControlsState(); startPlayerTurnTimer(); });
           }
         }
       ]);
       return true;
     }
-
-    function openEventModal(title, desc, buttons) {
-      document.getElementById("event-title").innerHTML = title; document.getElementById("event-desc").innerHTML = desc;
-      const box = document.getElementById("event-actions"); box.innerHTML = "";
-      buttons.forEach(b => { const btn = document.createElement("button"); btn.type = "button"; btn.className = b.cls; btn.textContent = b.label; btn.onclick = b.onClick; box.appendChild(btn); });
-      document.getElementById("event-overlay").classList.add("show");
-    }
-    function closeEventModal() { document.getElementById("event-overlay").classList.remove("show"); state.eventPromptActive = false; updateControlsState(); }
 
     function canTriggerWinkAtIu() {
       return !state.duelActive && !state.roundOver && !state.coverPromptActive && !state.eventPromptActive &&
@@ -1050,24 +1889,26 @@
       setNpcSpeech("keung", "「喂喂，你哋兩個喺度眉來眼去當我透明？今鋪我改規矩！」");
       openEventModal("🧔 阿強插隊改規矩！", "下一局強制<b>只可以叫齋（1點唔計）</b>，阿強仲放話主場壓制！", [
         {
-          label: "💪 硬頂反制（+8% 醉度，IU 好感 +8）", cls: "modal-btn warn",
+          label: "💪 硬頂反制（+8% 醉度，IU 好感 +8）",
+          cls: "modal-btn warn",
           onClick: () => {
             state.drunk.player = Math.min(95, state.drunk.player + 8); state.iuAffection += 8; updateDrunkUI();
-            closeEventModal(); if (!checkAffectionClearIfReady()) { showPenaltyToast("🔥 硬頂阿強！下一局齋局開波"); startNewRound(state.starter); }
+            openNpcReplyModal("🔥 阿強回應", "keung", "「夠硬淨！下局齋局見真章！」", "你醉度 +8% · IU 好感 +8", () => finishEventWithAffectionCheck(() => { showPenaltyToast("🔥 硬頂阿強！下一局齋局開波"); startNewRound(state.starter); }));
           }
         },
         {
-          label: "🍺 吞聲飲半杯（+15% 醉度）", cls: "modal-btn secondary",
+          label: "🍺 吞聲飲半杯（+15% 醉度）",
+          cls: "modal-btn secondary",
           onClick: () => {
             state.drunk.player = Math.min(95, state.drunk.player + 15); state.keungPressuredNextRound = false; updateDrunkUI();
-            closeEventModal(); showPenaltyToast("🍺 吞聲讓步，下一局齋局開波"); startNewRound(state.starter);
+            openNpcReplyModal("🍺 阿強回應", "keung", "「算你識相，飲完再嚟！」", "你醉度 +15% · 下局齋局", () => { showPenaltyToast("🍺 吞聲讓步，下一局齋局開波"); startNewRound(state.starter); });
           }
         }
       ]);
     }
 
     function npcTurn(seat) {
-      if (state.roundOver || state.gameOver || state.coverPromptActive || state.eventPromptActive || state.activeTurn !== seat) return;
+      if (state.roundOver || state.gameOver || state.penaltyActive || state.coverPromptActive || state.eventPromptActive || state.activeTurn !== seat) return;
       const prev = state.currentBid, myDice = state.dice[seat], myDrunk = state.drunk[seat], maxDice = getMaxTotalDice();
       if (!prev) {
         state.direction = Math.random() < 0.5 ? "left" : "right";
@@ -1171,7 +2012,34 @@
       subText.textContent = state.isGlobalZhai ? "【齋】局進行中（1點唔計）" : "1點可當任何點數";
     }
 
+    function checkDrunkGameOver() {
+      if (state.gameOver) return true;
+      if (state.drunk.player >= 100) {
+        triggerGameOver("player", "你飲爆斷片嘔吐啦！兄弟扶你走嗰陣，成晚酒局直接收檔。");
+        return true;
+      }
+      if (state.drunk.iu >= 100) {
+        triggerGameOver("iu", "IU 醉到 100% 斷片收檔！阿強黑面話今晚玩得太盡，Game Over。");
+        return true;
+      }
+      return false;
+    }
+
+    function triggerGameOver(reason, text) {
+      clearAllTimers();
+      state.roundOver = true;
+      state.gameOver = true;
+      state.gameOverReason = reason;
+      state.resultModalReady = false;
+      document.getElementById("btn-reopen-result").classList.remove("show");
+      document.getElementById("modal-title").innerHTML = reason === "iu" ? "😵 IU 醉爆 Game Over！" : "🤮 你醉爆 Game Over！";
+      document.getElementById("modal-desc").innerHTML = `${text}<br>你醉度：<b>${state.drunk.player}%</b> · IU 醉度：<b>${state.drunk.iu}%</b>`;
+      document.getElementById("modal-btn").textContent = "再玩一晚";
+      document.getElementById("result-overlay").classList.add("show");
+    }
+
     function checkAffectionClearIfReady() {
+      if (checkDrunkGameOver()) return true;
       if (state.iuAffection < 100) return false;
       clearAllTimers(); state.roundOver = true; state.clearedStage = true; state.clearRoute = "iu_affection"; state.pendingNextGameRoute = "iu_afterparty";
       document.getElementById("modal-title").innerHTML = "💖 IU 好感滿 100！浪漫破關！";
@@ -1185,6 +2053,22 @@
       if (state.roundOver || !state.currentBid) return;
       clearAllTimers(); state.roundOver = true; state.pendingHoldHandCheck = false; state.roundBlurAllPlayerDice = false; state.blindedDiceIndices = []; state.engDiceMap = {};
       const bid = state.currentBid, wasDuel = state.duelActive;
+
+      if (!wasDuel && state.keungMustWinNextRound) {
+        const playerMatch = state.dice.player.filter(d => isMatchingDie(d, bid.face, bid.isZhai)).length;
+        if (playerMatch < bid.qty) {
+          const altFaces = [1, 2, 3, 4, 5, 6].filter(f => f !== bid.face && !(bid.isZhai && f === 1));
+          let curTotal = playerMatch + state.dice.iu.filter(d => isMatchingDie(d, bid.face, bid.isZhai)).length + state.dice.keung.filter(d => isMatchingDie(d, bid.face, bid.isZhai)).length;
+          for (let i = 0; i < state.dice.iu.length && curTotal >= bid.qty; i++) {
+            if (isMatchingDie(state.dice.iu[i], bid.face, bid.isZhai)) {
+              state.dice.iu[i] = altFaces[Math.floor(Math.random() * altFaces.length)];
+              curTotal -= 1;
+            }
+          }
+        }
+        state.keungMustWinNextRound = false;
+      }
+
       state.v3Flash = isDouble ? 1.4 : 0.9; state.v3Shake = isDouble ? 20 : 12;
       renderPlayerDice(true, bid.face, bid.isZhai); renderNpcDice("iu", true, bid.face, bid.isZhai); renderNpcDice("keung", true, bid.face, bid.isZhai);
       const allDice = wasDuel ? [...state.dice.player, ...state.dice.keung] : [...state.dice.player, ...state.dice.iu, ...state.dice.keung];
@@ -1199,14 +2083,25 @@
       updateDrunkUI(); state.starter = loser; state.roundsCompleted += 1;
       if (state.eventCooldownRounds > 0) state.eventCooldownRounds -= 1;
       state.duelActive = false;
+      state.keungMustWinNextRound = false;
       document.getElementById("turn-indicator").textContent = `亮牌核對：共有 ${actualCount} 個 ${bid.face}`;
       document.getElementById("btn-reopen-result").classList.add("show");
 
       let title = loser === "player" ? "🍻 你輸咗！罰飲！" : `🎉 ${NAMES[loser]} 輸咗罰飲！`;
       let desc = `${NAMES[bid.bidder]} 叫 <b>${bid.qty} 個 ${bid.face}</b>，實際 <b>${actualCount} 個</b>。<b>${NAMES[loser]}</b> +${penalty}% 醉度！`;
-      if (state.iuAffection >= 100) { state.clearedStage = true; state.clearRoute = "iu_affection"; title = "💖 IU 好感滿 100！浪漫破關！"; }
-      else if (state.drunk.player >= 100) { state.gameOver = true; title = "🤮 你飲爆嘔吐啦！"; }
-      else if (state.drunk.keung >= 100) { state.clearedStage = true; state.clearRoute = "keung_drunk"; title = "🏆 贏咗阿強！大話骰過關！"; }
+      if (state.drunk.player >= 100) {
+        state.gameOver = true; state.gameOverReason = "player";
+        title = "🤮 你醉爆 Game Over！";
+        desc += "<br>你醉度達 100%，斷片收檔！";
+      } else if (state.drunk.iu >= 100) {
+        state.gameOver = true; state.gameOverReason = "iu";
+        title = "😵 IU 醉爆 Game Over！";
+        desc += "<br>IU 醉度達 100%，今晚失手收檔！";
+      } else if (state.iuAffection >= 100) {
+        state.clearedStage = true; state.clearRoute = "iu_affection"; title = "💖 IU 好感滿 100！浪漫破關！";
+      } else if (state.drunk.keung >= 100) {
+        state.clearedStage = true; state.clearRoute = "keung_drunk"; title = "🏆 贏咗阿強！大話骰過關！";
+      }
       document.getElementById("modal-title").innerHTML = title;
       document.getElementById("modal-desc").innerHTML = desc;
       document.getElementById("modal-btn").textContent = state.gameOver ? "再玩一晚" : (state.clearedStage ? "轉去下一隻酒 Game（保留醉度）" : `下一局（由 ${NAMES[state.starter]} 開局）`);
@@ -1216,7 +2111,7 @@
 
     function hideResultToInspectDice() { document.getElementById("result-overlay").classList.remove("show"); showPenaltyToast("👀 睇緊枱面骰面！"); }
     function openResultModalNow() { if (state.resultModalReady) document.getElementById("result-overlay").classList.add("show"); }
-    function triggerSelfDrinkOut(seat, text) { clearAllTimers(); state.roundOver = true; state.gameOver = true; document.getElementById("modal-title").innerHTML = "🤮 飲爆！"; document.getElementById("modal-desc").innerHTML = text; document.getElementById("result-overlay").classList.add("show"); }
+    function triggerSelfDrinkOut(seat, text) { triggerGameOver(seat, text); }
 
     function handleModalNext() {
       document.getElementById("result-overlay").classList.remove("show");
@@ -1229,6 +2124,14 @@
         showPenaltyToast(`🥂 轉場！下隻 Game 預留 +${bonusAff} 好感`);
         initGame(true); return;
       }
+      if (state.roundsCompleted === 1 && !state.cocktailGameDone) {
+        openCocktailIntroModal();
+        return;
+      }
+      if (state.roundsCompleted === 4 && !state.penaltyGameDone) {
+        openPenaltyIntroModal();
+        return;
+      }
       if (tryTriggerOnePostRoundEvent()) return;
       startNewRound(state.starter);
     }
@@ -1239,8 +2142,8 @@
       if (!state.toiletUsed && state.drunk.player >= 50) {
         state.toiletUsed = true; state.roundEventTriggered = true; state.eventCooldownRounds = 1; state.eventPromptActive = true;
         openEventModal("🚻 申請去廁所？", "你醉度已經上到一半，要唔要去申請去廁所？", [
-          { label: "去", cls: "modal-btn", onClick: () => { state.drunk.player = Math.max(0, state.drunk.player - 5); state.iuAffection = Math.max(0, state.iuAffection - 10); updateDrunkUI(); closeEventModal(); startNewRound(state.starter); } },
-          { label: "唔去", cls: "modal-btn secondary", onClick: () => { state.drunk.player = Math.min(90, state.drunk.player + 5); state.iuAffection += 10; updateDrunkUI(); closeEventModal(); if (!checkAffectionClearIfReady()) startNewRound(state.starter); } }
+          { label: "去", cls: "modal-btn", onClick: () => { state.drunk.player = Math.max(0, state.drunk.player - 5); state.iuAffection = Math.max(0, state.iuAffection - 10); updateDrunkUI(); openNpcReplyModal("🚻 IU 回應", "iu", "「咁快要去嘅？快啲返嚟啦。」", "醉度 -5% · IU 好感 -10", () => startNewRound(state.starter)); } },
+          { label: "唔去", cls: "modal-btn secondary", onClick: () => { state.drunk.player = Math.min(100, state.drunk.player + 5); state.iuAffection += 10; updateDrunkUI(); openNpcReplyModal("🚻 IU 回應", "iu", "「頂得住喎，今晚陪我玩到尾！」", "醉度 +5% · IU 好感 +10", () => finishEventWithAffectionCheck(() => startNewRound(state.starter))); } }
         ]);
         return true;
       }
@@ -1263,142 +2166,153 @@
 
     function triggerKaraokeEvent() {
       state.karaokeUsed = true; state.eventPromptActive = true;
-      openEventModal("🎤 去唱 K 回氣？", "隔離房有得唱 K，去唔去抖啖氣？", [
-        { label: "去唱 K", cls: "modal-btn", onClick: () => { state.drunk.player = Math.max(0, state.drunk.player - 15); state.iuAffection = Math.max(0, state.iuAffection - 15); updateDrunkUI(); closeEventModal(); startNewRound(state.starter); } },
-        { label: "留低飲", cls: "modal-btn secondary", onClick: () => { closeEventModal(); startNewRound(state.starter); } }
+      openEventModal("🎤 去唱 K 回氣？", "出面有得唱 K，去唔去抖啖氣？", [
+        { label: "去唱 K", cls: "modal-btn", onClick: () => { state.drunk.player = Math.max(0, state.drunk.player - 15); state.iuAffection = Math.max(0, state.iuAffection - 15); updateDrunkUI(); openNpcReplyModal("🎤 IU 回應", "iu", "「你頭先望住我唱又唱到走曬音!好尷尬呀我!」", "醉度 -15% · IU 好感 -15", () => startNewRound(state.starter)); } },
+        { label: "留低飲", cls: "modal-btn secondary", onClick: () => openNpcReplyModal("🍻 阿強回應", "keung", "「好嘢，呢鋪先叫兄弟！」", "留低繼續戰", () => startNewRound(state.starter)) }
       ]);
     }
+
     function triggerDuelEvent() {
       state.duelUsed = true; state.eventPromptActive = true;
       openEventModal("⚔️ 阿強挑機：1v1 隻揪！", "10 粒骰單挑 ONE ON ONE，敢唔敢？", [
-        { label: "⚔️ 接招單挑", cls: "modal-btn warn", onClick: () => { closeEventModal(); state.duelActive = true; startNewRound("keung"); } },
-        { label: "縮沙免問", cls: "modal-btn secondary", onClick: () => { closeEventModal(); state.iuAffection = Math.max(0, state.iuAffection - 5); updateDrunkUI(); startNewRound(state.starter); } }
+        { label: "⚔️ 接招單挑", cls: "modal-btn warn", onClick: () => openNpcReplyModal("⚔️ 阿強放話", "keung", "「夠薑！10 粒骰分高下，唔好縮！」", "IU 坐埋一邊食花生中", () => { state.duelActive = true; startNewRound("keung"); }) },
+        { label: "縮沙免問", cls: "modal-btn secondary", onClick: () => { state.iuAffection = Math.max(0, state.iuAffection - 5); updateDrunkUI(); openNpcReplyModal("😏 IU 回應", "iu", "「哦……驚咗阿強呀？」", "IU 好感 -5", () => startNewRound(state.starter)); } }
       ]);
     }
+
     function triggerMoveTableEvent() {
       state.iuMoveTableUsed = true; state.eventPromptActive = true;
       openEventModal("💬 IU 細聲問你", "IU 問：「轉唔轉枱去下一場玩？」", [
-        { label: "陪佢去", cls: "modal-btn", onClick: () => { state.iuAffection += 15; updateDrunkUI(); closeEventModal(); if (!checkAffectionClearIfReady()) startNewRound(state.starter); } },
-        { label: "留低", cls: "modal-btn secondary", onClick: () => { closeEventModal(); startNewRound(state.starter); } }
+        { label: "陪佢去", cls: "modal-btn", onClick: () => { state.iuAffection += 15; updateDrunkUI(); openNpcReplyModal("💖 IU 回應", "iu", "「你肯陪我轉枱呀？好開心～」", "IU 好感 +15", () => finishEventWithAffectionCheck(() => startNewRound(state.starter))); } },
+        { label: "留低", cls: "modal-btn secondary", onClick: () => openNpcReplyModal("🪑 阿強回應", "keung", "「坐定定，再開一鋪！」", "留低繼續", () => startNewRound(state.starter)) }
       ]);
     }
+
     function triggerTeaseIuEvent() {
       state.keungTeaseIuCount += 1; state.eventPromptActive = true;
       openEventModal("🍻 阿強起哄灌 IU", "阿強叫 IU 乾杯，幫唔幫佢擋？", [
-        { label: "擋酒", cls: "modal-btn", onClick: () => { state.iuAffection += 15; state.drunk.player = Math.min(90, state.drunk.player + 10); updateDrunkUI(); closeEventModal(); if (!checkAffectionClearIfReady()) startNewRound(state.starter); } },
-        { label: "食花生", cls: "modal-btn secondary", onClick: () => { state.iuAffection = Math.max(0, state.iuAffection - 10); updateDrunkUI(); closeEventModal(); startNewRound(state.starter); } }
+        { label: "擋酒", cls: "modal-btn", onClick: () => { state.iuAffection += 15; state.drunk.player = Math.min(90, state.drunk.player + 10); updateDrunkUI(); openNpcReplyModal("🛡️ IU 回應", "iu", "「多謝你幫我擋呢杯……」", "IU 好感 +15 · 你醉度 +10", () => finishEventWithAffectionCheck(() => startNewRound(state.starter))); } },
+        { label: "食花生", cls: "modal-btn secondary", onClick: () => { state.iuAffection = Math.max(0, state.iuAffection - 10); updateDrunkUI(); openNpcReplyModal("🍿 阿強回應", "keung", "「飲啦 IU，畀面！」", "IU 好感 -10", () => startNewRound(state.starter)); } }
       ]);
     }
+
     function triggerBeerGirlEvent() {
       state.beerGirlCount += 1; state.eventPromptActive = true;
-      openEventModal("🍺 啤酒妹埋嚟斟酒！", "「加多 Set 先？」", [
-        { label: "多謝美女", cls: "modal-btn secondary", onClick: () => { applyBeerGirlPour(0); closeEventModal(); startNewRound(state.starter); } },
-        { label: "望實 IU 示意唔飲", cls: "modal-btn", onClick: () => { applyBeerGirlPour(5); closeEventModal(); if (!checkAffectionClearIfReady()) startNewRound(state.starter); } }
+      openEventModal("🍺 啤酒妹埋嚟斟酒！", "「幫呢到加多 Set 先？要唔要我一齊玩呀」", [
+        { label: "多謝靚女", cls: "modal-btn secondary", onClick: () => { applyBeerGirlPour(0); if (checkDrunkGameOver()) return; openNpcReplyModal("🍺 阿強回應", "keung", "「唔該晒靚女，斟滿佢！」", "三人醉度 +5", () => startNewRound(state.starter)); } },
+        { label: "望實 IU 示意唔飲", cls: "modal-btn", onClick: () => { applyBeerGirlPour(5); if (checkDrunkGameOver()) return; openNpcReplyModal("😉 IU 回應", "iu", "「你眼甘甘望住我做咩呀.....佢問你咋嘛....」", "三人醉度 +5 · IU 好感 +5", () => finishEventWithAffectionCheck(() => startNewRound(state.starter))); } }
       ]);
     }
+
     function triggerMysteryShotEvent() {
       state.mysteryShotUsedCount += 1; state.eventPromptActive = true;
       openEventModal("🥃 神秘 Shot 盤埋枱！", "三杯唔同色 Shot，隊一杯定請 IU？", [
-        {
-          label: "自己隊一杯", cls: "modal-btn warn",
-          onClick: () => {
-            if (Math.random() < 0.5) { state.drunk.player = Math.max(0, state.drunk.player - 10); state.iuAffection += 8; }
-            else state.drunk.player = Math.min(95, state.drunk.player + 18);
-            updateDrunkUI(); closeEventModal(); if (!checkAffectionClearIfReady()) startNewRound(state.starter);
-          }
-        },
-        { label: "請 IU 試一口", cls: "modal-btn", onClick: () => { state.iuAffection += 12; state.drunk.iu = Math.min(90, state.drunk.iu + 12); updateDrunkUI(); closeEventModal(); if (!checkAffectionClearIfReady()) startNewRound(state.starter); } }
+        { label: "自己隊一杯", cls: "modal-btn warn", onClick: () => { const lucky = Math.random() < 0.5; if (lucky) { state.drunk.player = Math.max(0, state.drunk.player - 10); state.iuAffection += 8; } else { state.drunk.player = Math.min(100, state.drunk.player + 18); } updateDrunkUI(); openNpcReplyModal("🥃 阿強回應", "keung", "「爽快！呢鋪我服你！」", lucky ? "好彩！醉度 -10% · IU 好感 +8" : "中伏！醉度 +18%", () => finishEventWithAffectionCheck(() => startNewRound(state.starter))); } },
+        { label: "請 IU 試一口", cls: "modal-btn", onClick: () => { state.iuAffection += 12; state.drunk.iu = Math.min(100, state.drunk.iu + 12); updateDrunkUI(); openNpcReplyModal("🥂 IU 回應", "iu", "「辣辣地……但幾好飲喎。」", "IU 好感 +12 · IU 醉度 +12", () => finishEventWithAffectionCheck(() => startNewRound(state.starter))); } }
       ]);
     }
+
     function triggerDjDropEvent() {
       state.djDropUsedCount += 1; state.eventPromptActive = true;
       openEventModal("🎧 DJ 轉燈 Drop！", "跟住 Beat 嚟一啖！", [
-        { label: "舉杯跟 Beat", cls: "modal-btn", onClick: () => { state.drunk.player = Math.min(92, state.drunk.player + 8); state.drunk.keung = Math.min(95, state.drunk.keung + 12); state.pendingNudgeQty = true; updateDrunkUI(); closeEventModal(); startNewRound(state.starter); } },
-        { label: "借位扮飲", cls: "modal-btn secondary", onClick: () => { state.iuAffection = Math.max(0, state.iuAffection - 6); updateDrunkUI(); closeEventModal(); startNewRound(state.starter); } }
+        { label: "舉杯跟 Beat", cls: "modal-btn", onClick: () => { state.drunk.player = Math.min(100, state.drunk.player + 8); state.drunk.keung = Math.min(95, state.drunk.keung + 12); state.pendingNudgeQty = true; updateDrunkUI(); openNpcReplyModal("🔥 阿強回應", "keung", "「全場一齊隊！嘭！」", "你醉度 +8% · 阿強醉度 +12%", () => finishEventWithAffectionCheck(() => startNewRound(state.starter))); } },
+        { label: "借位扮飲", cls: "modal-btn secondary", onClick: () => { state.iuAffection = Math.max(0, state.iuAffection - 6); updateDrunkUI(); openNpcReplyModal("👀 IU 回應", "iu", "「喂，你啱啱係咪扮飲呀？」", "IU 好感 -6", () => startNewRound(state.starter)); } }
       ]);
     }
+
     function applyBeerGirlPour(affBonus) {
-      state.drunk.player = Math.min(90, state.drunk.player + 5);
-      state.drunk.iu = Math.min(90, state.drunk.iu + 5);
-      state.drunk.keung = Math.min(90, state.drunk.keung + 5);
-      state.iuAffection += affBonus; updateDrunkUI(); showPenaltyToast("🍻 啤酒妹斟酒！");
+      state.drunk.player = Math.min(100, state.drunk.player + 5);
+      state.drunk.iu = Math.min(100, state.drunk.iu + 5);
+      state.drunk.keung = Math.min(95, state.drunk.keung + 5);
+      state.iuAffection += affBonus;
+      updateDrunkUI();
+      showPenaltyToast("🍻 啤酒妹斟酒！");
     }
 
     function updateDrunkUI() {
       document.getElementById("player-drunk-text").textContent = `${state.drunk.player}%`;
-      document.getElementById("player-drunk-bar").style.width = `${state.drunk.player}%`;
-      document.getElementById("iu-drunk-bar").style.width = `${state.drunk.iu}%`;
+      const pBar = document.getElementById("player-drunk-bar");
+      pBar.style.width = `${state.drunk.player}%`;
+      pBar.classList.toggle("bar-danger-alert", state.drunk.player >= 80);
+
+      const iuBar = document.getElementById("iu-drunk-bar");
+      iuBar.style.width = `${state.drunk.iu}%`;
+      iuBar.classList.toggle("bar-danger-alert", state.drunk.iu >= 80);
+
       document.getElementById("keung-drunk-bar").style.width = `${state.drunk.keung}%`;
+
+      const affPct = Math.max(0, Math.min(100, state.iuAffection));
+      const affBar = document.getElementById("iu-aff-bar");
+      const affNum = document.getElementById("iu-aff-num");
+      const heart = document.getElementById("iu-aff-heart");
+      if (affBar) affBar.style.width = `${affPct}%`;
+      if (affNum) affNum.textContent = `${state.iuAffection}`;
+      if (heart) {
+        heart.textContent = state.iuAffection >= 100 ? "💘" : (state.iuAffection >= 50 ? "💗" : "💖");
+        heart.classList.toggle("maxed", state.iuAffection >= 100);
+        if (state.iuAffection !== state.lastRenderedAffection) {
+          heart.classList.remove("pop");
+          void heart.offsetWidth;
+          heart.classList.add("pop");
+          clearTimeout(updateDrunkUI._ht);
+          updateDrunkUI._ht = setTimeout(() => heart.classList.remove("pop"), 380);
+          state.lastRenderedAffection = state.iuAffection;
+        }
+      }
       updateLobbyHUD();
     }
     function setNpcSpeech(seat, text) { document.getElementById(`speech-${seat}`).textContent = text; }
-    function closeAllOverlays() { ["cover-overlay", "event-overlay", "result-overlay"].forEach(id => document.getElementById(id).classList.remove("show")); }
+    function closeAllOverlays() { ["cocktail-overlay", "cover-overlay", "event-overlay", "result-overlay", "penalty-overlay"].forEach(id => document.getElementById(id).classList.remove("show")); }
     function updateLobbyHUD() {
       const el = document.getElementById("lobby-stats-text");
-      if (el) el.textContent = `醉度: ${state.drunk.player}% | IU好感: ${state.iuAffection} | 局數: ${state.roundsCompleted}`;
-      const barEl = document.getElementById("lobby-bar-status");
-      if (barEl) barEl.textContent = `下隻 Game 預留好感：${state.nextGameBeerGirlAffection || 0}｜斟酒已用：${state.beerGirlCount}/2`;
+      if (el) el.textContent = `醉度: ${state.drunk.player}% | 💖 IU好感: ${state.iuAffection} | 局數: ${state.roundsCompleted}`;
     }
-    function switchView(v) { state.currentView = v; document.getElementById("view-title").classList.toggle("active", v === "title"); document.getElementById("view-bar-lobby").classList.toggle("active", v === "bar_lobby"); document.getElementById("view-dice-table").classList.toggle("active", v === "dice_table"); }
-    function interactLobbyZone(z) { document.getElementById("lobby-bubble").textContent = z === "dj" ? "🎧 DJ 燈光待命" : `🍸 吧枱預留好感：${state.nextGameBeerGirlAffection || 0}`; }
-    function enterDiceTable() { closeAllOverlays(); switchView("dice_table"); if (state.roundOver || state.gameOver || state.dice.player.length === 0) initGame(state.clearedStage); else if (state.activeTurn === "player") startPlayerTurnTimer(); }
-    function returnToBarLobby() { clearAllTimers(); closeAllOverlays(); state.interceptActive = false; state.roundOver = true; switchView("bar_lobby"); }
-    updateLobbyHUD(); switchView("title");
-    // === v4 Canvas Grunge Stage: Fixed Head Plates, Side Bubbles & Layered Center Dice ===
+    function switchView(v) {
+      state.currentView = v;
+      document.getElementById("view-title").classList.toggle("active", v === "title");
+      document.getElementById("view-bar-lobby").classList.toggle("active", v === "bar_lobby");
+      document.getElementById("view-dice-table").classList.toggle("active", v === "dice_table");
+      if (v === "bar_lobby") showLobbyBubble("歡迎入夜蒲酒吧！撳左邊骰盅入枱 1～");
+    }
+    function enterDiceTable() {
+      closeAllOverlays(); switchView("dice_table");
+      if (state.roundOver || state.gameOver || state.dice.player.length === 0) initGame(state.clearedStage);
+      else if (state.activeTurn === "player") startPlayerTurnTimer();
+    }
+    function returnToBarLobby() { clearAllTimers(); stopPenaltyLoop(); state.penaltyActive = false; closeAllOverlays(); state.interceptActive = false; state.roundOver = true; switchView("bar_lobby"); }
+
+    let isEnteringDice = false;
+    function showLobbyBubble(msg) {
+      const el = document.getElementById("lobby-bubble"); if (!el) return;
+      el.textContent = msg; el.classList.add("show");
+      clearTimeout(showLobbyBubble._t); showLobbyBubble._t = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+    function enterTableOneByDice() {
+      if (isEnteringDice) return; isEnteringDice = true;
+      const stage = document.getElementById("lobbyStage"); if (stage) stage.classList.add("entering-dice");
+      setTimeout(() => { if (typeof enterDiceTable === "function") enterDiceTable(); if (stage) stage.classList.remove("entering-dice"); isEnteringDice = false; }, 360);
+    }
+
+    updateLobbyHUD();
+    switchView("title");
+
     (function initV4Stage() {
-      const canvas = document.getElementById("scene");
-      const ctx = canvas.getContext("2d");
-
-      const SPRITE_FILES = {
-        iuFront: "IU-front.png",
-        iuSide: "IU-south-east.png",
-        keungFront: "Keung-front.png",
-        keungSide: "Keung-south-west.png"
-      };
+      const canvas = document.getElementById("scene"), ctx = canvas.getContext("2d");
+      const SPRITE_FILES = { iuFront: "IU-front.png", iuSide: "IU-south-east.png", keungFront: "Keung-front.png", keungSide: "Keung-south-west.png" };
       const sprites = {};
-      Object.entries(SPRITE_FILES).forEach(([k, src]) => {
-        const img = new Image();
-        img.onload = () => { sprites[k] = img; };
-        img.src = src;
-      });
+      Object.entries(SPRITE_FILES).forEach(([k, src]) => { const img = new Image(); img.onload = () => { sprites[k] = img; }; img.src = src; });
+      const lobbyBgImg = new Image(); let lobbyBgLoaded = false;
+      lobbyBgImg.onload = () => { lobbyBgLoaded = true; }; lobbyBgImg.src = "inside-bg.jpeg";
 
-      const grungeTable = (() => {
-        const pw = 320, ph = 180;
-        const c = document.createElement("canvas");
-        c.width = pw; c.height = ph;
-        const g = c.getContext("2d");
-        g.imageSmoothingEnabled = false;
-        const cx = 160, cy = 114;
-        g.fillStyle = "#2b1614";
-        g.beginPath(); g.ellipse(cx, cy + 4, 130, 38, 0, 0, Math.PI * 2); g.fill();
-        const felt = g.createRadialGradient(cx, cy - 4, 10, cx, cy, 125);
-        felt.addColorStop(0, "#632226");
-        felt.addColorStop(0.65, "#421519");
-        felt.addColorStop(1, "#220a0d");
-        g.fillStyle = felt;
-        g.beginPath(); g.ellipse(cx, cy, 121, 32, 0, 0, Math.PI * 2); g.fill();
-        return c;
-      })();
-
-      window.triggerV3Wink = function(seat, text) {
-        state.v3WinkBubble = { seat, text, until: performance.now() + 1800 };
-      };
-
-      window.toggleV3Peek = function() {
-        state.v3PeekOpen = !state.v3PeekOpen;
-        syncV3Dock();
-      };
+      window.triggerV3Wink = function(seat, text) { state.v3WinkBubble = { seat, text, until: performance.now() + 1800 }; };
+      window.toggleV3Peek = function() { state.v3PeekOpen = !state.v3PeekOpen; syncV3Dock(); };
 
       function buildFacePills() {
-        const wrap = document.getElementById("v3-face-pills");
-        if (!wrap) return;
-        wrap.innerHTML = "";
+        const wrap = document.getElementById("v3-face-pills"); if (!wrap) return; wrap.innerHTML = "";
         for (let f = 1; f <= 6; f++) {
-          const btn = document.createElement("button");
-          btn.type = "button";
+          const btn = document.createElement("button"); btn.type = "button";
           btn.className = "face-btn" + (state.selFace === f ? " active" : "");
-          btn.textContent = String(f);
-          btn.onclick = () => { state.selFace = f; updateControlsState(); syncV3Dock(); };
+          btn.textContent = String(f); btn.onclick = () => { state.selFace = f; updateControlsState(); syncV3Dock(); };
           wrap.appendChild(btn);
         }
       }
@@ -1408,7 +2322,7 @@
         document.getElementById("iu-hud-text").textContent = `醉度 ${state.drunk.iu}% · 好感 ${state.iuAffection}`;
         document.getElementById("keung-hud-text").textContent = `醉度 ${state.drunk.keung}% · ${state.duelActive ? "1v1 大熱" : "關主壓制"}`;
         document.getElementById("v3-dir-mini").textContent = state.duelActive ? "1v1 單挑" : (state.direction ? (state.direction === "left" ? "方向：左 IU" : "方向：右強") : "方向：未定");
-        document.getElementById("v3-aff-mini").textContent = `好感 ${state.iuAffection}`;
+        document.getElementById("v3-aff-mini").textContent = `💖 ${state.iuAffection}`;
         document.getElementById("v3-status-tag").textContent = state.duelActive ? "⚔️ 1v1" : (state.isGlobalZhai ? "齋局" : "1點萬能");
         document.getElementById("v3-peek-btn").textContent = state.v3PeekOpen ? "蓋實" : "偷睇";
 
@@ -1417,23 +2331,15 @@
         const effZhai = state.currentBid ? !!state.currentBid.isZhai : false;
         if (centerDice) {
           centerDice.innerHTML = "";
-          const myDice = (state.dice.player || []).slice(0, 5);
           const blindSet = new Set(state.roundOver ? [] : state.blindedDiceIndices);
-
-          myDice.forEach((d, idx) => {
+          (state.dice.player || []).slice(0, 5).forEach((d, idx) => {
             const el = document.createElement("div");
             const isBlinded = blindSet.has(idx);
             const eng = !state.roundOver && !isBlinded ? state.engDiceMap[idx] : null;
-            if (!state.v3PeekOpen && !state.roundOver) {
-              el.className = "table-die hidden-die";
-              el.textContent = "?";
-            } else {
+            if (!state.v3PeekOpen && !state.roundOver) { el.className = "table-die hidden-die"; el.textContent = "?"; }
+            else {
               const matched = state.roundOver && targetFace > 0 && isMatchingDie(d, targetFace, effZhai);
-              el.className = "table-die" +
-                (d === 1 && !eng ? " one-point" : "") +
-                (isBlinded ? " drunk-blind" : "") +
-                (eng ? " eng-word" : "") +
-                (matched ? " match-die" : "");
+              el.className = "table-die" + (d === 1 && !eng ? " one-point" : "") + (isBlinded ? " drunk-blind" : "") + (eng ? " eng-word" : "") + (matched ? " match-die" : "");
               el.textContent = eng || String(d);
             }
             centerDice.appendChild(el);
@@ -1441,26 +2347,14 @@
         }
 
         const renderNpcFrontRow = (seat, rowId, labelId, defaultLabel) => {
-          const rowEl = document.getElementById(rowId);
-          const lblEl = document.getElementById(labelId);
-          if (!rowEl) return;
+          const rowEl = document.getElementById(rowId), lblEl = document.getElementById(labelId); if (!rowEl) return;
           rowEl.innerHTML = "";
-          if (seat === "iu" && state.duelActive) {
-            if (lblEl) lblEl.textContent = "IU（1v1 唔計）";
-            const span = document.createElement("span");
-            span.style.fontSize = "0.7rem";
-            span.style.color = "#b39ec7";
-            span.textContent = "退後";
-            rowEl.appendChild(span);
-            return;
-          }
+          if (seat === "iu" && state.duelActive) { if (lblEl) lblEl.textContent = "IU（1v1 唔計）"; return; }
           if (lblEl) lblEl.textContent = state.roundOver ? `${defaultLabel}（已亮牌）` : `${defaultLabel}（蓋住）`;
           (state.dice[seat] || []).slice(0, 5).forEach(val => {
             const div = document.createElement("div");
-            if (!state.roundOver) {
-              div.className = "npc-mini-die hidden-die";
-              div.textContent = "?";
-            } else {
+            if (!state.roundOver) { div.className = "npc-mini-die hidden-die"; div.textContent = "?"; }
+            else {
               const matched = targetFace > 0 && isMatchingDie(val, targetFace, effZhai);
               div.className = "npc-mini-die" + (val === 1 ? " one-point" : "") + (matched ? " match-die" : "");
               div.textContent = String(val);
@@ -1470,256 +2364,84 @@
         };
         renderNpcFrontRow("iu", "v3-iu-dice-row", "v3-iu-dice-label", "IU");
         renderNpcFrontRow("keung", "v3-keung-dice-row", "v3-keung-dice-label", "阿強");
+        document.getElementById("v3-banner").textContent = state.roundOver ? "亮牌結算中" : (state.interceptActive ? "⚡ 3 秒截停視窗中！" : (state.activeTurn === "player" ? "輪到你叫數或開骰" : `${NAMES[state.activeTurn] || ""} 行動中`));
 
-        document.getElementById("v3-banner").textContent = state.roundOver
-          ? "亮牌結算中"
-          : (state.interceptActive ? "⚡ 3 秒截停視窗中！" : (state.activeTurn === "player" ? "輪到你叫數或開骰" : `${NAMES[state.activeTurn] || ""} 行動中`));
-
-        const row = document.getElementById("v3-my-dice");
-        row.innerHTML = "";
+        const row = document.getElementById("v3-my-dice"); row.innerHTML = "";
         const blindSet = new Set(state.roundOver ? [] : state.blindedDiceIndices);
         (state.dice.player || []).forEach((val, idx) => {
           const div = document.createElement("div");
           const isBlinded = blindSet.has(idx);
           const eng = !state.roundOver && !isBlinded ? state.engDiceMap[idx] : null;
-          if (!state.v3PeekOpen && !state.roundOver) {
-            div.className = "mini-die drunk-blind";
-            div.textContent = "?";
-          } else {
-            div.className = "mini-die" + (val === 1 && !eng ? " one-point" : "") + (isBlinded ? " drunk-blind" : "") + (eng ? " eng-word" : "");
-            div.textContent = eng || String(val);
-          }
+          if (!state.v3PeekOpen && !state.roundOver) { div.className = "mini-die drunk-blind"; div.textContent = "?"; }
+          else { div.className = "mini-die" + (val === 1 && !eng ? " one-point" : "") + (isBlinded ? " drunk-blind" : "") + (eng ? " eng-word" : ""); div.textContent = eng || String(val); }
           row.appendChild(div);
         });
-
-        const cdBar = document.getElementById("v3-countdown-bar");
-        const cdFill = document.getElementById("v3-countdown-fill");
-        const icWrap = document.getElementById("intercept-bar-wrap");
-        const icFill = document.getElementById("intercept-fill");
-        const icText = document.getElementById("intercept-text");
-        const cdPill = document.getElementById("v3-countdown-pill");
-        const cdPillFill = document.getElementById("v3-countdown-pill-fill");
-        const cdPillText = document.getElementById("v3-countdown-pill-text");
-
-        if (state.interceptActive && icWrap.classList.contains("active")) {
-          const pct = icFill.style.width || "100%";
-          cdBar.classList.add("active"); cdFill.style.width = pct;
-          if (cdPill) { cdPill.classList.add("active"); cdPillFill.style.width = pct; cdPillText.textContent = icText.textContent || "⚡ 截停倒數中"; }
-        } else if (!state.roundOver && state.activeTurn === "player" && state.turnDurationMs > 0 && state.turnDeadline > Date.now()) {
-          const pct = Math.max(0, Math.min(100, ((state.turnDeadline - Date.now()) / state.turnDurationMs) * 100));
-          const secLeft = Math.max(0, (state.turnDeadline - Date.now()) / 1000).toFixed(1);
-          cdBar.classList.add("active"); cdFill.style.width = `${pct}%`;
-          if (cdPill) { cdPill.classList.add("active"); cdPillFill.style.width = `${pct}%`; cdPillText.textContent = `⏱️ 叫數倒數 ${secLeft}s`; }
-        } else {
-          cdBar.classList.remove("active");
-          if (cdPill) cdPill.classList.remove("active");
-        }
-
-        buildFacePills();
+        window.syncCountdownOnly(); buildFacePills();
       };
 
       window.syncCountdownOnly = function() {
-        const cdBar = document.getElementById("v3-countdown-bar");
-        const cdFill = document.getElementById("v3-countdown-fill");
-        const icWrap = document.getElementById("intercept-bar-wrap");
-        const icFill = document.getElementById("intercept-fill");
-        const icText = document.getElementById("intercept-text");
-        const cdPill = document.getElementById("v3-countdown-pill");
-        const cdPillFill = document.getElementById("v3-countdown-pill-fill");
-        const cdPillText = document.getElementById("v3-countdown-pill-text");
+        const cdBar = document.getElementById("v3-countdown-bar"), cdFill = document.getElementById("v3-countdown-fill");
+        const icWrap = document.getElementById("intercept-bar-wrap"), icFill = document.getElementById("intercept-fill"), icText = document.getElementById("intercept-text");
+        const cdPill = document.getElementById("v3-countdown-pill"), cdPillFill = document.getElementById("v3-countdown-pill-fill"), cdPillText = document.getElementById("v3-countdown-pill-text");
         if (!cdBar || !cdFill) return;
-
         if (state.interceptActive && icWrap && icWrap.classList.contains("active")) {
-          const pct = icFill.style.width || "100%";
-          cdBar.classList.add("active"); cdFill.style.width = pct;
+          const pct = icFill.style.width || "100%"; cdBar.classList.add("active"); cdFill.style.width = pct;
           if (cdPill) { cdPill.classList.add("active"); cdPillFill.style.width = pct; cdPillText.textContent = icText.textContent || "⚡ 截停倒數中"; }
-        } else if (!state.roundOver && state.activeTurn === "player" && state.turnDurationMs > 0 && state.turnDeadline > Date.now()) {
+        } else if (!state.roundOver && !state.penaltyActive && state.activeTurn === "player" && state.turnDurationMs > 0 && state.turnDeadline > Date.now()) {
           const pct = Math.max(0, Math.min(100, ((state.turnDeadline - Date.now()) / state.turnDurationMs) * 100));
           const secLeft = Math.max(0, (state.turnDeadline - Date.now()) / 1000).toFixed(1);
           cdBar.classList.add("active"); cdFill.style.width = `${pct}%`;
           if (cdPill) { cdPill.classList.add("active"); cdPillFill.style.width = `${pct}%`; cdPillText.textContent = `⏱️ 叫數倒數 ${secLeft}s`; }
-        } else {
-          cdBar.classList.remove("active");
-          if (cdPill) cdPill.classList.remove("active");
-        }
+        } else { cdBar.classList.remove("active"); if (cdPill) cdPill.classList.remove("active"); }
       };
 
-      const origUpdateControls = updateControlsState;
-      updateControlsState = function() { origUpdateControls(); syncV3Dock(); };
-      const origUpdateDrunk = updateDrunkUI;
-      updateDrunkUI = function() { origUpdateDrunk(); syncV3Dock(); };
-      const origUpdateBoard = updateBidBoard;
-      updateBidBoard = function(a, b) { origUpdateBoard(a, b); syncV3Dock(); };
+      const origUpdateControls = updateControlsState; updateControlsState = function() { origUpdateControls(); syncV3Dock(); };
+      const origUpdateDrunk = updateDrunkUI; updateDrunkUI = function() { origUpdateDrunk(); syncV3Dock(); };
+      const origUpdateBoard = updateBidBoard; updateBidBoard = function(a, b) { origUpdateBoard(a, b); syncV3Dock(); };
+
+      function drawCoverCrop(img, zoom, offsetX, offsetY, blurPx, brightness, saturate) {
+        const cw = canvas.width, ch = canvas.height, iw = img.naturalWidth || cw, ih = img.naturalHeight || ch;
+        const baseScale = Math.max(cw / iw, ch / ih) * zoom;
+        ctx.save(); ctx.filter = `blur(${blurPx}px) brightness(${brightness}) saturate(${saturate})`;
+        ctx.drawImage(img, (cw - iw * baseScale) * 0.5 + offsetX, (ch - ih * baseScale) * 0.5 + offsetY, iw * baseScale, ih * baseScale);
+        ctx.restore();
+      }
 
       function drawChar(x, y, label, active, dimmed, sway, frontKey, sideKey, t, borderColor) {
-        ctx.save();
-        ctx.translate(x + sway, y);
+        ctx.save(); ctx.translate(x + sway, y);
         if (dimmed) { ctx.globalAlpha = 0.35; ctx.scale(0.92, 0.92); }
         const img = active ? (sprites[frontKey] || sprites[sideKey]) : (sprites[sideKey] || sprites[frontKey]);
-        if (img) {
-          ctx.imageSmoothingEnabled = false;
-          ctx.drawImage(img, -138, -124 + Math.sin(t * 2.2) * 2, 276, 276);
-        } else {
-          ctx.fillStyle = "#180d22";
-          ctx.beginPath(); ctx.arc(0, 6, 66, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = borderColor;
-          ctx.font = "900 28px monospace";
-          ctx.textAlign = "center"; ctx.textBaseline = "middle";
-          ctx.fillText(label[0], 0, 6);
-        }
-        ctx.restore();
-
-        ctx.save();
-        const tagY = 122;
-        ctx.fillStyle = "rgba(18, 10, 18, 0.95)";
-        ctx.fillRect(x - 66, tagY, 132, 28);
-        ctx.strokeStyle = active ? "#e5b842" : borderColor;
-        ctx.lineWidth = active ? 2.5 : 1.5;
-        ctx.strokeRect(x - 66, tagY, 132, 28);
-        ctx.fillStyle = active ? "#e5b842" : borderColor;
-        ctx.font = "900 15px monospace";
-        ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText(dimmed ? `${label}（退後）` : label, x, tagY + 14);
-
-        if (state.v3WinkBubble && state.v3WinkBubble.seat === (label === "IU" ? "iu" : "keung") && performance.now() < state.v3WinkBubble.until) {
-          ctx.fillStyle = "#1b0d14";
-          ctx.fillRect(x - 72, tagY - 34, 144, 28);
-          ctx.strokeStyle = "#e5b842";
-          ctx.lineWidth = 2;
-          ctx.strokeRect(x - 72, tagY - 34, 144, 28);
-          ctx.fillStyle = "#e5b842";
-          ctx.fillText(state.v3WinkBubble.text, x, tagY - 20);
-        }
+        if (img) { ctx.imageSmoothingEnabled = false; ctx.drawImage(img, -138, -124 + Math.sin(t * 2.2) * 2, 276, 276); }
+        else { ctx.fillStyle = "#180d22"; ctx.beginPath(); ctx.arc(0, 6, 66, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = borderColor; ctx.font = "900 28px monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(label[0], 0, 6); }
         ctx.restore();
       }
 
       function render(now) {
-        const t = now * 0.001;
-        const sway = Math.sin(t * 1.8) * (state.drunk.player / 100) * 10;
-        const sx = state.v3Shake > 0 ? (Math.random() - 0.5) * state.v3Shake : 0;
-        const sy = state.v3Shake > 0 ? (Math.random() - 0.5) * state.v3Shake : 0;
-        state.v3Shake = Math.max(0, state.v3Shake - 1.5);
-
+        const t = now * 0.001, sway = Math.sin(t * 1.8) * (state.drunk.player / 100) * 10;
         ctx.save();
-        ctx.translate(sx, sy);
-        const bg = ctx.createRadialGradient(640, 220, 40, 640, 360, 760);
-        bg.addColorStop(0, state.duelActive ? "#3b0f16" : "#2b1021");
-        bg.addColorStop(0.6, "#130817");
-        bg.addColorStop(1, "#050208");
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, 1280, 720);
-
-        drawChar(350, 232, "IU", state.activeTurn === "iu", state.duelActive, sway, "iuFront", "iuSide", t, "#f0a3c2");
-        drawChar(930, 232, "阿強", state.activeTurn === "keung", false, -sway * 0.7, "keungFront", "keungSide", t, "#8cd3e0");
-
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(grungeTable, 0, 0, 1280, 720);
-
-        ctx.strokeStyle = state.duelActive ? "rgba(201,59,50,0.9)" : "rgba(229,184,66,0.72)";
-        ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.ellipse(640, 458, 250, 62, 0, 0, Math.PI * 2); ctx.stroke();
-
-        if (state.v3Flash > 0) {
-          ctx.fillStyle = `rgba(243,220,185,${Math.min(0.35, state.v3Flash * 0.2)})`;
-          ctx.fillRect(0, 0, 1280, 720);
-          state.v3Flash = Math.max(0, state.v3Flash - 0.06);
-        }
+        if (lobbyBgLoaded) drawCoverCrop(lobbyBgImg, 1.48, 0, -145, 2.0, 0.72, 1.1);
+        else { ctx.fillStyle = "#120815"; ctx.fillRect(0, 0, 1280, 720); }
+        drawChar(350, 246, "IU", state.activeTurn === "iu", state.duelActive, sway, "iuFront", "iuSide", t, "#f0a3c2");
+        drawChar(930, 246, "阿強", state.activeTurn === "keung", false, -sway * 0.7, "keungFront", "keungSide", t, "#8cd3e0");
+        ctx.save();
+        ctx.fillStyle = "rgba(18, 9, 14, 0.85)";
+        ctx.strokeStyle = state.duelActive ? "rgba(201, 59, 50, 0.85)" : "rgba(229, 184, 66, 0.75)";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.roundRect(330, 396, 620, 118, 22); ctx.fill(); ctx.stroke();
+        ctx.restore();
         ctx.restore();
         if (typeof window.syncCountdownOnly === "function") window.syncCountdownOnly();
         requestAnimationFrame(render);
       }
       requestAnimationFrame(render);
     })();
+
+    (function () {
+      const cover = document.querySelector("#view-title .hero-cover");
+      if (!cover || cover.querySelector(".hero-bg-img")) return;
+      const img = document.createElement("img"); img.className = "hero-bg-img"; img.alt = ""; img.src = "front-background.jpg";
+      cover.prepend(img);
+    })();
   </script>
-<style id="hero-cover-fix">
-  #view-title.active {
-    width: 100%;
-    max-width: 1080px;
-  }
-  .hero-cover {
-    position: relative !important;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    min-height: 460px;
-    overflow: hidden;
-    border: 3px solid var(--panel-edge, #5a3530);
-    box-shadow: inset 1px 1px 0 var(--panel-hi, #8d5546), 0 20px 54px rgba(0, 0, 0, 0.88);
-    background: #140912 !important;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: center;
-    padding: 28px 24px 34px;
-    text-align: center;
-  }
-  .hero-cover .hero-bg-img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-    z-index: 0;
-    pointer-events: none;
-  }
-  .hero-cover::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgba(8, 4, 11, 0.78) 0%, rgba(8, 4, 11, 0.18) 45%, rgba(8, 4, 11, 0.86) 100%);
-    pointer-events: none;
-    z-index: 1 !important;
-  }
-  .hero-header,
-  .hero-actions {
-    position: relative;
-    z-index: 2 !important;
-  }
-  .hero-subtitle {
-    display: inline-block;
-    font-size: clamp(0.72rem, 1.5vw, 0.92rem);
-    font-weight: 900;
-    letter-spacing: 3px;
-    color: var(--gold, #e5b842);
-    background: rgba(12, 6, 13, 0.78);
-    border: 1.5px solid rgba(229, 184, 66, 0.75);
-    padding: 5px 14px;
-    margin-bottom: 10px;
-  }
-  .hero-title {
-    margin: 0;
-    font-size: clamp(2rem, 5vw, 3.3rem);
-    font-weight: 900;
-    color: #fff5dc;
-    text-shadow: 0 3px 0 #1b0b12, 0 0 24px rgba(217, 74, 122, 0.55);
-    letter-spacing: 2px;
-  }
-  .hero-enter-btn {
-    padding: 13px 34px;
-    font-size: 1.05rem;
-    letter-spacing: 1px;
-    background: linear-gradient(180deg, #b8335d 0%, #681632 100%) !important;
-    border: 2px solid var(--gold, #e5b842) !important;
-    color: #fff8ea !important;
-    box-shadow: 0 6px 0 #1d0710, 0 0 24px rgba(229, 184, 66, 0.35);
-    cursor: pointer;
-  }
-</style>
-<script>
-  (function () {
-    const cover = document.querySelector("#view-title .hero-cover");
-    if (!cover || cover.querySelector(".hero-bg-img")) return;
-    const img = document.createElement("img");
-    img.className = "hero-bg-img";
-    img.alt = "";
-    img.src = "front-background.jpg";
-    img.onerror = () => {
-      cover.style.outline = "3px dashed #ff4d6d";
-    };
-    cover.prepend(img);
-  })();
-</script>
-
-
 </body>
 </html>
