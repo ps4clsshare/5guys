@@ -100,32 +100,134 @@
       box-shadow: 0 0 0 2px #14060d, 6px 6px 0 #14060d; cursor: pointer;
     }
 
-    /* 酒吧大廳 */
+    /* 酒吧大廳（互動景物・雙角色・氛圍切換） */
     .lobby-stage {
-      position: relative; width: 100%; aspect-ratio: 16 / 9; min-height: 500px;
+      position: relative; width: 100%; aspect-ratio: 16 / 9; min-height: 460px;
       border-radius: 0; overflow: hidden;
       background: url("inside-bg.jpeg") center / cover no-repeat, #140912;
       border: 3px solid var(--gold); box-shadow: var(--px-modal-shadow);
-      transition: transform 0.38s steps(6), opacity 0.38s steps(6); image-rendering: pixelated;
+      transition: transform 0.38s steps(6), opacity 0.38s steps(6), filter 0.35s ease;
     }
     .lobby-stage::before {
-      content: ""; position: absolute; inset: 0;
-      background: radial-gradient(circle at 20% 78%, rgba(255, 210, 90, 0.22), transparent 28%),
-        linear-gradient(180deg, rgba(14, 8, 18, 0.78) 0%, rgba(14, 8, 18, 0.18) 48%, rgba(14, 8, 18, 0.82) 100%);
-      pointer-events: none; z-index: 1;
+      content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+      background:
+        radial-gradient(ellipse at 50% 82%, rgba(255, 200, 90, 0.14), transparent 36%),
+        linear-gradient(180deg, rgba(10, 5, 16, 0.62) 0%, rgba(10, 5, 16, 0.04) 24%, rgba(10, 5, 16, 0.08) 72%, rgba(10, 5, 16, 0.42) 100%);
+      transition: background 0.45s ease;
+    }
+    .lobby-stage::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+      background: transparent; transition: background 0.45s ease;
+      mix-blend-mode: screen;
+    }
+    .lobby-stage.mood-jazz::after {
+      background: radial-gradient(circle at 30% 45%, rgba(255, 176, 66, 0.24), rgba(140, 72, 16, 0.12) 60%, transparent 100%);
+    }
+    .lobby-stage.mood-cyber::after {
+      background: radial-gradient(circle at 68% 35%, rgba(64, 210, 255, 0.24), rgba(88, 66, 220, 0.16) 60%, transparent 100%);
     }
     .lobby-stage.entering-dice { transform: scale(1.06); opacity: 0; }
-    .lobby-topbar {
-      position: relative; z-index: 3; width: 100%; display: flex; flex-wrap: wrap;
-      justify-content: space-between; align-items: center; gap: 12px;
-      background: #140b1b; border-bottom: 3px solid var(--gold); padding: 10px 18px;
+
+    /* 霓虹心形呼吸光 + 掛燈浮塵 */
+    .lobby-heart-glow {
+      position: absolute; left: 53%; top: 18%; width: 24%; height: 30%;
+      z-index: 1; pointer-events: none; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 92, 180, 0.34) 0%, rgba(180, 72, 255, 0.14) 48%, transparent 74%);
+      animation: lobbyHeartPulse 2.8s ease-in-out infinite;
     }
-    .lobby-stats { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.85rem; font-weight: 900; color: var(--text); }
+    .lobby-heart-glow.warm-aff {
+      background: radial-gradient(circle, rgba(255, 92, 168, 0.56) 0%, rgba(255, 160, 200, 0.2) 50%, transparent 76%);
+      animation: lobbyHeartPulse 1.35s ease-in-out infinite;
+    }
+    @keyframes lobbyHeartPulse {
+      0%, 100% { opacity: 0.45; transform: scale(0.95); }
+      50% { opacity: 1; transform: scale(1.08); }
+    }
+    .lobby-dust-layer { position: absolute; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
+    .lobby-dust {
+      position: absolute; width: 4px; height: 4px; background: rgba(255, 228, 150, 0.65);
+      box-shadow: 0 0 6px rgba(255, 214, 102, 0.8);
+      animation: lobbyDustFloat linear infinite;
+    }
+    @keyframes lobbyDustFloat {
+      0%   { transform: translateY(0) translateX(0); opacity: 0; }
+      20%  { opacity: 0.8; }
+      80%  { opacity: 0.6; }
+      100% { transform: translateY(-64px) translateX(12px); opacity: 0; }
+    }
+
+    /* 頂欄（徽章＋細進度條＋稱號） */
+    .lobby-topbar {
+      position: absolute; top: 0; left: 0; right: 0; z-index: 6;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      background: rgba(18, 9, 25, 0.9); border-bottom: 3px solid var(--gold); padding: 8px 16px;
+    }
+    .lobby-brand { display: flex; align-items: center; gap: 8px; font-weight: 900; color: var(--gold); font-size: 0.92rem; }
+    .lobby-title-tag {
+      font-size: 0.68rem; padding: 2px 8px; border: 2px solid #9d5ea8;
+      background: #2b1433; color: #f6d3ff; letter-spacing: 1px;
+    }
+    .lobby-stats-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 0.78rem; font-weight: 900; }
+    .lobby-stat-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 9px; background: #14081a; border: 2px solid #755338;
+      box-shadow: 2px 2px 0 #070308; color: var(--text);
+    }
+    .lobby-stat-chip.aff { border-color: #d978a4; color: #fbcfe8; }
+    .lobby-stat-chip.rounds { border-color: var(--gold); color: #ffe89e; }
+    .lobby-mini-bar {
+      width: 56px; height: 8px; background: #0c040f; border: 1.5px solid #9f6f47; overflow: hidden;
+    }
+    .lobby-mini-bar-fill {
+      height: 100%; width: 0%;
+      background: repeating-linear-gradient(90deg, #38d36c 0px, #38d36c 4px, var(--gold) 4px, var(--danger) 8px);
+      transition: width 0.25s steps(5);
+    }
+    .lobby-mini-bar.aff-b { border-color: #d978a4; }
+    .lobby-mini-bar.aff-b .lobby-mini-bar-fill {
+      background: repeating-linear-gradient(90deg, #ff5ca8 0px, #ff5ca8 5px, #ff99ca 5px, #ff99ca 7px);
+    }
+
+    /* 景物透明互動熱點 */
+    .lobby-hotspot {
+      position: absolute; z-index: 4;
+      background: transparent !important; border: 2px solid transparent !important;
+      box-shadow: none !important; padding: 0; cursor: pointer;
+      display: flex; align-items: flex-end; justify-content: center;
+      transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .lobby-hotspot:active:not(:disabled) { transform: translateY(1px); box-shadow: none !important; }
+    .lobby-hotspot .hs-tag {
+      opacity: 0; transform: translateY(4px);
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      padding: 2px 8px; margin-bottom: 4px; white-space: nowrap;
+      font-size: 0.68rem; font-weight: 900; color: #fff6dc;
+      background: rgba(16, 8, 22, 0.92); border: 2px solid var(--gold);
+      box-shadow: 2px 2px 0 #070308; pointer-events: none;
+    }
+    .lobby-hotspot:hover {
+      background: rgba(255, 214, 90, 0.11) !important;
+      border-color: rgba(255, 214, 90, 0.72) !important;
+      box-shadow: inset 0 0 18px rgba(255, 214, 90, 0.22), 0 0 14px rgba(255, 214, 90, 0.28) !important;
+    }
+    .lobby-hotspot:hover .hs-tag { opacity: 1; transform: translateY(0); }
+
+    /* 各景物位置對準 inside-bg.jpeg (1344x756) */
+    .hs-jukebox { left: 1%; top: 37%; width: 12.5%; height: 37%; }
+    .hs-shaker  { left: 32.5%; top: 76%; width: 9%; height: 19%; }
+    .hs-cards   { left: 54.5%; top: 86%; width: 6%; height: 12%; }
+    .hs-beer    { left: 61.5%; top: 52%; width: 28%; height: 47%; }
+
+    /* 枱 1：L 吧枱骰盅入局 */
     .dice-seat-trigger {
-      position: absolute; z-index: 3; left: 13%; bottom: 16%;
+      position: absolute; z-index: 5; left: 13%; bottom: 16%;
       display: flex; flex-direction: column; align-items: center; gap: 4px;
       background: transparent !important; border: 0 !important; box-shadow: none !important;
       padding: 0; cursor: pointer; color: #fff3cc;
+    }
+    .dice-seat-trigger:hover .dice-cup-orb {
+      filter: drop-shadow(0 0 14px rgba(255, 224, 110, 0.98)) drop-shadow(3px 3px 0 #09030b);
+      transform: translateY(-4px) scale(1.08);
     }
     .dice-seat-trigger:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: none !important; }
     .dice-cup-orb {
@@ -133,25 +235,51 @@
       background: transparent; border: none; box-shadow: none;
       filter: drop-shadow(0 0 8px rgba(255, 210, 90, 0.75)) drop-shadow(3px 3px 0 #09030b);
       animation: cupPulse 1.6s steps(2) infinite;
+      transition: transform 0.16s steps(2), filter 0.16s ease;
     }
+    @keyframes cupPulse { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
     .dice-seat-label {
       padding: 3px 10px; border-radius: 0; font-size: 0.78rem; font-weight: 900;
-      background: rgba(20, 11, 27, 0.86); border: 2px solid #ffd25a;
-      white-space: nowrap; box-shadow: 3px 3px 0 #08030a;
+      background: rgba(20, 11, 27, 0.9); border: 2px solid #ffd25a;
+      color: #fff6d6; white-space: nowrap; box-shadow: 3px 3px 0 #08030a;
     }
-    .booth-locks { position: absolute; z-index: 3; left: 55%; bottom: 40%; display: flex; gap: 8px; }
+
+    /* 枱 2 / 枱 3：貼返後面粉色卡座同心形燈下圓枱，避開啤酒塔 */
     .booth-lock-card {
-      background: #160d1e; border: 2px solid #755338; border-radius: 0; padding: 6px 11px;
-      color: rgba(243, 232, 220, 0.88); font-size: 0.76rem; font-weight: 800; cursor: pointer; box-shadow: 3px 3px 0 #08030a;
+      position: absolute; z-index: 4; transform: translate(-50%, -50%);
+      background: rgba(20, 10, 27, 0.88); border: 2px solid #8a6246;
+      padding: 4px 10px; color: rgba(243, 232, 220, 0.92);
+      font-size: 0.71rem; font-weight: 900; cursor: pointer;
+      white-space: nowrap; box-shadow: 3px 3px 0 #08030a;
+      transition: border-color 0.14s ease, transform 0.14s steps(2);
     }
+    .booth-lock-card:hover { border-color: var(--gold); color: #fff6dc; transform: translate(-50%, -54%); }
+    .booth-lock-card:active:not(:disabled) { transform: translate(-50%, -48%); }
+    .booth-lock-card.t2 { left: 37%; top: 47%; }
+    .booth-lock-card.t3 { left: 59%; top: 43%; border-color: #b5658e; color: #f8cce0; }
+
+    /* 音符／啤酒氣泡浮動粒子 */
+    .lobby-fx-layer { position: absolute; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+    .lobby-fx-pop {
+      position: absolute; font-weight: 900; font-size: 1rem;
+      text-shadow: 2px 2px 0 #070308;
+      animation: lobbyFxRise 1.05s ease-out forwards;
+    }
+    @keyframes lobbyFxRise {
+      0%   { opacity: 1; transform: translate(0, 0) scale(1); }
+      100% { opacity: 0; transform: translate(var(--dx, 10px), -54px) scale(1.25); }
+    }
+
+    /* 大廳底部訊息（主要用嚟顯示熱點／卡座彩蛋） */
     .lobby-bubble {
-      position: absolute; z-index: 4; left: 50%; bottom: 52px; transform: translateX(-50%);
-      max-width: 90%; background: #140b1b; border: 2px solid var(--gold); border-left: 6px solid var(--gold);
-      padding: 7px 16px; font-size: 0.84rem; color: #ffe8a3; opacity: 0; pointer-events: none;
-      transition: opacity 0.2s steps(2); white-space: nowrap; box-shadow: 4px 4px 0 #070309;
+      position: absolute; z-index: 6; left: 50%; top: 58px; transform: translateX(-50%);
+      max-width: 88%; background: rgba(18, 9, 25, 0.94);
+      border: 2px solid var(--gold); border-left: 6px solid var(--gold);
+      padding: 6px 14px; font-size: 0.8rem; font-weight: 800; color: #ffe8a3;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s steps(2);
+      white-space: nowrap; box-shadow: 4px 4px 0 #070309;
     }
     .lobby-bubble.show { opacity: 1; }
-    @keyframes cupPulse { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 
     /* 對戰畫面 */
     .table-topbar-strip {
@@ -699,25 +827,68 @@
   </section>
 
   <section id="view-bar-lobby" class="screen-view">
-    <div class="lobby-stage" id="lobbyStage">
+    <div class="lobby-stage mood-neon" id="lobbyStage">
+      <div class="lobby-heart-glow" id="lobby-heart-glow"></div>
+      <div class="lobby-dust-layer" aria-hidden="true">
+        <span class="lobby-dust" style="left:28%;top:42%;animation-duration:7s;animation-delay:0s;"></span>
+        <span class="lobby-dust" style="left:48%;top:28%;animation-duration:8.5s;animation-delay:-2s;"></span>
+        <span class="lobby-dust" style="left:66%;top:34%;animation-duration:6.8s;animation-delay:-4s;"></span>
+        <span class="lobby-dust" style="left:79%;top:26%;animation-duration:9s;animation-delay:-1s;"></span>
+        <span class="lobby-dust" style="left:16%;top:50%;animation-duration:7.6s;animation-delay:-3.2s;"></span>
+        <span class="lobby-dust" style="left:55%;top:58%;animation-duration:6.2s;animation-delay:-2.5s;"></span>
+      </div>
+      <div class="lobby-fx-layer" id="lobby-fx-layer"></div>
+
       <div class="lobby-topbar">
-        <div style="font-weight:900;color:var(--gold);">🍻 酒吧大廳</div>
-        <div class="lobby-stats" id="lobby-stats-text">醉度: 0% | IU好感: 0 | 局數: 0</div>
+        <div class="lobby-brand">
+          <span>🍻 酒吧大廳</span>
+          <span class="lobby-title-tag" id="lobby-status-title">剛入場</span>
+        </div>
+        <div class="lobby-stats-pills" id="lobby-stats-text">
+          <span class="lobby-stat-chip">
+            <span>醉</span>
+            <span class="lobby-mini-bar"><span class="lobby-mini-bar-fill" id="lobby-drunk-fill"></span></span>
+            <span id="lobby-drunk-val">0%</span>
+          </span>
+          <span class="lobby-stat-chip aff">
+            <span>💖</span>
+            <span class="lobby-mini-bar aff-b"><span class="lobby-mini-bar-fill" id="lobby-aff-fill"></span></span>
+            <span id="lobby-aff-val">0</span>
+          </span>
+          <span class="lobby-stat-chip rounds" id="lobby-round-val">第 0 局</span>
+        </div>
         <button type="button" class="lounge-pill-btn" onclick="switchView('title')">← 返封面</button>
       </div>
-      <button class="dice-seat-trigger" type="button" onclick="enterTableOneByDice()">
+
+      <!-- 景物彩蛋熱點 -->
+      <button type="button" class="lobby-hotspot hs-jukebox" onclick="cycleLobbyMood()" aria-label="切換燈光氛圍">
+        <span class="hs-tag" id="lobby-mood-tag">♪ 換燈：霓虹紫粉</span>
+      </button>
+      <button type="button" class="lobby-hotspot hs-shaker" onclick="tapLobbyShaker()" aria-label="調酒器">
+        <span class="hs-tag">🍸 招牌調酒位</span>
+      </button>
+      <button type="button" class="lobby-hotspot hs-cards" onclick="tapLobbyCards()" aria-label="啤牌">
+        <span class="hs-tag">🃏 神秘啤牌</span>
+      </button>
+      <button type="button" class="lobby-hotspot hs-beer" onclick="tapLobbyBeerTower()" aria-label="啤酒塔">
+        <span class="hs-tag">🍺 啤酒塔</span>
+      </button>
+
+      <!-- 枱 1：L 吧枱骰盅入局 -->
+      <button class="dice-seat-trigger" type="button" onclick="enterTableOneByDice()" aria-label="枱 1 L 吧枱入局">
         <span class="dice-cup-orb">
           <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
             <path d="M15 11h18l3 21H12l3-21Z" fill="#3b1d4a" stroke="#ffd25a" stroke-width="2.5" stroke-linejoin="round"/>
             <ellipse cx="24" cy="32" rx="14" ry="4.5" fill="#24112e" stroke="#ffd25a" stroke-width="2.5"/>
           </svg>
         </span>
-        <span class="dice-seat-label">🎲 枱 1・L 吧枱入局</span>
+        <span class="dice-seat-label" id="lobby-t1-label">🎲 枱 1・L 吧枱入局</span>
       </button>
-      <div class="booth-locks">
-        <button class="booth-lock-card" type="button" onclick="showLobbyBubble('🔒 枱 2 仲執緊枱，IU 話聽日先開。')">🔒 枱 2・未開放</button>
-        <button class="booth-lock-card" type="button" onclick="showLobbyBubble('🔒 枱 3 留定畀下次聚舊，暫未入座。')">🔒 枱 3・未開放</button>
-      </div>
+
+      <!-- 枱 2 / 枱 3：貼返卡座同心形燈下圓枱 -->
+      <button class="booth-lock-card t2" type="button" onclick="showLobbyBubble('🔒 枱 2・VIP 卡座啤牌局（籌備中，IU 話下個版本開！）')">🔒 枱 2・卡座啤牌</button>
+      <button class="booth-lock-card t3" type="button" onclick="tapLobbyBoothThree()">🔒 枱 3・雙人密座</button>
+
       <div class="lobby-bubble" id="lobby-bubble">歡迎入夜蒲酒吧！</div>
     </div>
   </section>
@@ -2364,13 +2535,111 @@
     }
     function setNpcSpeech(seat, text) { document.getElementById(`speech-${seat}`).textContent = text; }
     function closeAllOverlays() { ["cocktail-overlay", "cover-overlay", "event-overlay", "result-overlay", "penalty-overlay"].forEach(id => document.getElementById(id).classList.remove("show")); }
-    function updateLobbyHUD() { const el = document.getElementById("lobby-stats-text"); if (el) el.textContent = `醉度: ${state.drunk.player}% | 💖 IU好感: ${state.iuAffection} | 局數: ${state.roundsCompleted}`; }
+    const LOBBY_MOODS = [
+      { id: "neon",  cls: "mood-neon",  label: "霓虹紫粉", note: "🎵 點唱機：切到「霓虹紫粉」夜蒲模式！" },
+      { id: "jazz",  cls: "mood-jazz",  label: "暖金爵士", note: "🎷 點唱機：切到「暖金爵士」微醺模式！" },
+      { id: "cyber", cls: "mood-cyber", label: "迷幻藍青", note: "🎧 點唱機：切到「迷幻藍青」派對模式！" }
+    ];
+    let lobbyMoodIdx = 0;
+    let lobbyBeerTapCount = 0;
+
+    function getLobbyStatusTitle() {
+      if (state.drunk.player >= 80) return "半斷片高危";
+      if (state.iuAffection >= 100) return "心動滿格";
+      if (state.iuAffection >= 50) return "曖昧升溫";
+      if (state.drunk.player >= 40) return "微醺狀態";
+      if (state.roundsCompleted > 0) return "熱身完畢";
+      return "剛入場";
+    }
+
+    function spawnLobbyFx(xPct, yPct, symbols, color) {
+      const layer = document.getElementById("lobby-fx-layer");
+      if (!layer) return;
+      symbols.forEach((sym, i) => {
+        const el = document.createElement("span");
+        el.className = "lobby-fx-pop";
+        el.textContent = sym;
+        el.style.left = `${xPct + (Math.random() - 0.5) * 6}%`;
+        el.style.top = `${yPct + (Math.random() - 0.5) * 4}%`;
+        el.style.color = color;
+        el.style.setProperty("--dx", `${(i % 2 === 0 ? -1 : 1) * (10 + Math.random() * 14)}px`);
+        layer.appendChild(el);
+        setTimeout(() => el.remove(), 1100);
+      });
+    }
+
+    function updateLobbyHUD() {
+      const dFill = document.getElementById("lobby-drunk-fill");
+      const dVal = document.getElementById("lobby-drunk-val");
+      const aFill = document.getElementById("lobby-aff-fill");
+      const aVal = document.getElementById("lobby-aff-val");
+      const rVal = document.getElementById("lobby-round-val");
+      const titleEl = document.getElementById("lobby-status-title");
+      const heartEl = document.getElementById("lobby-heart-glow");
+      const t1Lbl = document.getElementById("lobby-t1-label");
+      const t3El = document.querySelector(".booth-lock-card.t3");
+
+      if (dFill) dFill.style.width = `${Math.max(0, Math.min(100, state.drunk.player))}%`;
+      if (dVal) dVal.textContent = `${state.drunk.player}%`;
+      if (aFill) aFill.style.width = `${Math.max(0, Math.min(100, state.iuAffection))}%`;
+      if (aVal) aVal.textContent = `${state.iuAffection}`;
+      if (rVal) rVal.textContent = `第 ${state.roundsCompleted} 局`;
+      if (titleEl) titleEl.textContent = getLobbyStatusTitle();
+      if (heartEl) heartEl.classList.toggle("warm-aff", state.iuAffection >= 50);
+      if (t1Lbl) t1Lbl.textContent = (state.roundsCompleted > 0 || state.dice.player.length > 0) && !state.gameOver ? "🎲 枱 1・返埋位繼續" : "🎲 枱 1・L 吧枱入局";
+      if (t3El) t3El.textContent = state.iuAffection >= 100 ? "💗 枱 3・雙人密座" : "🔒 枱 3・雙人密座";
+    }
+
+    function cycleLobbyMood() {
+      lobbyMoodIdx = (lobbyMoodIdx + 1) % LOBBY_MOODS.length;
+      const stage = document.getElementById("lobbyStage");
+      const tag = document.getElementById("lobby-mood-tag");
+      const mood = LOBBY_MOODS[lobbyMoodIdx];
+      if (stage) {
+        LOBBY_MOODS.forEach(m => stage.classList.remove(m.cls));
+        stage.classList.add(mood.cls);
+      }
+      if (tag) tag.textContent = `♪ 換燈：${mood.label}`;
+      spawnLobbyFx(7, 45, ["♪", "♫", "♪"], "#ffe66d");
+      showLobbyBubble(mood.note);
+    }
+
+    function tapLobbyBeerTower() {
+      lobbyBeerTapCount += 1;
+      const lines = [
+        "🍺 阿強：「未開局就偷飲？當心未打先醉！」",
+        "🍺 啤酒塔：咕嚕嚕……冰凍泡沫滿到溢啦！",
+        "🍺 IU：「唔好淨係掛住啤住啤酒塔，陪我玩啦～」"
+      ];
+      spawnLobbyFx(75, 58, ["°", "○", "°", "🍺"], "#ffe89e");
+      showLobbyBubble(lines[(lobbyBeerTapCount - 1) % lines.length]);
+    }
+
+    function tapLobbyShaker() {
+      spawnLobbyFx(37, 78, ["✨", "🍸"], "#aef3ff");
+      showLobbyBubble(state.cocktailGameDone ? "🍸 招牌調酒位：今晚已經特調過「假面 Shot」啦！" : "🍸 招牌調酒位：完成第 1 局大話骰就會解鎖「假面 Shot」！");
+    }
+
+    function tapLobbyCards() {
+      spawnLobbyFx(57.5, 86, ["♠", "♥"], "#f8fafc");
+      showLobbyBubble("🃏 啤牌：籌備中嘅隱藏小遊戲，下個版本見！");
+    }
+
+    function tapLobbyBoothThree() {
+      if (state.iuAffection >= 100) {
+        spawnLobbyFx(59, 43, ["💗", "✨", "💗"], "#ff99ca");
+        showLobbyBubble("💗 IU：「好感滿分啦！心形燈下面留返畀我哋兩個～」");
+      } else {
+        showLobbyBubble(`🔒 枱 3・雙人密座（IU 好感 100 解鎖彩蛋 · 而家 ${state.iuAffection}/100）`);
+      }
+    }
+
     function switchView(v) {
       state.currentView = v;
       document.getElementById("view-title").classList.toggle("active", v === "title");
       document.getElementById("view-bar-lobby").classList.toggle("active", v === "bar_lobby");
       document.getElementById("view-dice-table").classList.toggle("active", v === "dice_table");
-      if (v === "bar_lobby") showLobbyBubble("歡迎入夜蒲酒吧！撳左邊骰盅入枱 1～");
+      if (v === "bar_lobby") { updateLobbyHUD(); showLobbyBubble("歡迎入夜蒲酒吧！撳左邊骰盅入枱 1，亦可試下撳點唱機／啤酒塔～"); }
     }
     function enterDiceTable() {
       closeAllOverlays(); switchView("dice_table");
@@ -2389,214 +2658,4 @@
           state.penaltyActive = true;
           if (penaltyState.pausedAt > 0 && penaltyState.phaseStart > 0) {
             penaltyState.phaseStart += (performance.now() - penaltyState.pausedAt);
-          }
-          penaltyState.pausedAt = 0;
-          penaltyState.lastFrameTime = 0;
-          penaltyState.rafId = requestAnimationFrame(penaltyRender);
-        }
-        return;
-      }
-      if (state.roundOver) {
-        if (state.resultModalReady) {
-          document.getElementById("btn-reopen-result").classList.add("show");
-          return;
-        }
-        initGame(state.clearedStage);
-        return;
-      }
-      if (wasIntercept && state.currentBid) {
-        afterNpcBid(state.currentBid.bidder);
-      } else if (state.activeTurn === "player") {
-        updateControlsState(); startPlayerTurnTimer();
-      } else if (state.activeTurn === "iu" || state.activeTurn === "keung") {
-        updateControlsState(); scheduleTimer(() => npcTurn(state.activeTurn), 600);
-      }
-    }
-    function returnToBarLobby() {
-      const openIds = ["cocktail-overlay", "cover-overlay", "event-overlay", "result-overlay", "penalty-overlay"]
-        .filter(id => document.getElementById(id).classList.contains("show"));
-      state.lobbySavedOverlays = openIds;
-      state.lobbySavedIntercept = state.interceptActive;
-      state.lobbySavedPenalty = state.penaltyActive;
-      if (state.penaltyActive) penaltyState.pausedAt = performance.now();
-      clearAllTimers(); stopPenaltyLoop();
-      state.penaltyActive = false; state.interceptActive = false;
-      closeAllOverlays(); switchView("bar_lobby");
-    }
-
-    let isEnteringDice = false;
-    function showLobbyBubble(msg) {
-      const el = document.getElementById("lobby-bubble"); if (!el) return;
-      el.textContent = msg; el.classList.add("show");
-      clearTimeout(showLobbyBubble._t); showLobbyBubble._t = setTimeout(() => el.classList.remove("show"), 2200);
-    }
-    function enterTableOneByDice() {
-      if (isEnteringDice) return; isEnteringDice = true;
-      const stage = document.getElementById("lobbyStage"); if (stage) stage.classList.add("entering-dice");
-      setTimeout(() => { if (typeof enterDiceTable === "function") enterDiceTable(); if (stage) stage.classList.remove("entering-dice"); isEnteringDice = false; }, 360);
-    }
-
-    updateLobbyHUD(); switchView("title");
-
-    (function initV4Stage() {
-      const canvas = document.getElementById("scene"), ctx = canvas.getContext("2d");
-      const SPRITE_FILES = { iuFront: "IU-front.png", iuSide: "IU-south-east.png", keungFront: "Keung-front.png", keungSide: "Keung-south-west.png" };
-      const sprites = {};
-      Object.entries(SPRITE_FILES).forEach(([k, src]) => { const img = new Image(); img.onload = () => { sprites[k] = img; }; img.src = src; });
-      const lobbyBgImg = new Image(); let lobbyBgLoaded = false;
-      lobbyBgImg.onload = () => { lobbyBgLoaded = true; }; lobbyBgImg.src = "inside-bg.jpeg";
-
-      window.triggerV3Wink = function(seat, text) { state.v3WinkBubble = { seat, text, until: performance.now() + 1800 }; };
-      window.toggleV3Peek = function() { state.v3PeekOpen = !state.v3PeekOpen; syncV3Dock(); };
-
-      function buildFacePills() {
-        const wrap = document.getElementById("v3-face-pills"); if (!wrap) return; wrap.innerHTML = "";
-        for (let f = 1; f <= 6; f++) {
-          const btn = document.createElement("button"); btn.type = "button";
-          btn.className = "face-btn" + (state.selFace === f ? " active" : "");
-          btn.textContent = String(f); btn.onclick = () => { state.selFace = f; updateControlsState(); syncV3Dock(); };
-          wrap.appendChild(btn);
-        }
-      }
-
-      window.syncTopStatusOnly = function() {
-        const card = document.getElementById("v3-top-status-card");
-        const row = document.getElementById("v3-top-status-row");
-        const cdBar = document.getElementById("v3-countdown-bar"), cdFill = document.getElementById("v3-countdown-fill");
-        const icWrap = document.getElementById("intercept-bar-wrap"), icFill = document.getElementById("intercept-fill"), icText = document.getElementById("intercept-text");
-        const cdPill = document.getElementById("v3-countdown-pill"), cdPillFill = document.getElementById("v3-countdown-pill-fill"), cdPillText = document.getElementById("v3-countdown-pill-text");
-        if (!card || !row || !cdBar || !cdFill) return;
-
-        const now = performance.now();
-        const chips = [];
-        let urgentAlert = false;
-
-        if (state.duelActive) chips.push('<span class="v3-mode-badge">⚔️ 1v1 單挑</span>');
-        else if (state.isGlobalZhai) chips.push('<span class="v3-mode-badge">🔥 齋局</span>');
-
-        if (state.v3EventFlash && state.v3EventFlash.text && now < state.v3EventFlash.until) {
-          chips.push(`<span class="v3-event-flash">${state.v3EventFlash.text}</span>`);
-        }
-
-        if (!state.roundOver && !state.gameOver && state.drunk.player >= 80) {
-          chips.push(`<span class="v3-urgent-badge">🚨 醉度 ${state.drunk.player}% 高危</span>`);
-          urgentAlert = true;
-        }
-
-        let pillActive = false;
-        let topBarActive = false;
-
-        if (state.interceptActive && icWrap && icWrap.classList.contains("active")) {
-          const pct = icFill.style.width || "100%";
-          pillActive = true;
-          if (cdPill) { cdPill.classList.add("active"); cdPillFill.style.width = pct; cdPillText.textContent = icText.textContent || "⚡ 截停倒數中"; }
-        } else if (!state.roundOver && !state.penaltyActive && state.activeTurn === "player" && state.turnDurationMs > 0 && state.turnDeadline > Date.now()) {
-          const remainMs = Math.max(0, state.turnDeadline - Date.now());
-          const pct = Math.max(0, Math.min(100, (remainMs / state.turnDurationMs) * 100));
-          const secLeft = (remainMs / 1000).toFixed(1);
-          pillActive = true;
-          if (cdPill) { cdPill.classList.add("active"); cdPillFill.style.width = `${pct}%`; cdPillText.textContent = `⏱️ 叫數倒數 ${secLeft}s`; }
-          if (remainMs <= 3000) {
-            topBarActive = true;
-            urgentAlert = true;
-            cdBar.classList.add("active"); cdFill.style.width = `${pct}%`;
-            chips.push(`<span class="v3-urgent-badge">⏱️ 剩 ${secLeft}s</span>`);
-          }
-        }
-
-        if (!pillActive && cdPill) cdPill.classList.remove("active");
-        if (!topBarActive) cdBar.classList.remove("active");
-
-        row.innerHTML = chips.join("");
-        card.classList.toggle("urgent-alert", urgentAlert);
-        card.classList.toggle("has-status", chips.length > 0);
-      };
-
-      window.syncV3Dock = function() {
-        document.getElementById("game-wrapper").classList.toggle("duel-mode", !!state.duelActive);
-        document.getElementById("iu-hud-text").textContent = `醉度 ${state.drunk.iu}% · 好感 ${state.iuAffection}`;
-        document.getElementById("keung-hud-text").textContent = `醉度 ${state.drunk.keung}% · ${state.duelActive ? "1v1 大熱" : "關主壓制"}`;
-        document.getElementById("v3-dir-mini").textContent = state.duelActive ? "1v1 單挑" : (state.direction ? (state.direction === "left" ? "方向：左 IU" : "方向：右強") : "方向：未定");
-        document.getElementById("v3-aff-mini").textContent = `💖 ${state.iuAffection}`;
-        document.getElementById("v3-status-tag").textContent = state.duelActive ? "⚔️ 1v1" : (state.isGlobalZhai ? "齋局" : "1點萬能");
-        document.getElementById("v3-peek-btn").textContent = state.v3PeekOpen ? "蓋實" : "偷睇";
-
-        const targetFace = state.currentBid ? state.currentBid.face : 0;
-        const effZhai = state.currentBid ? !!state.currentBid.isZhai : false;
-        const renderNpcFrontRow = (seat, rowId, labelId, defaultLabel) => {
-          const rowEl = document.getElementById(rowId), lblEl = document.getElementById(labelId); if (!rowEl) return;
-          rowEl.innerHTML = "";
-          if (seat === "iu" && state.duelActive) { if (lblEl) lblEl.textContent = "IU（1v1 唔計）"; return; }
-          if (lblEl) lblEl.textContent = state.roundOver ? `${defaultLabel}（已亮牌）` : `${defaultLabel}（蓋住）`;
-          (state.dice[seat] || []).slice(0, 5).forEach(val => {
-            const div = document.createElement("div");
-            if (!state.roundOver) { div.className = "npc-mini-die hidden-die"; div.textContent = "?"; }
-            else {
-              const matched = targetFace > 0 && isMatchingDie(val, targetFace, effZhai);
-              div.className = "npc-mini-die" + (val === 1 ? " one-point" : "") + (matched ? " match-die" : "");
-              div.textContent = String(val);
-            }
-            rowEl.appendChild(div);
-          });
-        };
-        renderNpcFrontRow("iu", "v3-iu-dice-row", "v3-iu-dice-label", "IU");
-        renderNpcFrontRow("keung", "v3-keung-dice-row", "v3-keung-dice-label", "阿強");
-        document.getElementById("v3-banner").textContent = state.roundOver ? "亮牌結算中" : (state.interceptActive ? "⚡ 3 秒截停視窗中！" : (state.activeTurn === "player" ? "輪到你叫數或開骰" : `${NAMES[state.activeTurn] || ""} 行動中`));
-
-        const row = document.getElementById("v3-my-dice"); row.innerHTML = "";
-        const blindSet = new Set(state.roundOver ? [] : state.blindedDiceIndices);
-        (state.dice.player || []).forEach((val, idx) => {
-          const div = document.createElement("div");
-          const isBlinded = blindSet.has(idx);
-          const eng = !state.roundOver && !isBlinded ? state.engDiceMap[idx] : null;
-          if (!state.v3PeekOpen && !state.roundOver) { div.className = "mini-die drunk-blind"; div.textContent = "?"; }
-          else { div.className = "mini-die" + (val === 1 && !eng ? " one-point" : "") + (isBlinded ? " drunk-blind" : "") + (eng ? " eng-word" : ""); div.textContent = eng || String(val); }
-          row.appendChild(div);
-        });
-        window.syncTopStatusOnly(); buildFacePills();
-      };
-
-      const origUpdateControls = updateControlsState; updateControlsState = function() { origUpdateControls(); syncV3Dock(); };
-      const origUpdateDrunk = updateDrunkUI; updateDrunkUI = function() { origUpdateDrunk(); syncV3Dock(); };
-      const origUpdateBoard = updateBidBoard; updateBidBoard = function(a, b) { origUpdateBoard(a, b); syncV3Dock(); };
-
-      function drawCoverCrop(img, zoom, offsetX, offsetY, blurPx, brightness, saturate) {
-        const cw = canvas.width, ch = canvas.height, iw = img.naturalWidth || cw, ih = img.naturalHeight || ch;
-        const baseScale = Math.max(cw / iw, ch / ih) * zoom;
-        ctx.save(); ctx.filter = `blur(${blurPx}px) brightness(${brightness}) saturate(${saturate})`;
-        ctx.drawImage(img, (cw - iw * baseScale) * 0.5 + offsetX, (ch - ih * baseScale) * 0.5 + offsetY, iw * baseScale, ih * baseScale);
-        ctx.restore();
-      }
-
-      function drawChar(x, y, label, active, dimmed, sway, frontKey, sideKey, t, borderColor) {
-        ctx.save(); ctx.translate(x + sway, y);
-        if (dimmed) { ctx.globalAlpha = 0.35; ctx.scale(0.92, 0.92); }
-        const img = active ? (sprites[frontKey] || sprites[sideKey]) : (sprites[sideKey] || sprites[frontKey]);
-        if (img) { ctx.imageSmoothingEnabled = false; ctx.drawImage(img, -138, -124 + Math.sin(t * 2.2) * 2, 276, 276); }
-        else { ctx.fillStyle = "#180d22"; ctx.fillRect(-56, -50, 112, 112); ctx.fillStyle = borderColor; ctx.font = "900 28px monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(label[0], 0, 6); }
-        ctx.restore();
-      }
-
-      function render(now) {
-        const t = now * 0.001, sway = Math.sin(t * 1.8) * (state.drunk.player / 100) * 10;
-        ctx.save(); ctx.imageSmoothingEnabled = false;
-        if (lobbyBgLoaded) drawCoverCrop(lobbyBgImg, 1.48, 0, -145, 2.0, 0.72, 1.1);
-        else { ctx.fillStyle = "#120815"; ctx.fillRect(0, 0, 1280, 720); }
-        drawChar(350, 246, "IU", state.activeTurn === "iu", state.duelActive, sway, "iuFront", "iuSide", t, "#f0a3c2");
-        drawChar(930, 246, "阿強", state.activeTurn === "keung", false, -sway * 0.7, "keungFront", "keungSide", t, "#8cd3e0");
-        ctx.restore();
-        if (typeof window.syncTopStatusOnly === "function") window.syncTopStatusOnly();
-        requestAnimationFrame(render);
-      }
-      requestAnimationFrame(render);
-    })();
-
-    (function () {
-      const cover = document.querySelector("#view-title .hero-cover");
-      if (!cover || cover.querySelector(".hero-bg-img")) return;
-      const img = document.createElement("img"); img.className = "hero-bg-img"; img.alt = ""; img.src = "front-background.jpg";
-      cover.prepend(img);
-    })();
-  </script>
-</body>
-</html>
+        
