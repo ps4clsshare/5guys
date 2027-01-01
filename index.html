@@ -4,23 +4,30 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>夜蒲大話骰 3人局 · v5.3 Pixel UI + 假面 Shot 調酒單 + 第4回合十二碼</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #07040a;
       --panel-solid: #170b18;
       --gold: #e5b842;
+      --bronze: #8f6840;
       --neon: #d94a7a;
       --cyan: #48b8c8;
       --danger: #c93b32;
       --text: #f3e8dc;
       --muted: #c2aba1;
-      --px-modal-shadow: 0 0 0 3px #09030a, inset 0 0 0 3px #3b192c, 8px 8px 0 #060208;
+      --font-body: "Noto Sans TC", "PingFang HK", "Microsoft JhengHei", sans-serif;
+      --font-px: "Silkscreen", "Courier New", "Noto Sans TC", "PingFang HK", sans-serif;
+      --px-modal-shadow: 0 0 0 3px #09030a, inset 0 1px 0 rgba(255, 232, 168, 0.24), inset 0 0 0 2px #341628, 8px 8px 0 #060208;
+      --px-frame-shadow: 0 0 0 3px #09030a, inset 0 1px 0 rgba(255, 226, 160, 0.22), 0 16px 40px rgba(0, 0, 0, 0.72);
     }
     * {
       box-sizing: border-box;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
-      font-family: "Courier New", "PingFang HK", "Microsoft JhengHei", "Noto Sans TC", monospace;
+      font-family: var(--font-body);
     }
     body {
       margin: 0;
@@ -70,8 +77,8 @@
     #view-title.active { width: 100%; max-width: 1080px; }
     .hero-cover {
       position: relative; width: 100%; aspect-ratio: 16 / 9; min-height: 460px;
-      border-radius: 0; overflow: hidden; border: 3px solid var(--gold);
-      box-shadow: var(--px-modal-shadow); background: #140912;
+      border-radius: 0; overflow: hidden; border: 2px solid var(--bronze);
+      box-shadow: var(--px-frame-shadow); background: #140912;
       display: flex; flex-direction: column; justify-content: space-between; align-items: center;
       padding: 28px 24px 34px; text-align: center;
     }
@@ -86,9 +93,10 @@
     }
     .hero-header, .hero-actions { position: relative; z-index: 2; }
     .hero-subtitle {
-      display: inline-block; font-size: clamp(0.72rem, 1.5vw, 0.92rem); font-weight: 900;
-      letter-spacing: 3px; color: var(--gold); background: #140912;
-      border: 2px solid var(--gold); padding: 5px 16px; margin-bottom: 10px; box-shadow: 3px 3px 0 #070308;
+      display: inline-block; font-family: var(--font-px); font-size: clamp(0.66rem, 1.35vw, 0.84rem); font-weight: 700;
+      letter-spacing: 2px; color: var(--gold); background: rgba(20, 9, 18, 0.9);
+      border: 2px solid var(--bronze); padding: 5px 16px; margin-bottom: 10px;
+      box-shadow: inset 0 1px 0 rgba(255,232,168,0.22), 3px 3px 0 #070308;
     }
     .hero-title {
       margin: 0; font-size: clamp(2rem, 5vw, 3.3rem); font-weight: 900; color: #fff5dc;
@@ -105,7 +113,7 @@
       position: relative; width: 100%; aspect-ratio: 16 / 9; min-height: 460px;
       border-radius: 0; overflow: hidden;
       background: url("inside-bg.jpeg") center / cover no-repeat, #140912;
-      border: 3px solid var(--gold); box-shadow: var(--px-modal-shadow);
+      border: 2px solid var(--bronze); box-shadow: var(--px-frame-shadow);
       transition: transform 0.38s steps(6), opacity 0.38s steps(6), filter 0.35s ease;
     }
     .lobby-stage::before {
@@ -288,31 +296,89 @@
     }
     .stage-shell {
       width: 100%; aspect-ratio: 16 / 9; position: relative; overflow: hidden;
-      border-radius: 0; border: 3px solid var(--gold); box-shadow: var(--px-modal-shadow); background: #120815;
+      border-radius: 0; border: 2px solid var(--bronze); box-shadow: var(--px-frame-shadow); background: #120815;
     }
     .stage-shell.duel-mode { border-color: var(--danger); }
     #scene { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
 
     .hud-top {
-      position: absolute; inset: 10px 14px auto; display: grid; grid-template-columns: 1fr 1.25fr 1fr;
-      gap: 10px; align-items: stretch; pointer-events: none; z-index: 4;
+      position: absolute; inset: 10px 14px auto;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+      pointer-events: none; z-index: 4;
     }
     .hud-card {
-      background: var(--panel-solid); border: 2px solid #8a6234; border-radius: 0;
-      box-shadow: inset 0 0 0 2px #2b1322, 4px 4px 0 #08030a;
-      padding: 7px 12px; font-size: 0.78rem; display: flex; flex-direction: column; justify-content: center; gap: 3px;
+      position: relative; width: 278px; max-width: 36%;
+      background: linear-gradient(180deg, rgba(28, 13, 30, 0.94) 0%, rgba(16, 7, 18, 0.94) 100%);
+      border: 2px solid #9e7340; border-radius: 0;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 232, 168, 0.28),
+        inset 0 0 0 2px #2a1224,
+        0 0 0 2px #09030b,
+        4px 4px 0 #070209;
+      padding: 8px 11px 9px; font-size: 0.78rem;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .hud-card.hud-iu {
+      border-color: #d98cb0;
+      box-shadow:
+        inset 0 2px 0 rgba(240, 163, 194, 0.5),
+        inset 0 0 0 2px #311226,
+        0 0 0 2px #09030b,
+        4px 4px 0 #070209;
+    }
+    .hud-card.hud-keung {
+      margin-left: auto;
+      border-color: #6ab5c4;
+      box-shadow:
+        inset 0 2px 0 rgba(140, 211, 224, 0.48),
+        inset 0 0 0 2px #142a33,
+        0 0 0 2px #09030b,
+        4px 4px 0 #070209;
+    }
+    .hud-card::before, .hud-card::after {
+      content: ""; position: absolute; width: 6px; height: 6px; pointer-events: none;
+    }
+    .hud-card::before { top: -2px; left: -2px; border-top: 2px solid #ffe8a3; border-left: 2px solid #ffe8a3; }
+    .hud-card::after  { bottom: -2px; right: -2px; border-bottom: 2px solid #ffe8a3; border-right: 2px solid #ffe8a3; }
+    .hud-card-head {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+      padding-bottom: 3px; border-bottom: 1.5px solid rgba(255, 224, 178, 0.14);
+    }
+    .hud-name { font-weight: 900; font-size: 0.88rem; letter-spacing: 1px; text-shadow: 1px 1px 0 #08030a; }
+    .hud-name.iu { color: #f7b2d0; }
+    .hud-name.keung { color: #9ce0ec; }
+    .hud-gauge-row {
+      display: flex; align-items: center; gap: 6px; width: 100%;
+    }
+    .hud-gauge-lbl {
+      font-size: 0.68rem; font-weight: 900; color: #f3e4cf; min-width: 18px; text-align: center;
+      flex-shrink: 0; line-height: 1;
+    }
+    .hud-gauge-val {
+      font-family: var(--font-body); font-size: 0.78rem; font-weight: 900; color: #fff5dc; min-width: 36px; text-align: right;
+      flex-shrink: 0; font-variant-numeric: tabular-nums; text-shadow: 1px 1px 0 #070209;
+    }
+    #lobby-drunk-val, #lobby-aff-val { font-family: var(--font-body); font-size: 0.78rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .hud-gauge-val.aff-v { color: #ffc2df; }
+    .hud-meta-pill {
+      font-size: 0.66rem; font-weight: 800; color: #b8dce4;
+      background: rgba(16, 40, 50, 0.7); border: 1px solid rgba(140, 211, 224, 0.4);
+      padding: 1px 6px; align-self: flex-end;
     }
     .hud-center {
       display: none;
+      position: absolute; left: 50%; top: 0; transform: translateX(-50%);
+      width: auto; max-width: 34%;
       text-align: center; border-color: transparent; background: transparent;
-      box-shadow: none; position: relative; overflow: visible;
-      pointer-events: none; min-height: 0; padding: 0 8px;
+      box-shadow: none; overflow: visible;
+      pointer-events: none; min-height: 0; padding: 0;
     }
     .hud-center.has-status {
-      display: flex; align-items: center; justify-content: center;
-      background: rgba(20, 10, 22, 0.92); border: 2px solid var(--gold);
-      box-shadow: 3px 3px 0 #070309; padding: 6px 10px;
+      display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+      background: rgba(20, 10, 22, 0.94); border: 2px solid var(--gold);
+      box-shadow: 0 0 0 2px #09030b, 3px 3px 0 #070309; padding: 5px 12px;
     }
+    .hud-center::before, .hud-center::after { display: none; }
     .hud-center.urgent-alert {
       border-color: #ff5c5c;
       animation: alertPulse 0.7s steps(2) infinite;
@@ -328,25 +394,38 @@
     .v3-countdown-bar.active { display: block; }
     .v3-countdown-fill { height: 100%; width: 100%; background: linear-gradient(90deg, var(--gold), var(--danger)); transition: width 0.06s steps(4); }
 
-    .hud-sub { font-size: 0.7rem; color: var(--muted); line-height: 1.25; }
+    .hud-sub { font-size: 0.68rem; color: var(--muted); line-height: 1.2; }
     .bar-track {
-      flex: 1; height: 13px; background: #120612; border: 2px solid #b57a49;
-      border-radius: 0; overflow: hidden; box-shadow: inset 0 0 0 1px #060207;
+      position: relative; flex: 1; min-width: 0; height: 14px;
+      background: #0f0510; border: 2px solid #9b6c43;
+      border-radius: 0; overflow: hidden;
+      box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.55);
+    }
+    .bar-track::after, .aff-track::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.06) 35%, transparent 38%),
+        repeating-linear-gradient(90deg, transparent 0px, transparent 10px, rgba(10,4,12,0.5) 10px, rgba(10,4,12,0.5) 12px);
     }
     .bar-fill {
       height: 100%; width: 0%;
-      background: repeating-linear-gradient(90deg, #38d36c 0px, #38d36c 6px, var(--gold) 6px, var(--danger) 12px);
+      background: linear-gradient(90deg, #32d275 0%, #c8e044 45%, #f0b429 72%, #ff4757 100%);
       transition: width 0.25s steps(6);
     }
-    .aff-line { display: flex; align-items: center; gap: 5px; margin-top: 3px; font-size: 0.68rem; color: #fbcfe8; }
-    .aff-heart { display: inline-block; font-size: 0.85rem; line-height: 1; transition: transform 0.2s steps(2); }
+    .aff-line { display: flex; align-items: center; gap: 6px; width: 100%; font-size: 0.68rem; color: #fbcfe8; }
+    .aff-heart { display: inline-block; font-size: 0.88rem; line-height: 1; min-width: 18px; text-align: center; flex-shrink: 0; transition: transform 0.2s steps(2); }
     .aff-heart.pop { transform: scale(1.42); }
     .aff-heart.maxed { animation: heartBeat 0.8s steps(2) infinite; }
     @keyframes heartBeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.25); } }
-    .aff-track { flex: 1; height: 10px; background: #1e0b18; border: 2px solid #d978a4; border-radius: 0; overflow: hidden; }
+    .aff-track {
+      position: relative; flex: 1; min-width: 0; height: 12px;
+      background: #1a0915; border: 2px solid #d978a4;
+      border-radius: 0; overflow: hidden;
+      box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.55);
+    }
     .aff-fill {
       height: 100%; width: 0%;
-      background: repeating-linear-gradient(90deg, #ff5ca8 0px, #ff5ca8 6px, #ff85be 6px, #ff85be 8px);
+      background: linear-gradient(90deg, #d94a7a 0%, #ff6ba8 55%, #ffc2e2 100%);
       transition: width 0.25s steps(6);
     }
     .bar-danger-alert { box-shadow: 0 0 0 2px #ff4d4d; animation: alertPulse 0.7s steps(2) infinite; }
@@ -354,28 +433,31 @@
 
     .side-speech {
       position: absolute; top: 44%; z-index: 4; pointer-events: none; max-width: 225px;
-      background: #160a16; border: 2px solid #7c5832; border-radius: 0;
-      box-shadow: 4px 4px 0 #070309; padding: 6px 9px; font-size: 0.74rem; line-height: 1.3; color: var(--text);
+      background: rgba(22, 10, 22, 0.94); border: 2px solid #7c5832; border-radius: 0;
+      box-shadow: inset 0 1px 0 rgba(255,228,170,0.16), 0 0 0 1px #09030b, 4px 4px 0 #070309;
+      padding: 6px 10px; font-size: 0.75rem; line-height: 1.35; color: var(--text);
+      text-shadow: 1px 1px 0 #09030b;
     }
-    .side-speech.iu { left: 14px; border-left: 5px solid #f0a3c2; text-align: left; }
-    .side-speech.keung { right: 14px; border-right: 5px solid #8cd3e0; text-align: right; }
+    .side-speech.iu { left: 14px; border-color: rgba(217,140,176,0.72); border-left: 4px solid #f0a3c2; text-align: left; }
+    .side-speech.keung { right: 14px; border-color: rgba(106,181,196,0.72); border-right: 4px solid #8cd3e0; text-align: right; }
     .side-speech .who { font-weight: 900; font-size: 0.68rem; margin-bottom: 1px; display: block; }
     .side-speech.iu .who { color: #f0a3c2; }
     .side-speech.keung .who { color: #8cd3e0; }
 
     .npc-dice-strip {
       position: absolute; z-index: 4; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 3px;
-      background: #150a16; border: 2px solid #8a6234; border-radius: 0; padding: 4px 8px; box-shadow: 3px 3px 0 #070309;
+      background: rgba(21, 10, 22, 0.94); border: 2px solid var(--bronze); border-radius: 0; padding: 5px 8px;
+      box-shadow: inset 0 1px 0 rgba(255,228,170,0.16), 0 0 0 1px #09030b, 3px 3px 0 #070309;
     }
-    .npc-dice-strip.iu { left: 14px; top: 32%; border-color: #f0a3c2; }
-    .npc-dice-strip.keung { right: 14px; top: 32%; border-color: #8cd3e0; }
+    .npc-dice-strip.iu { left: 14px; top: 32%; border-color: #d98cb0; }
+    .npc-dice-strip.keung { right: 14px; top: 32%; border-color: #6ab5c4; }
     .npc-dice-label { font-size: 0.65rem; font-weight: 900; }
     .npc-dice-strip.iu .npc-dice-label { color: #f0a3c2; }
     .npc-dice-strip.keung .npc-dice-label { color: #8cd3e0; }
     .npc-dice-row { display: flex; gap: 4px; align-items: center; }
     .npc-mini-die {
       width: 26px; height: 26px; background: #f3e7d2; border: 2px solid #4a2e25; border-radius: 0;
-      box-shadow: 2px 2px 0 #1b0d0b; color: #18101c; font-weight: 900; font-size: 0.84rem;
+      box-shadow: 2px 2px 0 #1b0d0b; color: #18101c; font-family: var(--font-body); font-weight: 900; font-size: 0.92rem; line-height: 1;
       display: flex; align-items: center; justify-content: center;
     }
     .npc-mini-die.hidden-die { background: #261620; color: #b69f96; }
@@ -388,14 +470,20 @@
       width: 640px; max-width: 92%;
     }
     .table-status-pill {
-      background: #140914; border: 2px solid var(--gold); border-radius: 0;
-      box-shadow: 3px 3px 0 #070309; padding: 3px 16px; font-size: 0.86rem; font-weight: 900; color: var(--gold);
+      background: rgba(20, 9, 20, 0.94); border: 2px solid var(--gold); border-radius: 0;
+      box-shadow: inset 0 1px 0 rgba(255,232,168,0.28), 0 0 0 2px #09030b, 3px 3px 0 #070309;
+      padding: 3px 16px; font-size: 0.84rem; font-weight: 900; color: var(--gold);
     }
     .table-call-board {
-      width: 100%; background: #140914; border: 2px solid var(--gold);
-      box-shadow: inset 0 0 0 2px #2b1322, 4px 4px 0 #070309;
+      position: relative; width: 100%; background: rgba(20, 9, 20, 0.94); border: 2px solid var(--gold);
+      box-shadow: inset 0 1px 0 rgba(255,232,168,0.25), inset 0 0 0 2px #2b1322, 0 0 0 2px #09030b, 4px 4px 0 #070309;
       padding: 8px 16px; text-align: center;
     }
+    .table-call-board::before, .table-call-board::after {
+      content: ""; position: absolute; width: 7px; height: 7px; pointer-events: none;
+    }
+    .table-call-board::before { top: -2px; left: -2px; border-top: 2px solid #fff0b8; border-left: 2px solid #fff0b8; }
+    .table-call-board::after  { bottom: -2px; right: -2px; border-bottom: 2px solid #fff0b8; border-right: 2px solid #fff0b8; }
     .bid-big { font-size: 1.18rem; font-weight: 900; color: var(--gold); text-shadow: 2px 2px 0 #1b0d08; line-height: 1.25; }
 
     .v3-countdown-pill {
@@ -421,25 +509,32 @@
       position: absolute; inset: auto 14px 10px; display: grid; grid-template-columns: 242px 1fr 232px; gap: 10px; align-items: stretch; z-index: 4;
     }
     .dock-box {
-      background: var(--panel-solid); border: 2px solid #8a6234; border-radius: 0;
-      box-shadow: inset 0 0 0 2px #2b1322, 4px 4px 0 #08030a;
+      position: relative;
+      background: linear-gradient(180deg, rgba(27, 12, 29, 0.96) 0%, rgba(16, 7, 18, 0.96) 100%);
+      border: 2px solid var(--bronze); border-radius: 0;
+      box-shadow: inset 0 1px 0 rgba(255,228,170,0.2), inset 0 0 0 2px #2b1322, 0 0 0 2px #09030b, 4px 4px 0 #08030a;
       padding: 7px 9px; display: flex; flex-direction: column; justify-content: space-between; gap: 5px;
     }
+    .dock-box::before, .dock-box::after {
+      content: ""; position: absolute; width: 6px; height: 6px; pointer-events: none;
+    }
+    .dock-box::before { top: -2px; left: -2px; border-top: 2px solid #d8ad5e; border-left: 2px solid #d8ad5e; }
+    .dock-box::after  { bottom: -2px; right: -2px; border-bottom: 2px solid #d8ad5e; border-right: 2px solid #d8ad5e; }
     .box-title { font-size: 0.72rem; color: var(--muted); display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #4d2d29; padding-bottom: 3px; }
     .my-dice-row { display: flex; gap: 5px; justify-content: space-between; align-items: center; }
     .mini-die {
       width: 36px; height: 36px; background: #f3e7d2; border: 2px solid #4a2e25; border-radius: 0;
-      box-shadow: 2px 2px 0 #1b0d0b; color: #18101c; font-weight: 900; font-size: 1rem;
+      box-shadow: 2px 2px 0 #1b0d0b; color: #18101c; font-family: var(--font-body); font-weight: 900; font-size: 1.18rem; line-height: 1;
       display: flex; align-items: center; justify-content: center;
     }
     .mini-die.one-point { color: #c93b32; }
-    .mini-die.eng-word { font-size: 0.64rem; background: #fff8e7; }
+    .mini-die.eng-word { font-size: 0.68rem; background: #fff8e7; }
     .mini-die.drunk-blind { background: #1c0f19; color: #9c7d8c; filter: blur(6px) contrast(1.25); }
     .picker-strip { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
     .stepper { display: flex; align-items: center; gap: 4px; background: #110710; border: 2px solid #6b4928; padding: 2px 6px; }
-    .stepper span { min-width: 36px; text-align: center; font-weight: 900; color: var(--gold); font-size: 0.84rem; }
+    .stepper span { min-width: 36px; text-align: center; font-family: var(--font-body); font-weight: 900; color: var(--gold); font-size: 1rem; font-variant-numeric: tabular-nums; }
     .face-pills { display: flex; gap: 3px; }
-    .face-btn { width: 30px; height: 27px; padding: 0; font-size: 0.8rem; }
+    .face-btn { width: 30px; height: 27px; padding: 0; font-family: var(--font-body); font-weight: 900; font-size: 0.92rem; }
     .face-btn.active { background: #754e19; border-color: var(--gold); color: #fff6dc; }
     .mode-mini-row { display: flex; gap: 5px; }
     .mode-mini-btn { flex: 1; padding: 3px 8px; font-size: 0.72rem; }
@@ -459,9 +554,16 @@
     .overlay { position: fixed; inset: 0; background: rgba(8,4,14,0.86); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
     .overlay.show { display: flex; }
     .modal-card {
-      background: #160a16; border: 3px solid var(--gold); padding: 20px;
+      position: relative;
+      background: linear-gradient(180deg, #1d0e21 0%, #130815 100%);
+      border: 2px solid var(--bronze); padding: 20px;
       max-width: 460px; width: 100%; text-align: center; box-shadow: var(--px-modal-shadow);
     }
+    .modal-card::before, .modal-card::after {
+      content: ""; position: absolute; width: 8px; height: 8px; pointer-events: none;
+    }
+    .modal-card::before { top: -2px; left: -2px; border-top: 2px solid #ffe8a3; border-left: 2px solid #ffe8a3; }
+    .modal-card::after  { bottom: -2px; right: -2px; border-bottom: 2px solid #ffe8a3; border-right: 2px solid #ffe8a3; }
     .modal-card h2 { margin: 0 0 8px; color: var(--gold); font-size: 1.2rem; text-shadow: 2px 2px 0 #0a030a; }
     .modal-btn { width: 100%; padding: 10px; margin-top: 6px; }
     .modal-btn.secondary { background: #261724; border-color: #7c5c6b; }
@@ -480,9 +582,9 @@
       display: flex; flex-direction: column; align-items: center; gap: 3px; margin-bottom: 8px;
     }
     .cocktail-title-badge {
-      display: inline-block; font-size: 0.64rem; font-weight: 900; letter-spacing: 2px;
+      display: inline-block; font-family: var(--font-px); font-size: 0.62rem; font-weight: 700; letter-spacing: 2px;
       color: #ffe89e; background: #4a2c12; border: 2px solid var(--gold);
-      padding: 1px 10px; box-shadow: 2px 2px 0 #070308;
+      padding: 2px 10px; box-shadow: 2px 2px 0 #070308;
     }
     .cocktail-card h2 { margin: 2px 0 0; font-size: 1.22rem; letter-spacing: 1px; }
     .cocktail-sub { font-size: 0.78rem; color: var(--muted); }
@@ -502,7 +604,7 @@
       box-shadow: inset 0 2px 0 rgba(255, 224, 178, 0.08), inset 0 -3px 0 #1f1009;
     }
     .cocktail-vs {
-      align-self: center; font-weight: 900; font-size: 0.92rem; letter-spacing: 1px;
+      align-self: center; font-family: var(--font-px); font-weight: 700; font-size: 0.86rem; letter-spacing: 1px;
       color: var(--gold); background: #22101d; border: 2px solid #8a6234;
       padding: 5px 7px; box-shadow: 3px 3px 0 #070308;
     }
@@ -758,9 +860,14 @@
     /* 第 4 回合：電視足球賽事十二碼 */
     #penalty-overlay { z-index: 250; }
     .penalty-card {
-      width: 100%; max-width: 820px; background: #170c1b; border: 3px solid var(--gold);
-      padding: 14px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--px-modal-shadow);
+      position: relative; width: 100%; max-width: 820px; background: linear-gradient(180deg, #1d0e21 0%, #130815 100%);
+      border: 2px solid var(--bronze); padding: 14px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--px-modal-shadow);
     }
+    .penalty-card::before, .penalty-card::after {
+      content: ""; position: absolute; width: 8px; height: 8px; pointer-events: none;
+    }
+    .penalty-card::before { top: -2px; left: -2px; border-top: 2px solid #ffe8a3; border-left: 2px solid #ffe8a3; }
+    .penalty-card::after  { bottom: -2px; right: -2px; border-bottom: 2px solid #ffe8a3; border-right: 2px solid #ffe8a3; }
     .penalty-topbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 0.86rem; font-weight: 900; }
     .penalty-pill { background: #100712; border: 2px solid #8a6234; padding: 4px 12px; box-shadow: 3px 3px 0 #070309; }
     .penalty-stage {
@@ -901,14 +1008,20 @@
     <div class="stage-shell" id="game-wrapper">
       <canvas id="scene" width="1280" height="720"></canvas>
       <div class="hud-top">
-        <div class="hud-card" id="iu-status-box">
-          <div style="color:#f0a3c2;font-weight:900;">IU（左後）</div>
-          <div class="hud-sub" id="iu-hud-text">醉度 0% · 好感 0</div>
-          <div class="bar-track"><div id="iu-drunk-bar" class="bar-fill"></div></div>
+        <div class="hud-card hud-iu" id="iu-status-box">
+          <div class="hud-card-head">
+            <span class="hud-name iu">IU（左後）</span>
+            <span class="hud-sub" id="iu-hud-text">易面紅</span>
+          </div>
+          <div class="hud-gauge-row">
+            <span class="hud-gauge-lbl">醉</span>
+            <div class="bar-track"><div id="iu-drunk-bar" class="bar-fill"></div></div>
+            <span class="hud-gauge-val" id="iu-drunk-pct">0%</span>
+          </div>
           <div class="aff-line">
             <span id="iu-aff-heart" class="aff-heart">💖</span>
             <div class="aff-track"><div id="iu-aff-bar" class="aff-fill"></div></div>
-            <span id="iu-aff-num">0</span>
+            <span class="hud-gauge-val aff-v" id="iu-aff-num">0</span>
           </div>
         </div>
 
@@ -917,10 +1030,17 @@
           <div class="v3-countdown-bar" id="v3-countdown-bar"><div class="v3-countdown-fill" id="v3-countdown-fill"></div></div>
         </div>
 
-        <div class="hud-card" style="text-align:right;">
-          <div style="color:#8cd3e0;font-weight:900;">阿強（右後）</div>
-          <div class="hud-sub" id="keung-hud-text">醉度 0% · 關主壓制</div>
-          <div class="bar-track"><div id="keung-drunk-bar" class="bar-fill"></div></div>
+        <div class="hud-card hud-keung" id="keung-status-box">
+          <div class="hud-card-head">
+            <span class="hud-sub" id="keung-hud-text">關主壓制</span>
+            <span class="hud-name keung">阿強（右後）</span>
+          </div>
+          <div class="hud-gauge-row">
+            <span class="hud-gauge-lbl">醉</span>
+            <div class="bar-track"><div id="keung-drunk-bar" class="bar-fill"></div></div>
+            <span class="hud-gauge-val" id="keung-drunk-pct">0%</span>
+          </div>
+          <span class="hud-meta-pill" id="keung-style-pill">愛叫齋 · 關主</span>
         </div>
       </div>
 
@@ -2130,7 +2250,7 @@
         pCtx.globalAlpha = 1; penaltyState.sparks = penaltyState.sparks.filter(s => s.life > 0);
       }
       if (["result", "attempt1_view", "attempt1_wait"].includes(penaltyState.phase)) {
-        pCtx.font = "900 54px monospace"; pCtx.textAlign = "center";
+        pCtx.font = '700 44px "Silkscreen", "Courier New", monospace'; pCtx.textAlign = "center";
         if (penaltyState.shotResult === "goal") { pCtx.fillStyle = penaltyState.isTopCorner ? "#ffe66d" : "#38d36c"; pCtx.fillText(penaltyState.isTopCorner ? "GOAL!! TOP CORNER" : "GOAL!!", 480, 92); }
         else { pCtx.fillStyle = "#ff5c5c"; pCtx.fillText(penaltyState.shotResult === "saved" ? "SAVED!" : "MISS!", 480, 92); }
       }
@@ -2517,145 +2637,4 @@
       const pBar = document.getElementById("player-drunk-bar"); pBar.style.width = `${state.drunk.player}%`; pBar.classList.toggle("bar-danger-alert", state.drunk.player >= 80);
       const iuBar = document.getElementById("iu-drunk-bar"); iuBar.style.width = `${state.drunk.iu}%`; iuBar.classList.toggle("bar-danger-alert", state.drunk.iu >= 80);
       document.getElementById("keung-drunk-bar").style.width = `${state.drunk.keung}%`;
-
-      const affPct = Math.max(0, Math.min(100, state.iuAffection));
-      const affBar = document.getElementById("iu-aff-bar"), affNum = document.getElementById("iu-aff-num"), heart = document.getElementById("iu-aff-heart");
-      if (affBar) affBar.style.width = `${affPct}%`;
-      if (affNum) affNum.textContent = `${state.iuAffection}`;
-      if (heart) {
-        heart.textContent = state.iuAffection >= 100 ? "💘" : (state.iuAffection >= 50 ? "💗" : "💖");
-        heart.classList.toggle("maxed", state.iuAffection >= 100);
-        if (state.iuAffection !== state.lastRenderedAffection) {
-          heart.classList.remove("pop"); void heart.offsetWidth; heart.classList.add("pop");
-          clearTimeout(updateDrunkUI._ht); updateDrunkUI._ht = setTimeout(() => heart.classList.remove("pop"), 380);
-          state.lastRenderedAffection = state.iuAffection;
-        }
-      }
-      updateLobbyHUD();
-    }
-    function setNpcSpeech(seat, text) { document.getElementById(`speech-${seat}`).textContent = text; }
-    function closeAllOverlays() { ["cocktail-overlay", "cover-overlay", "event-overlay", "result-overlay", "penalty-overlay"].forEach(id => document.getElementById(id).classList.remove("show")); }
-    const LOBBY_MOODS = [
-      { id: "neon",  cls: "mood-neon",  label: "霓虹紫粉", note: "🎵 點唱機：切到「霓虹紫粉」夜蒲模式！" },
-      { id: "jazz",  cls: "mood-jazz",  label: "暖金爵士", note: "🎷 點唱機：切到「暖金爵士」微醺模式！" },
-      { id: "cyber", cls: "mood-cyber", label: "迷幻藍青", note: "🎧 點唱機：切到「迷幻藍青」派對模式！" }
-    ];
-    let lobbyMoodIdx = 0;
-    let lobbyBeerTapCount = 0;
-
-    function getLobbyStatusTitle() {
-      if (state.drunk.player >= 80) return "半斷片高危";
-      if (state.iuAffection >= 100) return "心動滿格";
-      if (state.iuAffection >= 50) return "曖昧升溫";
-      if (state.drunk.player >= 40) return "微醺狀態";
-      if (state.roundsCompleted > 0) return "熱身完畢";
-      return "剛入場";
-    }
-
-    function spawnLobbyFx(xPct, yPct, symbols, color) {
-      const layer = document.getElementById("lobby-fx-layer");
-      if (!layer) return;
-      symbols.forEach((sym, i) => {
-        const el = document.createElement("span");
-        el.className = "lobby-fx-pop";
-        el.textContent = sym;
-        el.style.left = `${xPct + (Math.random() - 0.5) * 6}%`;
-        el.style.top = `${yPct + (Math.random() - 0.5) * 4}%`;
-        el.style.color = color;
-        el.style.setProperty("--dx", `${(i % 2 === 0 ? -1 : 1) * (10 + Math.random() * 14)}px`);
-        layer.appendChild(el);
-        setTimeout(() => el.remove(), 1100);
-      });
-    }
-
-    function updateLobbyHUD() {
-      const dFill = document.getElementById("lobby-drunk-fill");
-      const dVal = document.getElementById("lobby-drunk-val");
-      const aFill = document.getElementById("lobby-aff-fill");
-      const aVal = document.getElementById("lobby-aff-val");
-      const rVal = document.getElementById("lobby-round-val");
-      const titleEl = document.getElementById("lobby-status-title");
-      const heartEl = document.getElementById("lobby-heart-glow");
-      const t1Lbl = document.getElementById("lobby-t1-label");
-      const t3El = document.querySelector(".booth-lock-card.t3");
-
-      if (dFill) dFill.style.width = `${Math.max(0, Math.min(100, state.drunk.player))}%`;
-      if (dVal) dVal.textContent = `${state.drunk.player}%`;
-      if (aFill) aFill.style.width = `${Math.max(0, Math.min(100, state.iuAffection))}%`;
-      if (aVal) aVal.textContent = `${state.iuAffection}`;
-      if (rVal) rVal.textContent = `第 ${state.roundsCompleted} 局`;
-      if (titleEl) titleEl.textContent = getLobbyStatusTitle();
-      if (heartEl) heartEl.classList.toggle("warm-aff", state.iuAffection >= 50);
-      if (t1Lbl) t1Lbl.textContent = (state.roundsCompleted > 0 || state.dice.player.length > 0) && !state.gameOver ? "🎲 枱 1・返埋位繼續" : "🎲 枱 1・L 吧枱入局";
-      if (t3El) t3El.textContent = state.iuAffection >= 100 ? "💗 枱 3・雙人密座" : "🔒 枱 3・雙人密座";
-    }
-
-    function cycleLobbyMood() {
-      lobbyMoodIdx = (lobbyMoodIdx + 1) % LOBBY_MOODS.length;
-      const stage = document.getElementById("lobbyStage");
-      const tag = document.getElementById("lobby-mood-tag");
-      const mood = LOBBY_MOODS[lobbyMoodIdx];
-      if (stage) {
-        LOBBY_MOODS.forEach(m => stage.classList.remove(m.cls));
-        stage.classList.add(mood.cls);
-      }
-      if (tag) tag.textContent = `♪ 換燈：${mood.label}`;
-      spawnLobbyFx(7, 45, ["♪", "♫", "♪"], "#ffe66d");
-      showLobbyBubble(mood.note);
-    }
-
-    function tapLobbyBeerTower() {
-      lobbyBeerTapCount += 1;
-      const lines = [
-        "🍺 阿強：「未開局就偷飲？當心未打先醉！」",
-        "🍺 啤酒塔：咕嚕嚕……冰凍泡沫滿到溢啦！",
-        "🍺 IU：「唔好淨係掛住啤住啤酒塔，陪我玩啦～」"
-      ];
-      spawnLobbyFx(75, 58, ["°", "○", "°", "🍺"], "#ffe89e");
-      showLobbyBubble(lines[(lobbyBeerTapCount - 1) % lines.length]);
-    }
-
-    function tapLobbyShaker() {
-      spawnLobbyFx(37, 78, ["✨", "🍸"], "#aef3ff");
-      showLobbyBubble(state.cocktailGameDone ? "🍸 招牌調酒位：今晚已經特調過「假面 Shot」啦！" : "🍸 招牌調酒位：完成第 1 局大話骰就會解鎖「假面 Shot」！");
-    }
-
-    function tapLobbyCards() {
-      spawnLobbyFx(57.5, 86, ["♠", "♥"], "#f8fafc");
-      showLobbyBubble("🃏 啤牌：籌備中嘅隱藏小遊戲，下個版本見！");
-    }
-
-    function tapLobbyBoothThree() {
-      if (state.iuAffection >= 100) {
-        spawnLobbyFx(59, 43, ["💗", "✨", "💗"], "#ff99ca");
-        showLobbyBubble("💗 IU：「好感滿分啦！心形燈下面留返畀我哋兩個～」");
-      } else {
-        showLobbyBubble(`🔒 枱 3・雙人密座（IU 好感 100 解鎖彩蛋 · 而家 ${state.iuAffection}/100）`);
-      }
-    }
-
-    function switchView(v) {
-      state.currentView = v;
-      document.getElementById("view-title").classList.toggle("active", v === "title");
-      document.getElementById("view-bar-lobby").classList.toggle("active", v === "bar_lobby");
-      document.getElementById("view-dice-table").classList.toggle("active", v === "dice_table");
-      if (v === "bar_lobby") { updateLobbyHUD(); showLobbyBubble("歡迎入夜蒲酒吧！撳左邊骰盅入枱 1，亦可試下撳點唱機／啤酒塔～"); }
-    }
-    function enterDiceTable() {
-      closeAllOverlays(); switchView("dice_table");
-      if (state.gameOver || state.dice.player.length === 0) {
-        state.lobbySavedOverlays = []; state.lobbySavedIntercept = false; state.lobbySavedPenalty = false;
-        initGame(state.clearedStage);
-        return;
-      }
-      const savedOverlays = state.lobbySavedOverlays || [];
-      const wasIntercept = !!state.lobbySavedIntercept;
-      const wasPenalty = !!state.lobbySavedPenalty;
-      state.lobbySavedOverlays = []; state.lobbySavedIntercept = false; state.lobbySavedPenalty = false;
-      if (savedOverlays.length > 0) {
-        savedOverlays.forEach(id => document.getElementById(id).classList.add("show"));
-        if (wasPenalty) {
-          state.penaltyActive = true;
-          if (penaltyState.pausedAt > 0 && penaltyState.phaseStart > 0) {
-            penaltyState.phaseStart += (performance.now() - penaltyState.pausedAt);
-        
+      const iuPct =
